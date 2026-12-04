@@ -4,5 +4,6 @@ Godeps
 .idea
 *.out
 .mcp.json
+go.work
 go.work.sum
 .worktrees
