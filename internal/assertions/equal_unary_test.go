@@ -52,6 +52,19 @@ func unifiedUnaryCases() iter.Seq[unaryTestCase] {
 	zP := &z
 	var arr [1]int
 
+	// interfaces holding a value, so that &x is a pointer to an interface
+	var (
+		nilAny         any
+		nilErr         error
+		emptyStringAny any = ""
+		emptySliceAny  any = []int{}
+		emptyPtrAny    any = new(int)
+		emptyErr           = errors.New("")
+		nonEmptyAny    any = "something"
+		nonEmptyPtrAny any = xP
+		nonEmptyErr        = errors.New("something")
+	)
+
 	type TString string
 	type TStruct struct {
 		x int
@@ -83,6 +96,12 @@ func unifiedUnaryCases() iter.Seq[unaryTestCase] {
 		{"empty/complex", 0i, emptyNonNil},
 		{"empty/error", errors.New(""), emptyNonNil},
 		{"empty/struct-with-func", FStruct{x: nil}, emptyNonNil},
+		{"empty/ptr-to-nil-interface", &nilAny, emptyNonNil},
+		{"empty/ptr-to-nil-error", &nilErr, emptyNonNil},
+		{"empty/ptr-to-interface-empty-string", &emptyStringAny, emptyNonNil},
+		{"empty/ptr-to-interface-empty-slice", &emptySliceAny, emptyNonNil},
+		{"empty/ptr-to-interface-zero-ptr", &emptyPtrAny, emptyNonNil},
+		{"empty/ptr-to-error-empty-message", &emptyErr, emptyNonNil},
 
 		// Non-empty comparable category
 		{"non-empty/int", 42, nonEmptyComparable},
@@ -103,6 +122,9 @@ func unifiedUnaryCases() iter.Seq[unaryTestCase] {
 		{"non-empty/slice-zero", []int{0}, nonEmptyNonComparable},
 		{"non-empty/slice-nil", []*int{nil}, nonEmptyNonComparable},
 		{"non-empty/struct-with-func", FStruct{x: func() {}}, nonEmptyNonComparable},
+		{"non-empty/ptr-to-interface-string", &nonEmptyAny, nonEmptyNonComparable},
+		{"non-empty/ptr-to-interface-ptr", &nonEmptyPtrAny, nonEmptyNonComparable},
+		{"non-empty/ptr-to-error", &nonEmptyErr, nonEmptyNonComparable},
 	})
 }
 

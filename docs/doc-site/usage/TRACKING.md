@@ -27,6 +27,7 @@ We continue to monitor and selectively adopt changes from the upstream repositor
 - ✅ [#1874], [#1875] - quoted string values in `Empty` / `NotEmpty` failures
 - ✅ [#1931], [#1899] - `InEpsilonSlice` keeps the caller's message
 - ✅ [#1898] - `InDeltaMapValues` names the failing key
+- ✅ [#1955], [#1956] - `Empty` looks through a pointer to an interface
 
 ### Superseded by Our Implementation
 - ✅ [#1801] - Error message on large collections for `Len`
@@ -96,6 +97,7 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 | [#1899], [#1931] | PR | Pass the custom message through `InEpsilonSlice` | ✅ Adapted - the index context no longer replaces the caller's message; both are joined. |
 | [#1908] | PR | `Contains` is not rune-safe on Unicode strings | ✅ Adapted - `Contains(t, "héllo", 'é')` compared against the literal `"<int32 Value>"`. Dispatch is now on the element kind (string, rune, byte, defined string type). The invalid-UTF-8 half of the upstream report is deliberately left as byte semantics. |
 | [#1940], [#1942] | Issue/PR | `ErrorNotContains` assertion | ✅ Adapted - implemented as `ErrorNotContains` in the error domain, the opposite of `ErrorContains`: a nil error fails, and so does an error whose message contains the substring. |
+| [#1955], [#1956] | Issue/PR | `Empty` on a pointer to an interface | ✅ Fixed - `Empty(&x)` now agrees with `Empty(x)` when `x` is an interface. Before, `Empty` failed and `NotEmpty` passed on any pointer to a non-nil interface. |
 | [#1878] | Issue    | diff hunk size | ✅ Implemented (forward only) - parameterized hunk size is an API challenge |
 
 [#994]: https://github.com/stretchr/testify/pull/994
@@ -126,6 +128,8 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 [#1937]: https://github.com/stretchr/testify/pull/1937
 [#1940]: https://github.com/stretchr/testify/pull/1940
 [#1942]: https://github.com/stretchr/testify/pull/1942
+[#1955]: https://github.com/stretchr/testify/issues/1955
+[#1956]: https://github.com/stretchr/testify/pull/1956
 
 ### Superseded by Our Implementation
 
@@ -174,11 +178,11 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 
 | Category | Count |
 |----------|-------|
-| **Implemented/Merged** | 35 |
+| **Implemented/Merged** | 36 |
 | **Superseded** | 6 |
-| **Monitoring** | 1 |
+| **Monitoring** | 2 |
 | **Informational** | 5 |
-| **Total Processed** | 47 |
+| **Total Processed** | 49 |
 
 **Note**: This fork maintains an active relationship with upstream, regularly reviewing new PRs and issues. The quarterly review process ensures we stay informed about upstream developments while maintaining our architectural independence.
 
