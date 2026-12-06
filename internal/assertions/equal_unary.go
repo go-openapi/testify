@@ -60,6 +60,8 @@ func NotNil(t T, object any, msgAndArgs ...any) bool {
 //
 // Pointer values are "empty" if the pointer is nil or if the pointed value is "empty".
 //
+// Interface values are "empty" if the interface is nil or if the value it holds is "empty".
+//
 // # Usage
 //
 //	assertions.Empty(t, obj)
@@ -175,6 +177,10 @@ func isEmptyValueRec(objValue reflect.Value, visited map[uintptr]struct{}, depth
 			visited = make(map[uintptr]struct{})
 		}
 		visited[ptr] = struct{}{}
+		return isEmptyValueRec(objValue.Elem(), visited, depth+1)
+	// non-nil interfaces are empty if the value they hold is empty.
+	// This case is reached by a pointer to an interface, e.g. Empty(&err).
+	case reflect.Interface:
 		return isEmptyValueRec(objValue.Elem(), visited, depth+1)
 	default:
 		return false

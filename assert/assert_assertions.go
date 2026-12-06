@@ -256,6 +256,8 @@ func ElementsMatchT[E comparable](t T, listA []E, listB []E, msgAndArgs ...any) 
 //
 // Pointer values are "empty" if the pointer is nil or if the pointed value is "empty".
 //
+// Interface values are "empty" if the interface is nil or if the value it holds is "empty".
+//
 // # Usage
 //
 //	assertions.Empty(t, obj)

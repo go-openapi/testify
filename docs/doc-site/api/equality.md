@@ -84,6 +84,8 @@ Slices, maps and channels with zero length are "empty".
 
 Pointer values are "empty" if the pointer is nil or if the pointed value is "empty".
 
+Interface values are "empty" if the interface is nil or if the value it holds is "empty".
+
 
 [Zero values]: https://go.dev/ref/spec#The_zero_value
 {{% expand title="Examples" %}}
@@ -190,7 +192,7 @@ func main() {
 |--|--|
 | [`assertions.Empty(t T, object any, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#Empty) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#Empty](https://github.com/go-openapi/testify/blob/master/internal/assertions/equal_unary.go#L73)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#Empty](https://github.com/go-openapi/testify/blob/master/internal/assertions/equal_unary.go#L75)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -1004,7 +1006,7 @@ func main() {
 |--|--|
 | [`assertions.NotEmpty(t T, object any, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#NotEmpty) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#NotEmpty](https://github.com/go-openapi/testify/blob/master/internal/assertions/equal_unary.go#L99)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#NotEmpty](https://github.com/go-openapi/testify/blob/master/internal/assertions/equal_unary.go#L101)
 {{% /tab %}}
 {{< /tabs >}}
 

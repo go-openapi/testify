@@ -98,6 +98,17 @@ func TestIsEmptyValueCycle(t *testing.T) {
 	if empty == notEmpty {
 		t.Errorf("Empty and NotEmpty must be complementary, got Empty=%t NotEmpty=%t", empty, notEmpty)
 	}
+
+	// The same cycle, going through an interface: a holds a pointer to itself.
+	var a any
+	a = &a
+
+	if Empty(new(mockT), &a) {
+		t.Errorf("expected a non-nil cyclic pointer through an interface to be reported as not empty")
+	}
+	if !NotEmpty(new(mockT), &a) {
+		t.Errorf("expected NotEmpty to pass on a non-nil cyclic pointer through an interface")
+	}
 }
 
 // cyclicError is an error whose Unwrap chain can be made to cycle.
