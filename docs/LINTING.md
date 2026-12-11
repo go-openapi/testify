@@ -42,7 +42,7 @@ are inherited and appropriate for a low-level reflection library:
 ## Enable Pattern: `init()` + Globals
 
 The "enable" pattern activates optional features via blank imports
-(`import _ "github.com/go-openapi/testify/v2/enable/yaml"`).
+(`import _ "github.com/go-openapi/testify/enable/yaml/v2"`).
 By design, this requires `init()` functions and package-level globals.
 
 | File | Directive | Reason |

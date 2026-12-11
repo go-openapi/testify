@@ -24,8 +24,8 @@ forward-format, in both assert and require).
 YAML and color support require blank imports of enable packages:
 
 ```go
-import _ "github.com/go-openapi/testify/v2/enable/yaml"
-import _ "github.com/go-openapi/testify/v2/enable/colors"
+import _ "github.com/go-openapi/testify/enable/yaml/v2"
+import _ "github.com/go-openapi/testify/enable/colors/v2"
 ```
 
 ## Conventions

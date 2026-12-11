@@ -57,7 +57,7 @@ Run `go generate ./...` to regenerate `assert/` and `require/` packages from sou
 
 The root module has **zero external dependencies** by design. Do not add any.
 Optional functionality uses the "enable" pattern: users blank-import a sub-module
-(e.g., `_ "github.com/go-openapi/testify/v2/enable/yaml"`) to activate features
+(e.g., `_ "github.com/go-openapi/testify/enable/yaml/v2"`) to activate features
 that require external deps.
 
 ### Key API
