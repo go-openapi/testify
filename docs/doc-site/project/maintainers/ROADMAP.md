@@ -52,7 +52,10 @@ timeline
     ⏳ v2.8 (September 2026) :
                     : ✅ Assertion with options
                     : ✅ go1.26+ required
-    ⏳ v2.9 (December 2026) : (tentative)
+    ⏳ v2.9 (December 2026) :
+                    : ⏳ opt-in use of go-yaml instead of yaml/v3
+    section Q1 2027
+    ⏳ v2.10 (March 2027): (tentative)
                     : revive test suites
 {{< /mermaid >}}
 
