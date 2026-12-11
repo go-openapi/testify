@@ -30,19 +30,29 @@ type cliFlags struct {
 }
 
 func init() {
-	isTerminal := term.IsTerminal(1)
-
 	flag.BoolVar(&flags.colorized, "testify.colorized", colorizeFromEnv(), "testify: colorized output")
 	flag.StringVar(&flags.theme, "testify.theme", themeFromEnv(), "testify: color theme (light,dark)")
 	flag.BoolVar(&flags.notty, "testify.colorized.notty", nottyFromEnv(), "testify: force colorization, even if not a tty")
 
-	colorstub.Enable(
-		func() []colorstub.Option {
-			return []colorstub.Option{
-				colorstub.WithEnable(flags.colorized && (isTerminal || flags.notty)),
-				colorstub.WithSanitizedTheme(flags.theme),
-			}
-		})
+	colorstub.Enable(options)
+}
+
+// options returns the colorization options set by the flags.
+//
+// It runs when an assertion first renders its output, after the flags are parsed.
+func options() []colorstub.Option {
+	// The go command caches a test result against the variables read while tests run, not those read by init.
+	// Read them again here, so that changing one runs the tests again.
+	_ = os.Getenv(envVarColorize)
+	_ = os.Getenv(envVarTheme)
+	_ = os.Getenv(envVarNoTTY)
+
+	isTerminal := term.IsTerminal(1)
+
+	return []colorstub.Option{
+		colorstub.WithEnable(flags.colorized && (isTerminal || flags.notty)),
+		colorstub.WithSanitizedTheme(flags.theme),
+	}
 }
 
 func colorizeFromEnv() bool {
