@@ -146,6 +146,7 @@ Exceptions:
 The `enable/` package provides optional features that users can activate via blank imports:
 - `enable/stubs/` - Public stub APIs for enabling features (yaml, colors)
 - `enable/yaml/` - Activates YAML support via `import _ "github.com/go-openapi/testify/enable/yaml/v2"`
+- `enable/go-yaml/` - Activates YAML support with `go-openapi/go-yaml` instead of `yaml/v3`, via `import _ "github.com/go-openapi/testify/enable/go-yaml/v2"`
 - `enable/colors/` - Activates colorized output via `import _ "github.com/go-openapi/testify/enable/colors/v2"`
 
 These packages are not generated and allow optional dependencies to be isolated from the core library.

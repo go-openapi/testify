@@ -21,6 +21,7 @@ This is a mono-repo with multiple Go modules tied together by `go.work`.
 | `.` (root) | Main module `github.com/go-openapi/testify/v2` — package-level doc, `go:generate` directive |
 | `codegen/` | Code generator: scans `internal/assertions/`, generates `assert/`, `require/`, and docs |
 | `enable/yaml` | Optional module — blank-import to activate YAML assertions |
+| `enable/go-yaml` | Optional module — same as `enable/yaml`, using `go-openapi/go-yaml` instead of `yaml/v3` |
 | `enable/colors` | Optional module — blank-import to activate colorized test output |
 | `hack/migrate-testify` | Migration tool for converting from `stretchr/testify` |
 | `internal/testintegration` | Integration tests |

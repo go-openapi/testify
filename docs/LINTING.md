@@ -50,6 +50,8 @@ By design, this requires `init()` functions and package-level globals.
 | `enable/colors/enable.go:24` | `gochecknoglobals` | CLI flags state |
 | `enable/colors/enable.go:32` | `gochecknoinits` | Blank-import activation |
 | `enable/yaml/enable_yaml.go:12` | `gochecknoinits` | Blank-import activation |
+| `enable/go-yaml/enable_yaml.go:23` | `gochecknoglobals` | CLI flags state |
+| `enable/go-yaml/enable_yaml.go:30` | `gochecknoinits` | Blank-import activation |
 | `internal/assertions/enable/colors/colors.go:55` | `gochecknoglobals` | Package-level colorizers |
 | `internal/assertions/enable/colors/colors.go:68` | `gochecknoglobals` | Package-level printer builders |
 | `internal/assertions/enable/colors/enable_colors.go:12` | `gochecknoglobals` | Cross-module feature flag |

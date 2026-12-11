@@ -579,6 +579,52 @@ functions: `assert.Equal(t, expected, actual)` always uses a hunk size of 1. Bui
 wider diff.
 {{% /notice %}}
 
+### Using go-openapi/go-yaml
+
+`enable/yaml/v2` uses `go.yaml.in/yaml/v3`. To run the YAML assertions with
+[go-openapi/go-yaml](https://github.com/go-openapi/go-yaml), import `enable/go-yaml/v2` instead:
+
+```go
+import (
+	_ "github.com/go-openapi/testify/enable/go-yaml/v2"
+)
+```
+
+Import only one of the two packages. Both set the same global, and the last one initialized wins.
+
+Two options change how documents are read:
+
+| Flag | Environment variable | Effect |
+|------|----------------------|--------|
+| `-testify.yaml.v11` | `TESTIFY_YAML_V11=true` | reads documents as YAML 1.1, unless they have a `%YAML` directive |
+| `-testify.yaml.allowduplicates` | `TESTIFY_YAML_ALLOWDUPLICATES=true` | accepts duplicate mapping keys, the last value wins |
+
+Both are off by default. Flags take precedence over the environment.
+
+```sh
+go test -testify.yaml.v11 ./mypackage
+TESTIFY_YAML_V11=true go test ./...
+```
+
+A test binary rejects these flags if it does not import `enable/go-yaml/v2`.
+Use the environment variables to run `go test ./...` when only some packages import it.
+
+Some documents decode differently with the two libraries:
+
+| YAML | `enable/yaml/v2` | `enable/go-yaml/v2` | with `-testify.yaml.v11` |
+|------|------------------|---------------------|--------------------------|
+| `<<: *base` | merges the mapping | keeps an ordinary `<<` key | merges the mapping |
+| `2020-01-02` | `time.Time` | `string` | `time.Time` |
+| `017` | `15` (octal) | `17` | `15` (octal) |
+| `0o17` | `15` (octal) | `15` (octal) | `string` |
+| `1_000` | `1000` | `string` | `1000` |
+| `yes`, decoded into an `any` | `string` | `string` | `bool` |
+| `1`, decoded into an `any` | `int` | `uint64` | `uint64` |
+| syntax error after the first document | ignored | error | error |
+
+The integer type matters when you pass a `map[string]any` to `YAMLUnmarshalAsT`:
+expect `uint64(1)`, not `1`.
+
 ### Using a Custom YAML Unmarshaler
 
 By default, testify uses `gopkg.in/yaml.v3` for YAML assertions (e.g. `YAMLEq`) when you import the standard
@@ -663,7 +709,7 @@ Different YAML libraries offer different trade-offs:
 1. **Register once:** Call `EnableYAMLWithUnmarshal()` only once, typically in an `init()` function
 2. **Not concurrent-safe:** The registration is global and should happen during package or main program initialization
 3. **Signature compatibility:** The custom unmarshaler must match the signature `func([]byte, any) error`
-4. **No mixing:** Don't import both `github.com/go-openapi/testify/enable/yaml/v2` and your custom enable package - choose one
+4. **No mixing:** Import only one of `enable/yaml/v2`, `enable/go-yaml/v2` and your custom enable package
 
 #### Advanced: Wrapping Unmarshalers
 

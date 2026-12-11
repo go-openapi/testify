@@ -23,6 +23,8 @@ import (
 //	import(
 //		_ "github.com/go-openapi/testify/enable/yaml/v2"
 //	)
+//
+// Import "github.com/go-openapi/testify/enable/go-yaml/v2" instead to use [github.com/go-openapi/go-yaml].
 func EnableYAMLWithUnmarshal(unmarshaller func([]byte, any) error) {
 	yamlstub.EnableYAMLWithUnmarshal(unmarshaller)
 }

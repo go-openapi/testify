@@ -1053,6 +1053,9 @@ name: Alice
 
 **Note:** Without the `enable/yaml` import, YAML assertions will panic with a helpful message.
 
+To use `go-openapi/go-yaml` instead of `yaml/v3`, import `github.com/go-openapi/testify/enable/go-yaml/v2`.
+See [Using go-openapi/go-yaml](./USAGE.md#using-go-openapigo-yaml).
+
 ---
 
 ## Colorized Output (Optional)

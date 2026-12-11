@@ -44,7 +44,7 @@ graph TD
 
 | Layer | Location | Has external deps? | Purpose |
 |-------|----------|-------------------|---------|
-| **Feature module** | `enable/yaml/`, `enable/colors/` | Yes (own `go.mod`) | Imports the real library, wires it in via `init()` |
+| **Feature module** | `enable/yaml/`, `enable/go-yaml/`, `enable/colors/` | Yes (own `go.mod`) | Imports the real library, wires it in via `init()` |
 | **Public stubs** | `enable/stubs/yaml/`, `enable/stubs/colors/` | No | Stable public API that delegates to internal package |
 | **Internal stubs** | `internal/assertions/enable/yaml/`, `.../colors/` | No | Holds function pointers, panics when unset |
 | **Assertions** | `internal/assertions/*.go` | No | Calls internal stubs; unaware of external libraries |
@@ -129,6 +129,16 @@ func init() {
     yamlstub.EnableYAMLWithMarshal(yaml.Marshal)
 }
 ```
+
+### Alternative Feature Module: `enable/go-yaml`
+
+`enable/go-yaml` calls the same two stubs with the functions of `github.com/go-openapi/go-yaml`.
+Like `enable/colors`, its `init()` registers CLI flags (`-testify.yaml.v11`, `-testify.yaml.allowduplicates`)
+with defaults read from the environment (`TESTIFY_YAML_V11`, `TESTIFY_YAML_ALLOWDUPLICATES`).
+Only this module requires `go-openapi/go-yaml`, so users of `enable/yaml` do not pull it in.
+
+`go-openapi/go-yaml` uses testify in its own tests, so the two modules require each other.
+Go accepts such a cycle between modules, since no package imports itself.
 
 ### Custom YAML Library
 
@@ -370,15 +380,18 @@ See `internal/testintegration/README.md` for details on running these tests.
 graph LR
     main["github.com/go-openapi/testify/v2<br/><b>main module</b><br/><i>zero dependencies</i>"]
     yaml_mod["enable/yaml/v2<br/><i>go.yaml.in/yaml/v3</i>"]
+    goyaml_mod["enable/go-yaml/v2<br/><i>github.com/go-openapi/go-yaml</i>"]
     colors_mod["enable/colors/v2<br/><i>golang.org/x/term</i>"]
     testint["internal/testintegration/v2<br/><i>yaml + colors + rapid</i>"]
 
     yaml_mod -- "replace =>" --> main
+    goyaml_mod -- "replace =>" --> main
     colors_mod -- "replace =>" --> main
     testint -- "replace =>" --> main
 
     style main fill:#4a9eff,color:#fff
     style yaml_mod fill:#90ee90,color:#000
+    style goyaml_mod fill:#90ee90,color:#000
     style colors_mod fill:#90ee90,color:#000
     style testint fill:#ffb6c1,color:#000
 {{< /mermaid >}}
