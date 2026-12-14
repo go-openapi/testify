@@ -7,7 +7,6 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"math/big"
 	"strconv"
 	"strings"
 )
@@ -121,8 +120,6 @@ func (p *jsonParser) object(line int) (Node, error) {
 //
 // The number is never expanded: "1e1000000000" would take 1 GB with a big.Int.
 func CanonicalNumber(text string) string {
-	const decimal = 10
-
 	mantissa, exponentText, _ := strings.Cut(strings.ToLower(text), "e")
 	digits, negative := strings.CutPrefix(mantissa, "-")
 	integer, fraction, _ := strings.Cut(digits, ".")
@@ -132,19 +129,88 @@ func CanonicalNumber(text string) string {
 		return "0"
 	}
 
-	// The exponent itself may exceed an int64.
-	exponent := new(big.Int)
-	if exponentText != "" {
-		exponent.SetString(exponentText, decimal)
-	}
-
 	significant := strings.TrimRight(digits, "0")
-	exponent.Add(exponent, big.NewInt(int64(len(digits)-len(significant)-len(fraction))))
+	exponent := shiftExponent(exponentText, int64(len(digits)-len(significant)-len(fraction)))
 
 	sign := ""
 	if negative {
 		sign = "-"
 	}
 
-	return sign + significant + "e" + exponent.String()
+	return sign + significant + "e" + exponent
+}
+
+// shiftExponent adds shift to an exponent of any length, and returns the sum without leading zeros.
+//
+// It only computes on the last digits, then carries 1 over the others.
+// A big.Int would convert the whole text to binary and back, which takes seconds for 1 MB of digits.
+func shiftExponent(text string, shift int64) string {
+	const (
+		tailSize = 18 // an int64 holds any sum of two numbers of 18 digits
+		tailUnit = 1_000_000_000_000_000_000
+	)
+
+	digits, negative := strings.CutPrefix(text, "-")
+	digits = strings.TrimLeft(digits, "+0")
+
+	if len(digits) <= tailSize {
+		exponent, _ := strconv.ParseInt("0"+digits, 10, 64)
+		if negative {
+			exponent = -exponent
+		}
+
+		return strconv.FormatInt(exponent+shift, 10)
+	}
+
+	sign := ""
+	if negative {
+		sign = "-"
+		shift = -shift
+	}
+
+	// The shift is at most the length of a document, so the head changes by 1 at most and the sign never does.
+	head := []byte(digits[:len(digits)-tailSize])
+	tail, _ := strconv.ParseInt(digits[len(digits)-tailSize:], 10, 64)
+	tail += shift
+
+	switch {
+	case tail < 0:
+		tail += tailUnit
+		carryDown(head)
+	case tail >= tailUnit:
+		tail -= tailUnit
+		if carryUp(head) {
+			head = append([]byte{'1'}, head...)
+		}
+	}
+
+	sum := strings.TrimLeft(string(head)+fmt.Sprintf("%0*d", tailSize, tail), "0")
+
+	return sign + sum
+}
+
+// carryUp adds 1 to a decimal number. It returns true when all the digits were 9, and are now 0.
+func carryUp(digits []byte) bool {
+	for i := len(digits) - 1; i >= 0; i-- {
+		if digits[i] != '9' {
+			digits[i]++
+
+			return false
+		}
+		digits[i] = '0'
+	}
+
+	return true
+}
+
+// carryDown subtracts 1 from a decimal number, which must not be zero.
+func carryDown(digits []byte) {
+	for i := len(digits) - 1; i >= 0; i-- {
+		if digits[i] != '0' {
+			digits[i]--
+
+			return
+		}
+		digits[i] = '9'
+	}
 }

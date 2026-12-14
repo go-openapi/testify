@@ -4,6 +4,8 @@
 package doctree
 
 import (
+	"math/big"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -182,6 +184,77 @@ func TestDiffTruncatesLongValues(t *testing.T) {
 	}
 }
 
+// TestDiffDeepDocuments compares documents that took gigabytes or minutes when each level copied the levels above it.
+//
+// It checks the memory instead of the time, which depends on the machine.
+// It is not parallel, because it measures the memory allocated by the whole process.
+func TestDiffDeepDocuments(t *testing.T) {
+	const maxDepth = 9_999 // encoding/json rejects deeper documents
+
+	key := `{"` + strings.Repeat("k", 1000) + `":`
+	nested := func(value string) Node {
+		return mustJSON(t, strings.Repeat(key, maxDepth)+value+strings.Repeat("}", maxDepth))
+	}
+	nestedKeys := func(value string) Node {
+		n := Node{Tag: TagString, Value: value}
+		for range maxDepth {
+			n = Node{Kind: Mapping, Entries: []Entry{{Key: n, Value: Node{Tag: TagString, Value: "v"}}}}
+		}
+
+		return n
+	}
+
+	for _, tc := range []struct {
+		name             string
+		expected, actual Node
+		differences      int
+	}{
+		{"equal values", nested("1"), nested("1"), 0},
+		{"different values", nested("1"), nested("2"), 1},
+		{"equal keys", nestedKeys("a"), nestedKeys("a"), 0},
+		{"different keys", nestedKeys("a"), nestedKeys("b"), 2},
+	} {
+		for _, order := range []Order{KeepOrder, IgnoreOrder} {
+			var before, after runtime.MemStats
+			runtime.ReadMemStats(&before)
+			found := Diff(tc.expected, tc.actual, order, 0)
+			runtime.ReadMemStats(&after)
+
+			if len(found) != tc.differences {
+				t.Errorf("%s: expected %d differences, got %d", tc.name, tc.differences, len(found))
+			}
+
+			const maxBytes = 200 << 20
+			if allocated := after.TotalAlloc - before.TotalAlloc; allocated > maxBytes {
+				t.Errorf("%s: expected at most %d bytes allocated, got %d", tc.name, maxBytes, allocated)
+			}
+		}
+	}
+}
+
+// TestIdentitiesSharedChildren checks nodes built on the same slice, which have the same address.
+func TestIdentitiesSharedChildren(t *testing.T) {
+	t.Parallel()
+
+	items := []Node{{Tag: TagString, Value: "a"}, {Tag: TagString, Value: "b"}}
+	ids := newIdentities()
+	seen := make(map[int]bool)
+	for _, n := range []Node{
+		{Kind: Sequence, Items: items},
+		{Kind: Sequence, Items: items[:1]},
+		{Kind: Sequence, Items: items[:0]},
+		{Kind: Mapping},
+		{Kind: Sequence, Items: items, Tag: "!foo"},
+		{Value: "0,1"},
+	} {
+		if id := ids.of(n); seen[id] {
+			t.Errorf("expected %v to have its own identity", n)
+		} else {
+			seen[id] = true
+		}
+	}
+}
+
 func TestFromJSONInvalid(t *testing.T) {
 	t.Parallel()
 
@@ -230,6 +303,30 @@ func TestCanonicalNumber(t *testing.T) {
 	}
 }
 
+// TestShiftExponent compares the sums with those of a big.Int.
+func TestShiftExponent(t *testing.T) {
+	t.Parallel()
+
+	for _, text := range []string{
+		"", "0", "-0", "+7", "-12", "007", "999999999999999999", "-999999999999999999",
+		"1000000000000000000", "-1000000000000000000", "+999999999999999999999", "1000000000000000000000000",
+		"-1000000000000000000000000", "-99999999999999999999999999", "0000000000000000000000000012",
+		"1999999999999999999", "10000000000000000001",
+	} {
+		for _, shift := range []int64{0, 1, -1, 12, -12, 1_000_000, -1_000_000} {
+			want := new(big.Int)
+			if text != "" {
+				want.SetString(text, 10)
+			}
+			want.Add(want, big.NewInt(shift))
+
+			if got := shiftExponent(text, shift); got != want.String() {
+				t.Errorf("%q%+d: expected %s, got %s", text, shift, want, got)
+			}
+		}
+	}
+}
+
 func FuzzDiffJSON(f *testing.F) {
 	for _, text := range []string{`{"a":1,"b":[{"c":null,"d":1.50}]}`, `{"a":1,"a":2}`, `[]`, `"x"`, "{\n\"\":-0e1}"} {
 		f.Add(text)
@@ -260,14 +357,20 @@ func FuzzDiffJSON(f *testing.F) {
 
 // swapFirstKeys swaps the first two entries of the root, when their keys differ.
 func swapFirstKeys(n Node) (Node, bool) {
-	if len(n.Entries) < 2 || n.Entries[0].Key.identity() == n.Entries[1].Key.identity() {
+	if len(n.Entries) < 2 {
+		return n, false
+	}
+
+	ids := newIdentities()
+	first, second := ids.of(n.Entries[0].Key), ids.of(n.Entries[1].Key)
+	if first == second {
 		return n, false
 	}
 
 	n.Entries = slices.Clone(n.Entries)
 	for _, e := range n.Entries[2:] {
 		// Moving one occurrence of a repeated key past another would pair different values.
-		if id := e.Key.identity(); id == n.Entries[0].Key.identity() || id == n.Entries[1].Key.identity() {
+		if id := ids.of(e.Key); id == first || id == second {
 			return n, false
 		}
 	}
