@@ -335,11 +335,12 @@ See also a quick [migration guide](./MIGRATION.md).
 
 {{% expand title="Generics" %}}
 
-#### New Generic Functions (3)
+#### New Generic Functions (4)
 
 | Function | Type Parameters | Description |
 |----------|-----------------|-------------|
 | `JSONEqT[S Text]` | String or []byte | Type-safe JSON semantic equality |
+| `JSONEqOrderedT[EDoc, ADoc RText]` | String or []byte | Type-safe JSON equality that checks the order of keys |
 | `JSONMarshalAsT[EDoc Text]` | String or []byte | Type-safe JSON marshal and equality check |
 | `JSONUnmarshalAsT[ADoc Text, Object any]` | String or []byte | Type-safe JSON unmarshal and equality check |
 
@@ -348,11 +349,13 @@ See also a quick [migration guide](./MIGRATION.md).
 
 {{% expand title="Reflection-based" %}}
 
-#### New Reflection Function (1)
+#### New Reflection Functions (3)
 
 | Function | Origin | Description |
 |----------|--------|-------------|
 | `JSONEqBytes` | [#1513] | JSON equality for byte slices |
+| `JSONEqOrdered` | New | JSON equality that checks the order of keys |
+| `JSONEqOrderedBytes` | New | Same as `JSONEqOrdered`, for byte slices |
 
 [#1513]: https://github.com/stretchr/testify/pull/1513
 {{% /expand %}}

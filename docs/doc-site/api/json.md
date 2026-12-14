@@ -9,6 +9,12 @@ keywords:
   - "JSONEqf"
   - "JSONEqBytes"
   - "JSONEqBytesf"
+  - "JSONEqOrdered"
+  - "JSONEqOrderedf"
+  - "JSONEqOrderedBytes"
+  - "JSONEqOrderedBytesf"
+  - "JSONEqOrderedT"
+  - "JSONEqOrderedTf"
   - "JSONEqT"
   - "JSONEqTf"
   - "JSONMarshalAsT"
@@ -26,7 +32,7 @@ Asserting JSON Documents
 
 _All links point to <https://pkg.go.dev/github.com/go-openapi/testify/v2>_
 
-This domain exposes 5 functionalities.
+This domain exposes 8 functionalities.
 Generic assertions are marked with a {{% icon icon="star" color=orange %}}.
 Their method variants carry a {{% goversion "go1.27" %}} badge: methods take type
 parameters only from go1.27 onwards, so on an older toolchain a generic assertion is available as a
@@ -35,6 +41,9 @@ package-level function alone.
 ```tree
 - [JSONEq](#jsoneq) | angles-right
 - [JSONEqBytes](#jsoneqbytes) | angles-right
+- [JSONEqOrdered](#jsoneqordered) | angles-right
+- [JSONEqOrderedBytes](#jsoneqorderedbytes) | angles-right
+- [JSONEqOrderedT[EDoc, ADoc RText]](#jsoneqorderedtedoc-adoc-rtext) | star | orange
 - [JSONEqT[EDoc, ADoc RText]](#jsoneqtedoc-adoc-rtext) | star | orange
 - [JSONMarshalAsT[EDoc RText]](#jsonmarshalastedoc-rtext) | star | orange
 - [JSONUnmarshalAsT[Object any, ADoc RText]](#jsonunmarshalastobject-any-adoc-rtext) | star | orange
@@ -151,7 +160,7 @@ func main() {
 |--|--|
 | [`assertions.JSONEq(t T, expected string, actual string, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#JSONEq) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONEq](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L65)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONEq](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L67)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -264,7 +273,7 @@ func main() {
 |--|--|
 | [`assertions.JSONEqBytes(t T, expected []byte, actual []byte, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#JSONEqBytes) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONEqBytes](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L25)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONEqBytes](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L27)
 
 > **Maintainer Note**
 >
@@ -273,6 +282,364 @@ func main() {
 > We could use and indirection for users to inject their favorite JSON
 > library like we do for YAML.
 >
+{{% /tab %}}
+{{< /tabs >}}
+
+### JSONEqOrdered{#jsoneqordered}
+JSONEqOrdered asserts that two JSON strings are semantically equivalent, with object keys in the same order.
+
+Expected and actual must be valid JSON.
+
+See [JSONEqOrderedBytes](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONEqOrderedBytes) for the differences with [JSONEq](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONEq).
+
+For dynamic redaction of the input text via a callback, use [JSONEqOrderedT](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONEqOrderedT).
+
+{{% expand title="Examples" %}}
+{{< tabs >}}
+{{% tab title="Usage" %}}
+```go
+	assertions.JSONEqOrdered(t, `{"hello": "world", "foo": "bar"}`, `{"hello":"world","foo":"bar"}`)
+	success: `{"hello": "world", "foo": "bar"}`, `{"hello":"world","foo":"bar"}`
+	failure: `{"hello": "world", "foo": "bar"}`, `{"foo": "bar", "hello": "world"}`
+```
+{{< /tab >}}
+{{% tab title="Testable Examples (assert)" %}}
+{{% cards %}}
+{{% card %}}
+
+
+*[Copy and click to open Go Playground](https://go.dev/play/)*
+
+
+```go
+// real-world test would inject *testing.T from TestJSONEqOrdered(t *testing.T)
+package main
+
+import (
+	"fmt"
+	"testing"
+
+	"github.com/go-openapi/testify/v2/assert"
+)
+
+func main() {
+	t := new(testing.T) // should come from testing, e.g. func TestJSONEqOrdered(t *testing.T)
+	success := assert.JSONEqOrdered(t, `{"hello": "world", "foo": "bar"}`, `{"hello":"world","foo":"bar"}`)
+	fmt.Printf("success: %t\n", success)
+
+}
+
+```
+{{% /card %}}
+
+
+{{% /cards %}}
+{{< /tab >}}
+
+
+{{% tab title="Testable Examples (require)" %}}
+{{% cards %}}
+{{% card %}}
+
+
+*[Copy and click to open Go Playground](https://go.dev/play/)*
+
+
+```go
+// real-world test would inject *testing.T from TestJSONEqOrdered(t *testing.T)
+package main
+
+import (
+	"fmt"
+	"testing"
+
+	"github.com/go-openapi/testify/v2/require"
+)
+
+func main() {
+	t := new(testing.T) // should come from testing, e.g. func TestJSONEqOrdered(t *testing.T)
+	require.JSONEqOrdered(t, `{"hello": "world", "foo": "bar"}`, `{"hello":"world","foo":"bar"}`)
+	fmt.Println("passed")
+
+}
+
+```
+{{% /card %}}
+
+
+{{% /cards %}}
+{{< /tab >}}
+
+
+{{< /tabs >}}
+{{% /expand %}}
+
+{{< tabs >}}
+  
+{{% tab title="assert" style="secondary" %}}
+| Signature | Usage |
+|--|--|
+| [`assert.JSONEqOrdered(t T, expected string, actual string, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONEqOrdered) | package-level function |
+| [`assert.JSONEqOrderedf(t T, expected string, actual string, msg string, args ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONEqOrderedf) | formatted variant |
+| [`assert.(*Assertions).JSONEqOrdered(expected string, actual string) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Assertions.JSONEqOrdered) | method variant |
+| [`assert.(*Assertions).JSONEqOrderedf(expected string, actual string, msg string, args ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Assertions.JSONEqOrderedf) | method formatted variant |
+{{% /tab %}}
+{{% tab title="require" style="secondary" %}}
+| Signature | Usage |
+|--|--|
+| [`require.JSONEqOrdered(t T, expected string, actual string, msgAndArgs ...any)`](https://pkg.go.dev/github.com/go-openapi/testify/v2/require#JSONEqOrdered) | package-level function |
+| [`require.JSONEqOrderedf(t T, expected string, actual string, msg string, args ...any)`](https://pkg.go.dev/github.com/go-openapi/testify/v2/require#JSONEqOrderedf) | formatted variant |
+| [`require.(*Assertions).JSONEqOrdered(expected string, actual string)`](https://pkg.go.dev/github.com/go-openapi/testify/v2/require#Assertions.JSONEqOrdered) | method variant |
+| [`require.(*Assertions).JSONEqOrderedf(expected string, actual string, msg string, args ...any)`](https://pkg.go.dev/github.com/go-openapi/testify/v2/require#Assertions.JSONEqOrderedf) | method formatted variant |
+{{% /tab %}}
+
+{{% tab title="internal" style="accent" icon="wrench" %}}
+| Signature | Usage |
+|--|--|
+| [`assertions.JSONEqOrdered(t T, expected string, actual string, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#JSONEqOrdered) | internal implementation |
+
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONEqOrdered](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L162)
+{{% /tab %}}
+{{< /tabs >}}
+
+### JSONEqOrderedBytes{#jsoneqorderedbytes}
+JSONEqOrderedBytes asserts that two JSON slices of bytes are semantically equivalent, with object keys in the same order.
+
+Expected and actual must be valid JSON.
+
+It is stricter than [JSONEqBytes](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONEqBytes):
+
+  - keys must be in the same order, at every level;
+  - numbers are compared with all their digits: 9007199254740992 and 9007199254740993 are different,
+    whereas 1, 1.0 and 1e0 are equal;
+  - a key repeated in an object must be repeated in the other one, with the same values.
+
+White space is ignored. The failure message locates each difference with its path and lines.
+
+{{% expand title="Examples" %}}
+{{< tabs >}}
+{{% tab title="Usage" %}}
+```go
+	assertions.JSONEqOrderedBytes(t, []byte(`{"hello": "world", "foo": "bar"}`), []byte(`{"hello":"world","foo":"bar"}`))
+	success: []byte(`{"hello": "world", "foo": "bar"}`), []byte(`{"hello":"world","foo":"bar"}`)
+	failure: []byte(`{"hello": "world", "foo": "bar"}`), []byte(`{"foo": "bar", "hello": "world"}`)
+```
+{{< /tab >}}
+{{% tab title="Testable Examples (assert)" %}}
+{{% cards %}}
+{{% card %}}
+
+
+*[Copy and click to open Go Playground](https://go.dev/play/)*
+
+
+```go
+// real-world test would inject *testing.T from TestJSONEqOrderedBytes(t *testing.T)
+package main
+
+import (
+	"fmt"
+	"testing"
+
+	"github.com/go-openapi/testify/v2/assert"
+)
+
+func main() {
+	t := new(testing.T) // should come from testing, e.g. func TestJSONEqOrderedBytes(t *testing.T)
+	success := assert.JSONEqOrderedBytes(t, []byte(`{"hello": "world", "foo": "bar"}`), []byte(`{"hello":"world","foo":"bar"}`))
+	fmt.Printf("success: %t\n", success)
+
+}
+
+```
+{{% /card %}}
+
+
+{{% /cards %}}
+{{< /tab >}}
+
+
+{{% tab title="Testable Examples (require)" %}}
+{{% cards %}}
+{{% card %}}
+
+
+*[Copy and click to open Go Playground](https://go.dev/play/)*
+
+
+```go
+// real-world test would inject *testing.T from TestJSONEqOrderedBytes(t *testing.T)
+package main
+
+import (
+	"fmt"
+	"testing"
+
+	"github.com/go-openapi/testify/v2/require"
+)
+
+func main() {
+	t := new(testing.T) // should come from testing, e.g. func TestJSONEqOrderedBytes(t *testing.T)
+	require.JSONEqOrderedBytes(t, []byte(`{"hello": "world", "foo": "bar"}`), []byte(`{"hello":"world","foo":"bar"}`))
+	fmt.Println("passed")
+
+}
+
+```
+{{% /card %}}
+
+
+{{% /cards %}}
+{{< /tab >}}
+
+
+{{< /tabs >}}
+{{% /expand %}}
+
+{{< tabs >}}
+  
+{{% tab title="assert" style="secondary" %}}
+| Signature | Usage |
+|--|--|
+| [`assert.JSONEqOrderedBytes(t T, expected []byte, actual []byte, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONEqOrderedBytes) | package-level function |
+| [`assert.JSONEqOrderedBytesf(t T, expected []byte, actual []byte, msg string, args ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONEqOrderedBytesf) | formatted variant |
+| [`assert.(*Assertions).JSONEqOrderedBytes(expected []byte, actual []byte) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Assertions.JSONEqOrderedBytes) | method variant |
+| [`assert.(*Assertions).JSONEqOrderedBytesf(expected []byte, actual []byte, msg string, args ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Assertions.JSONEqOrderedBytesf) | method formatted variant |
+{{% /tab %}}
+{{% tab title="require" style="secondary" %}}
+| Signature | Usage |
+|--|--|
+| [`require.JSONEqOrderedBytes(t T, expected []byte, actual []byte, msgAndArgs ...any)`](https://pkg.go.dev/github.com/go-openapi/testify/v2/require#JSONEqOrderedBytes) | package-level function |
+| [`require.JSONEqOrderedBytesf(t T, expected []byte, actual []byte, msg string, args ...any)`](https://pkg.go.dev/github.com/go-openapi/testify/v2/require#JSONEqOrderedBytesf) | formatted variant |
+| [`require.(*Assertions).JSONEqOrderedBytes(expected []byte, actual []byte)`](https://pkg.go.dev/github.com/go-openapi/testify/v2/require#Assertions.JSONEqOrderedBytes) | method variant |
+| [`require.(*Assertions).JSONEqOrderedBytesf(expected []byte, actual []byte, msg string, args ...any)`](https://pkg.go.dev/github.com/go-openapi/testify/v2/require#Assertions.JSONEqOrderedBytesf) | method formatted variant |
+{{% /tab %}}
+
+{{% tab title="internal" style="accent" icon="wrench" %}}
+| Signature | Usage |
+|--|--|
+| [`assertions.JSONEqOrderedBytes(t T, expected []byte, actual []byte, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#JSONEqOrderedBytes) | internal implementation |
+
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONEqOrderedBytes](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L122)
+{{% /tab %}}
+{{< /tabs >}}
+
+### JSONEqOrderedT[EDoc, ADoc RText] {{% icon icon="star" color=orange %}}{#jsoneqorderedtedoc-adoc-rtext}
+JSONEqOrderedT asserts that two JSON documents are semantically equivalent, with object keys in the same order.
+
+The expected and actual arguments may be string or []byte. They do not need to be of the same type.
+
+Expected and actual must be valid JSON.
+
+See [JSONEqOrderedBytes](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONEqOrderedBytes) for the differences with [JSONEqT](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONEqT).
+
+NOTE: passed values (expected, actual) may be wrapped as functions to redact the input text dynamically.
+
+{{% expand title="Examples" %}}
+{{< tabs >}}
+{{% tab title="Usage" %}}
+```go
+	assertions.JSONEqOrderedT(t, `{"hello": "world", "foo": "bar"}`, []byte(`{"hello":"world","foo":"bar"}`))
+	success: `{"hello": "world", "foo": "bar"}`, []byte(`{"hello":"world","foo":"bar"}`)
+	failure: `{"hello": "world", "foo": "bar"}`, `{"foo": "bar", "hello": "world"}`
+```
+{{< /tab >}}
+{{% tab title="Testable Examples (assert)" %}}
+{{% cards %}}
+{{% card %}}
+
+
+*[Copy and click to open Go Playground](https://go.dev/play/)*
+
+
+```go
+// real-world test would inject *testing.T from TestJSONEqOrderedT(t *testing.T)
+package main
+
+import (
+	"fmt"
+	"testing"
+
+	"github.com/go-openapi/testify/v2/assert"
+)
+
+func main() {
+	t := new(testing.T) // should come from testing, e.g. func TestJSONEqOrderedT(t *testing.T)
+	success := assert.JSONEqOrderedT(t, `{"hello": "world", "foo": "bar"}`, []byte(`{"hello":"world","foo":"bar"}`))
+	fmt.Printf("success: %t\n", success)
+
+}
+
+```
+{{% /card %}}
+
+
+{{% /cards %}}
+{{< /tab >}}
+
+
+{{% tab title="Testable Examples (require)" %}}
+{{% cards %}}
+{{% card %}}
+
+
+*[Copy and click to open Go Playground](https://go.dev/play/)*
+
+
+```go
+// real-world test would inject *testing.T from TestJSONEqOrderedT(t *testing.T)
+package main
+
+import (
+	"fmt"
+	"testing"
+
+	"github.com/go-openapi/testify/v2/require"
+)
+
+func main() {
+	t := new(testing.T) // should come from testing, e.g. func TestJSONEqOrderedT(t *testing.T)
+	require.JSONEqOrderedT(t, `{"hello": "world", "foo": "bar"}`, []byte(`{"hello":"world","foo":"bar"}`))
+	fmt.Println("passed")
+
+}
+
+```
+{{% /card %}}
+
+
+{{% /cards %}}
+{{< /tab >}}
+
+
+{{< /tabs >}}
+{{% /expand %}}
+
+{{< tabs >}}
+  
+{{% tab title="assert" style="secondary" %}}
+| Signature | Usage |
+|--|--|
+| [`assert.JSONEqOrderedT[EDoc, ADoc RText](t T, expected EDoc, actual ADoc, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONEqOrderedT) | package-level function |
+| [`assert.JSONEqOrderedTf[EDoc, ADoc RText](t T, expected EDoc, actual ADoc, msg string, args ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONEqOrderedTf) | formatted variant |
+| [`assert.(*Assertions).JSONEqOrderedT[EDoc, ADoc RText](expected EDoc, actual ADoc) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Assertions.JSONEqOrderedT) | method variant {{% goversion "go1.27" %}} |
+| [`assert.(*Assertions).JSONEqOrderedTf[EDoc, ADoc RText](expected EDoc, actual ADoc, msg string, args ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Assertions.JSONEqOrderedTf) | method formatted variant {{% goversion "go1.27" %}} |
+{{% /tab %}}
+{{% tab title="require" style="secondary" %}}
+| Signature | Usage |
+|--|--|
+| [`require.JSONEqOrderedT[EDoc, ADoc RText](t T, expected EDoc, actual ADoc, msgAndArgs ...any)`](https://pkg.go.dev/github.com/go-openapi/testify/v2/require#JSONEqOrderedT) | package-level function |
+| [`require.JSONEqOrderedTf[EDoc, ADoc RText](t T, expected EDoc, actual ADoc, msg string, args ...any)`](https://pkg.go.dev/github.com/go-openapi/testify/v2/require#JSONEqOrderedTf) | formatted variant |
+| [`require.(*Assertions).JSONEqOrderedT[EDoc, ADoc RText](expected EDoc, actual ADoc)`](https://pkg.go.dev/github.com/go-openapi/testify/v2/require#Assertions.JSONEqOrderedT) | method variant {{% goversion "go1.27" %}} |
+| [`require.(*Assertions).JSONEqOrderedTf[EDoc, ADoc RText](expected EDoc, actual ADoc, msg string, args ...any)`](https://pkg.go.dev/github.com/go-openapi/testify/v2/require#Assertions.JSONEqOrderedTf) | method formatted variant {{% goversion "go1.27" %}} |
+{{% /tab %}}
+
+{{% tab title="internal" style="accent" icon="wrench" %}}
+| Signature | Usage |
+|--|--|
+| [`assertions.JSONEqOrderedT[EDoc, ADoc RText](t T, expected EDoc, actual ADoc, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#JSONEqOrderedT) | internal implementation |
+
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONEqOrderedT](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L189)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -389,7 +756,7 @@ func main() {
 |--|--|
 | [`assertions.JSONEqT[EDoc, ADoc RText](t T, expected EDoc, actual ADoc, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#JSONEqT) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONEqT](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L90)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONEqT](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L92)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -522,7 +889,7 @@ type dummyStruct struct {
 |--|--|
 | [`assertions.JSONMarshalAsT[EDoc RText](t T, expected EDoc, object any, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#JSONMarshalAsT) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONMarshalAsT](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L161)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONMarshalAsT](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L260)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -657,7 +1024,7 @@ type dummyStruct struct {
 |--|--|
 | [`assertions.JSONUnmarshalAsT[Object any, ADoc RText](t T, expected Object, jazon ADoc, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#JSONUnmarshalAsT) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONUnmarshalAsT](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L124)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONUnmarshalAsT](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L223)
 {{% /tab %}}
 {{< /tabs >}}
 

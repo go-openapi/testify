@@ -1173,6 +1173,56 @@ func TestAssertionsJSONEqBytes(t *testing.T) {
 	})
 }
 
+func TestAssertionsJSONEqOrdered(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		a := New(mock)
+		a.JSONEqOrdered(`{"hello": "world", "foo": "bar"}`, `{"hello":"world","foo":"bar"}`)
+		// require functions don't return a value
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		a := New(mock)
+		a.JSONEqOrdered(`{"hello": "world", "foo": "bar"}`, `{"foo": "bar", "hello": "world"}`)
+		// require functions don't return a value
+		if !mock.failed {
+			t.Error("Assertions.JSONEqOrdered should call FailNow()")
+		}
+	})
+}
+
+func TestAssertionsJSONEqOrderedBytes(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		a := New(mock)
+		a.JSONEqOrderedBytes([]byte(`{"hello": "world", "foo": "bar"}`), []byte(`{"hello":"world","foo":"bar"}`))
+		// require functions don't return a value
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		a := New(mock)
+		a.JSONEqOrderedBytes([]byte(`{"hello": "world", "foo": "bar"}`), []byte(`{"foo": "bar", "hello": "world"}`))
+		// require functions don't return a value
+		if !mock.failed {
+			t.Error("Assertions.JSONEqOrderedBytes should call FailNow()")
+		}
+	})
+}
+
 func TestAssertionsKind(t *testing.T) {
 	t.Parallel()
 
@@ -3236,6 +3286,56 @@ func TestAssertionsJSONEqBytesf(t *testing.T) {
 		// require functions don't return a value
 		if !mock.failed {
 			t.Error("Assertions.JSONEqBytesf should call FailNow()")
+		}
+	})
+}
+
+func TestAssertionsJSONEqOrderedf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		a := New(mock)
+		a.JSONEqOrderedf(`{"hello": "world", "foo": "bar"}`, `{"hello":"world","foo":"bar"}`, "test message")
+		// require functions don't return a value
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		a := New(mock)
+		a.JSONEqOrderedf(`{"hello": "world", "foo": "bar"}`, `{"foo": "bar", "hello": "world"}`, "test message")
+		// require functions don't return a value
+		if !mock.failed {
+			t.Error("Assertions.JSONEqOrderedf should call FailNow()")
+		}
+	})
+}
+
+func TestAssertionsJSONEqOrderedBytesf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		a := New(mock)
+		a.JSONEqOrderedBytesf([]byte(`{"hello": "world", "foo": "bar"}`), []byte(`{"hello":"world","foo":"bar"}`), "test message")
+		// require functions don't return a value
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		a := New(mock)
+		a.JSONEqOrderedBytesf([]byte(`{"hello": "world", "foo": "bar"}`), []byte(`{"foo": "bar", "hello": "world"}`), "test message")
+		// require functions don't return a value
+		if !mock.failed {
+			t.Error("Assertions.JSONEqOrderedBytesf should call FailNow()")
 		}
 	})
 }

@@ -40,7 +40,7 @@ Each domain contains assertions regrouped by their use case (e.g. http, json, er
 - [Error](./error.md) - Asserting Errors (11)
 - [File](./file.md) - Asserting OS Files (6)
 - [Http](./http.md) - Asserting HTTP Response And Body (7)
-- [Json](./json.md) - Asserting JSON Documents (5)
+- [Json](./json.md) - Asserting JSON Documents (8)
 - [Number](./number.md) - Asserting Numbers (9)
 - [Ordering](./ordering.md) - Asserting How Collections Are Ordered (10)
 - [Panic](./panic.md) - Asserting A Panic Behavior (4)

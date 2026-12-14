@@ -579,6 +579,35 @@ func TestAssertionsIsOfTypeT(t *testing.T) {
 	})
 }
 
+func TestAssertionsJSONEqOrderedT(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.JSONEqOrderedT(`{"hello": "world", "foo": "bar"}`, []byte(`{"hello":"world","foo":"bar"}`))
+		if !result {
+			t.Error("Assertions.JSONEqOrderedT should return true on success")
+		}
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.JSONEqOrderedT(`{"hello": "world", "foo": "bar"}`, `{"foo": "bar", "hello": "world"}`)
+		if result {
+			t.Error("Assertions.JSONEqOrderedT should return false on failure")
+		}
+		if !mock.failed {
+			t.Error("Assertions.JSONEqOrderedT should mark test as failed")
+		}
+	})
+}
+
 func TestAssertionsJSONEqT(t *testing.T) {
 	t.Parallel()
 
@@ -2157,6 +2186,35 @@ func TestAssertionsIsOfTypeTf(t *testing.T) {
 		}
 		if !mock.failed {
 			t.Error("Assertions.IsOfTypeTf should mark test as failed")
+		}
+	})
+}
+
+func TestAssertionsJSONEqOrderedTf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.JSONEqOrderedTf(`{"hello": "world", "foo": "bar"}`, []byte(`{"hello":"world","foo":"bar"}`), "test message")
+		if !result {
+			t.Error("Assertions.JSONEqOrderedTf should return true on success")
+		}
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.JSONEqOrderedTf(`{"hello": "world", "foo": "bar"}`, `{"foo": "bar", "hello": "world"}`, "test message")
+		if result {
+			t.Error("Assertions.JSONEqOrderedTf should return false on failure")
+		}
+		if !mock.failed {
+			t.Error("Assertions.JSONEqOrderedTf should mark test as failed")
 		}
 	})
 }

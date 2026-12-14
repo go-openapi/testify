@@ -675,6 +675,36 @@ func JSONEqBytesf(t T, expected []byte, actual []byte, msg string, args ...any) 
 	return assertions.JSONEqBytes(t, expected, actual, forwardArgs(msg, args)...)
 }
 
+// JSONEqOrderedf is the same as [JSONEqOrdered], but it accepts a format string to format arguments like [fmt.Printf].
+//
+// Upon failure, the test [T] is marked as failed and continues execution.
+func JSONEqOrderedf(t T, expected string, actual string, msg string, args ...any) bool {
+	if h, ok := t.(H); ok {
+		h.Helper()
+	}
+	return assertions.JSONEqOrdered(t, expected, actual, forwardArgs(msg, args)...)
+}
+
+// JSONEqOrderedBytesf is the same as [JSONEqOrderedBytes], but it accepts a format string to format arguments like [fmt.Printf].
+//
+// Upon failure, the test [T] is marked as failed and continues execution.
+func JSONEqOrderedBytesf(t T, expected []byte, actual []byte, msg string, args ...any) bool {
+	if h, ok := t.(H); ok {
+		h.Helper()
+	}
+	return assertions.JSONEqOrderedBytes(t, expected, actual, forwardArgs(msg, args)...)
+}
+
+// JSONEqOrderedTf is the same as [JSONEqOrderedT], but it accepts a format string to format arguments like [fmt.Printf].
+//
+// Upon failure, the test [T] is marked as failed and continues execution.
+func JSONEqOrderedTf[EDoc, ADoc RText](t T, expected EDoc, actual ADoc, msg string, args ...any) bool {
+	if h, ok := t.(H); ok {
+		h.Helper()
+	}
+	return assertions.JSONEqOrderedT[EDoc, ADoc](t, expected, actual, forwardArgs(msg, args)...)
+}
+
 // JSONEqTf is the same as [JSONEqT], but it accepts a format string to format arguments like [fmt.Printf].
 //
 // Upon failure, the test [T] is marked as failed and continues execution.

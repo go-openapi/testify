@@ -1357,6 +1357,64 @@ func TestAssertionsJSONEqBytes(t *testing.T) {
 	})
 }
 
+func TestAssertionsJSONEqOrdered(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.JSONEqOrdered(`{"hello": "world", "foo": "bar"}`, `{"hello":"world","foo":"bar"}`)
+		if !result {
+			t.Error("Assertions.JSONEqOrdered should return true on success")
+		}
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.JSONEqOrdered(`{"hello": "world", "foo": "bar"}`, `{"foo": "bar", "hello": "world"}`)
+		if result {
+			t.Error("Assertions.JSONEqOrdered should return false on failure")
+		}
+		if !mock.failed {
+			t.Error("Assertions.JSONEqOrdered should mark test as failed")
+		}
+	})
+}
+
+func TestAssertionsJSONEqOrderedBytes(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.JSONEqOrderedBytes([]byte(`{"hello": "world", "foo": "bar"}`), []byte(`{"hello":"world","foo":"bar"}`))
+		if !result {
+			t.Error("Assertions.JSONEqOrderedBytes should return true on success")
+		}
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.JSONEqOrderedBytes([]byte(`{"hello": "world", "foo": "bar"}`), []byte(`{"foo": "bar", "hello": "world"}`))
+		if result {
+			t.Error("Assertions.JSONEqOrderedBytes should return false on failure")
+		}
+		if !mock.failed {
+			t.Error("Assertions.JSONEqOrderedBytes should mark test as failed")
+		}
+	})
+}
+
 func TestAssertionsKind(t *testing.T) {
 	t.Parallel()
 
@@ -3750,6 +3808,64 @@ func TestAssertionsJSONEqBytesf(t *testing.T) {
 		}
 		if !mock.failed {
 			t.Error("Assertions.JSONEqBytesf should mark test as failed")
+		}
+	})
+}
+
+func TestAssertionsJSONEqOrderedf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.JSONEqOrderedf(`{"hello": "world", "foo": "bar"}`, `{"hello":"world","foo":"bar"}`, "test message")
+		if !result {
+			t.Error("Assertions.JSONEqOrderedf should return true on success")
+		}
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.JSONEqOrderedf(`{"hello": "world", "foo": "bar"}`, `{"foo": "bar", "hello": "world"}`, "test message")
+		if result {
+			t.Error("Assertions.JSONEqOrderedf should return false on failure")
+		}
+		if !mock.failed {
+			t.Error("Assertions.JSONEqOrderedf should mark test as failed")
+		}
+	})
+}
+
+func TestAssertionsJSONEqOrderedBytesf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.JSONEqOrderedBytesf([]byte(`{"hello": "world", "foo": "bar"}`), []byte(`{"hello":"world","foo":"bar"}`), "test message")
+		if !result {
+			t.Error("Assertions.JSONEqOrderedBytesf should return true on success")
+		}
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.JSONEqOrderedBytesf([]byte(`{"hello": "world", "foo": "bar"}`), []byte(`{"foo": "bar", "hello": "world"}`), "test message")
+		if result {
+			t.Error("Assertions.JSONEqOrderedBytesf should return false on failure")
+		}
+		if !mock.failed {
+			t.Error("Assertions.JSONEqOrderedBytesf should mark test as failed")
 		}
 	})
 }

@@ -19,15 +19,15 @@ on methods; on go1.26 those two variants per generic assertion are excluded by t
 
 | Kind                      | Count             | Note |
 | ------------------------- | ----------------- | ---- |
-| All core functions             | 145 | Maintained core (internal) |
-| All core assertions       | 140 | Usage with `*testing.T` (per package) |
-| Generic assertions        | 55   | Type-safe assertions ("T" suffix) (per package) |
+| All core functions             | 148 | Maintained core (internal) |
+| All core assertions       | 143 | Usage with `*testing.T` (per package) |
+| Generic assertions        | 56   | Type-safe assertions ("T" suffix) (per package) |
 | Helpers (not assertions)  | 5    | General-purpose utilities, not assertions (per package) |
 | Others                    | 0     | |
-| assert/require variants   | 560 | Generated variants |
-| Total assertions variants | 1120 | Available assertions API |
+| assert/require variants   | 572 | Generated variants |
+| Total assertions variants | 1144 | Available assertions API |
 | Constructors              | 2                     | Builders of Assertion values |
-| Total API surface         | 1132 | All variants, constructors and helpers over all packages |
+| Total API surface         | 1156 | All variants, constructors and helpers over all packages |
 
 ## Quick index
 
@@ -90,6 +90,9 @@ Table of core assertions, excluding variants. Each function is side by side with
 | [IsType](type/#istype) | [IsNotType](type/#isnottype) | type |  |
 | [JSONEq](json/#jsoneq) |  | json |  |
 | [JSONEqBytes](json/#jsoneqbytes) |  | json |  |
+| [JSONEqOrdered](json/#jsoneqordered) |  | json |  |
+| [JSONEqOrderedBytes](json/#jsoneqorderedbytes) |  | json |  |
+| [JSONEqOrderedT[EDoc, ADoc RText]](json/#jsoneqorderedtedoc-adoc-rtext) {{% icon icon="star" color=orange %}} |  | json |  |
 | [JSONEqT[EDoc, ADoc RText]](json/#jsoneqtedoc-adoc-rtext) {{% icon icon="star" color=orange %}} |  | json |  |
 | [JSONMarshalAsT[EDoc RText]](json/#jsonmarshalastedoc-rtext) {{% icon icon="star" color=orange %}} |  | json |  |
 | [JSONUnmarshalAsT[Object any, ADoc RText]](json/#jsonunmarshalastobject-any-adoc-rtext) {{% icon icon="star" color=orange %}} |  | json |  |

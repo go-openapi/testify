@@ -1792,6 +1792,87 @@ func TestJSONEqBytesf(t *testing.T) {
 	})
 }
 
+func TestJSONEqOrderedf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		result := JSONEqOrderedf(mock, `{"hello": "world", "foo": "bar"}`, `{"hello":"world","foo":"bar"}`, "test message")
+		if !result {
+			t.Error("JSONEqOrderedf should return true on success")
+		}
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		result := JSONEqOrderedf(mock, `{"hello": "world", "foo": "bar"}`, `{"foo": "bar", "hello": "world"}`, "test message")
+		if result {
+			t.Error("JSONEqOrderedf should return false on failure")
+		}
+		if !mock.failed {
+			t.Error("JSONEqOrderedf should mark test as failed")
+		}
+	})
+}
+
+func TestJSONEqOrderedBytesf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		result := JSONEqOrderedBytesf(mock, []byte(`{"hello": "world", "foo": "bar"}`), []byte(`{"hello":"world","foo":"bar"}`), "test message")
+		if !result {
+			t.Error("JSONEqOrderedBytesf should return true on success")
+		}
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		result := JSONEqOrderedBytesf(mock, []byte(`{"hello": "world", "foo": "bar"}`), []byte(`{"foo": "bar", "hello": "world"}`), "test message")
+		if result {
+			t.Error("JSONEqOrderedBytesf should return false on failure")
+		}
+		if !mock.failed {
+			t.Error("JSONEqOrderedBytesf should mark test as failed")
+		}
+	})
+}
+
+func TestJSONEqOrderedTf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		result := JSONEqOrderedTf(mock, `{"hello": "world", "foo": "bar"}`, []byte(`{"hello":"world","foo":"bar"}`), "test message")
+		if !result {
+			t.Error("JSONEqOrderedTf should return true on success")
+		}
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		result := JSONEqOrderedTf(mock, `{"hello": "world", "foo": "bar"}`, `{"foo": "bar", "hello": "world"}`, "test message")
+		if result {
+			t.Error("JSONEqOrderedTf should return false on failure")
+		}
+		if !mock.failed {
+			t.Error("JSONEqOrderedTf should mark test as failed")
+		}
+	})
+}
+
 func TestJSONEqTf(t *testing.T) {
 	t.Parallel()
 

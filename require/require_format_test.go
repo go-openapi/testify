@@ -1530,6 +1530,75 @@ func TestJSONEqBytesf(t *testing.T) {
 	})
 }
 
+func TestJSONEqOrderedf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		JSONEqOrderedf(mock, `{"hello": "world", "foo": "bar"}`, `{"hello":"world","foo":"bar"}`, "test message")
+		// require functions don't return a value
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		JSONEqOrderedf(mock, `{"hello": "world", "foo": "bar"}`, `{"foo": "bar", "hello": "world"}`, "test message")
+		// require functions don't return a value
+		if !mock.failed {
+			t.Error("JSONEqOrderedf should call FailNow()")
+		}
+	})
+}
+
+func TestJSONEqOrderedBytesf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		JSONEqOrderedBytesf(mock, []byte(`{"hello": "world", "foo": "bar"}`), []byte(`{"hello":"world","foo":"bar"}`), "test message")
+		// require functions don't return a value
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		JSONEqOrderedBytesf(mock, []byte(`{"hello": "world", "foo": "bar"}`), []byte(`{"foo": "bar", "hello": "world"}`), "test message")
+		// require functions don't return a value
+		if !mock.failed {
+			t.Error("JSONEqOrderedBytesf should call FailNow()")
+		}
+	})
+}
+
+func TestJSONEqOrderedTf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		JSONEqOrderedTf(mock, `{"hello": "world", "foo": "bar"}`, []byte(`{"hello":"world","foo":"bar"}`), "test message")
+		// require functions don't return a value
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		JSONEqOrderedTf(mock, `{"hello": "world", "foo": "bar"}`, `{"foo": "bar", "hello": "world"}`, "test message")
+		// require functions don't return a value
+		if !mock.failed {
+			t.Error("JSONEqOrderedTf should call FailNow()")
+		}
+	})
+}
+
 func TestJSONEqTf(t *testing.T) {
 	t.Parallel()
 

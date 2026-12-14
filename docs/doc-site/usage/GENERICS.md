@@ -236,8 +236,9 @@ Testify v2 provides generic variants across all major domains:
 - `IsOfTypeT[EType any]` - Assert value is of type EType (no dummy value needed!)
 - `IsNotOfTypeT[EType any]` - Assert value is not of type EType
 
-### JSON & YAML (2 functions)
+### JSON & YAML (3 functions)
 - `JSONEqT[S Text]` - JSON strings are semantically equal
+- `JSONEqOrderedT[EDoc, ADoc RText]` - JSON documents are semantically equal, with keys in the same order
 - `YAMLEqT[S Text]` - YAML strings are semantically equal
 
 {{% notice style="info" title="See Complete API" icon="book" %}}

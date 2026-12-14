@@ -394,6 +394,26 @@ func (a *Assertions) IsOfTypeTf[EType any](object any, msg string, args ...any) 
 	return assertions.IsOfTypeT[EType](a.T, object, forwardArgs(msg, args, a.o)...)
 }
 
+// JSONEqOrderedT is the same as [JSONEqOrderedT], as a method rather than a package-level function.
+//
+// Upon failure, the test [T] is marked as failed and continues execution.
+func (a *Assertions) JSONEqOrderedT[EDoc, ADoc RText](expected EDoc, actual ADoc, msgAndArgs ...any) bool {
+	if h, ok := a.T.(H); ok {
+		h.Helper()
+	}
+	return assertions.JSONEqOrderedT[EDoc, ADoc](a.T, expected, actual, append(msgAndArgs, a.o)...)
+}
+
+// JSONEqOrderedTf is the same as [Assertions.JSONEqOrderedT], but it accepts a format string to format arguments like [fmt.Printf].
+//
+// Upon failure, the test [T] is marked as failed and continues execution.
+func (a *Assertions) JSONEqOrderedTf[EDoc, ADoc RText](expected EDoc, actual ADoc, msg string, args ...any) bool {
+	if h, ok := a.T.(H); ok {
+		h.Helper()
+	}
+	return assertions.JSONEqOrderedT[EDoc, ADoc](a.T, expected, actual, forwardArgs(msg, args, a.o)...)
+}
+
 // JSONEqT is the same as [JSONEqT], as a method rather than a package-level function.
 //
 // Upon failure, the test [T] is marked as failed and continues execution.

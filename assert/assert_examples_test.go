@@ -548,6 +548,30 @@ func ExampleJSONEqBytes() {
 	// Output: success: true
 }
 
+func ExampleJSONEqOrdered() {
+	t := new(testing.T) // should come from testing, e.g. func TestJSONEqOrdered(t *testing.T)
+	success := assert.JSONEqOrdered(t, `{"hello": "world", "foo": "bar"}`, `{"hello":"world","foo":"bar"}`)
+	fmt.Printf("success: %t\n", success)
+
+	// Output: success: true
+}
+
+func ExampleJSONEqOrderedBytes() {
+	t := new(testing.T) // should come from testing, e.g. func TestJSONEqOrderedBytes(t *testing.T)
+	success := assert.JSONEqOrderedBytes(t, []byte(`{"hello": "world", "foo": "bar"}`), []byte(`{"hello":"world","foo":"bar"}`))
+	fmt.Printf("success: %t\n", success)
+
+	// Output: success: true
+}
+
+func ExampleJSONEqOrderedT() {
+	t := new(testing.T) // should come from testing, e.g. func TestJSONEqOrderedT(t *testing.T)
+	success := assert.JSONEqOrderedT(t, `{"hello": "world", "foo": "bar"}`, []byte(`{"hello":"world","foo":"bar"}`))
+	fmt.Printf("success: %t\n", success)
+
+	// Output: success: true
+}
+
 func ExampleJSONEqT() {
 	t := new(testing.T) // should come from testing, e.g. func TestJSONEqT(t *testing.T)
 	success := assert.JSONEqT(t, `{"hello": "world", "foo": "bar"}`, []byte(`{"foo": "bar", "hello": "world"}`))
