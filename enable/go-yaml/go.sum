@@ -1,7 +1,7 @@
 github.com/go-openapi/core/json v0.0.3 h1:L4YuBIsLVtn5x52u27z+xRdJQkD0BaverQFNvxl7h6E=
 github.com/go-openapi/core/json v0.0.3/go.mod h1:nQl4bCBPXPOLlpjfSUcT2hcRKUBVuz+xLHx92aH524w=
-github.com/go-openapi/go-yaml v0.0.5 h1:UuY1euuFzYII0LFgVXeTFyYj9RU2laTQwcUTFsveQFc=
-github.com/go-openapi/go-yaml v0.0.5/go.mod h1:pMsk2S5aHNgshYGvdTf81EYxO8xarehl354saIqGtRc=
+github.com/go-openapi/go-yaml v0.0.6 h1:iwKZdgCoDaT6jxxI9qZDdgTRGA+I90Ot1GfN6qoXfI0=
+github.com/go-openapi/go-yaml v0.0.6/go.mod h1:pMsk2S5aHNgshYGvdTf81EYxO8xarehl354saIqGtRc=
 github.com/go-openapi/swag/conv v0.29.1 h1:AC4Eh/5c/eUDOUCzzsRC9ghmFgOSBHeRMGIngY0ZUGA=
 github.com/go-openapi/swag/conv v0.29.1/go.mod h1:S1X7/ZrBEZOC0Wc8AGxjbcGS92l3WEjA7aPtpl+RaqM=
 github.com/go-openapi/swag/pools v0.29.1 h1:NRogYxdEW9SjRM4mkAOji9iefO4MRXq3p/ZJcoQbUKg=

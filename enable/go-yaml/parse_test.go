@@ -5,6 +5,7 @@ package yaml
 
 import (
 	"fmt"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -261,6 +262,24 @@ func TestParseLines(t *testing.T) {
 
 	target.EqualT(t, 3, documents[0].Entries[1].Value.Line)
 	target.EqualT(t, 6, documents[0].Entries[2].Value.Line)
+}
+
+// TestParseNestedKeys checks that memory does not grow with the square of the number of nested keys.
+func TestParseNestedKeys(t *testing.T) {
+	const (
+		depth = 2000
+		limit = 200 << 20
+	)
+	doc := []byte(strings.Repeat("{? ", depth) + "a" + strings.Repeat(" : 1}", depth))
+
+	var before, after runtime.MemStats
+	runtime.ReadMemStats(&before)
+	for _, err := range parse(doc, cliFlags{}) {
+		require.NoError(t, err)
+	}
+	runtime.ReadMemStats(&after)
+
+	target.Less(t, after.TotalAlloc-before.TotalAlloc, uint64(limit))
 }
 
 func TestParseStops(t *testing.T) {
