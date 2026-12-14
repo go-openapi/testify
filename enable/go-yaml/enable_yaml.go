@@ -5,6 +5,7 @@ package yaml
 
 import (
 	"flag"
+	"iter"
 	"os"
 	"strconv"
 
@@ -37,7 +38,7 @@ func init() {
 			return unmarshal(data, v, currentFlags().with(settings))
 		},
 		Marshal: yaml.Marshal,
-		Parse: func(data []byte, settings yamlstub.Settings) ([]yamlstub.Node, error) {
+		Parse: func(data []byte, settings yamlstub.Settings) iter.Seq2[yamlstub.Node, error] {
 			return parse(data, currentFlags().with(settings))
 		},
 	})

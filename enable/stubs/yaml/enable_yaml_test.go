@@ -5,6 +5,7 @@ package yaml
 
 import (
 	"fmt"
+	"iter"
 	"testing"
 
 	target "github.com/go-openapi/testify/v2/assert"
@@ -44,15 +45,17 @@ func TestEnableYAMLWithLibrary(t *testing.T) {
 	EnableYAMLWithLibrary(Library{
 		Unmarshal: func([]byte, any, Settings) error { return target.ErrTest },
 		Marshal:   func(any) ([]byte, error) { return []byte("a: 1"), nil },
-		Parse: func(data []byte, settings Settings) ([]Node, error) {
-			if settings.YAML11 != nil {
-				return nil, target.ErrTest
+		Parse: func(data []byte, settings Settings) iter.Seq2[Node, error] {
+			return func(yield func(Node, error) bool) {
+				switch {
+				case settings.YAML11 != nil:
+					yield(Node{}, target.ErrTest)
+				case string(data) == "empty":
+					yield(Node{Kind: Sequence}, nil)
+				default:
+					yield(one, nil)
+				}
 			}
-			if string(data) == "empty" {
-				return []Node{{Kind: Sequence}}, nil
-			}
-
-			return []Node{one}, nil
 		},
 	})
 

@@ -11,6 +11,7 @@ import (
 	yamlerrors "github.com/go-openapi/go-yaml/errors"
 
 	target "github.com/go-openapi/testify/v2/assert"
+	yamlstub "github.com/go-openapi/testify/v2/enable/stubs/yaml"
 	"github.com/go-openapi/testify/v2/require"
 )
 
@@ -68,6 +69,9 @@ func TestSemanticEquality(t *testing.T) {
 		{"core collection tags", "!!map {a: !!seq [1]}", "a: [1]", true, true},
 		{"same application tag", "!foo {a: !bar x}", "!foo {a: !bar 'x'}", true, true},
 		{"different application tags", "!foo x", "!bar x", false, false},
+		{"non-specific tag on an empty value", "[! , '']", "['', '']", true, true},
+		{"non-specific tag and null", "- !", "- ~", false, false},
+		{"application tag on an empty value", "- !foo", "- !foo ''", true, true},
 		{"application tag and none", "!foo x", "x", false, false},
 		{"application tag on a mapping", "!foo {a: 1}", "{a: 1}", false, false},
 		{"tag handle", "%TAG !e! tag:example.com,2000:\n---\n!e!x 1", "!<tag:example.com,2000:x> 1", true, true},
@@ -140,6 +144,7 @@ func TestFailureMessages(t *testing.T) {
 		{"alias", "a: &x {p: 1}\nb: *x", "a: {p: 1}\nb: {p: 2}", []string{
 			`$.b.p: expected 1 (line 1), got 2 (line 2)`,
 		}},
+		{"error after a difference", "a: 1\n---\nb", "a: 2\n---\n[", []string{"needs to be valid yaml"}},
 		{"invalid expected", "a: [", "a: 1", []string{"Expected value", "is not valid yaml"}},
 		{"invalid actual", "a: 1", "a: 1\na: 2", []string{"needs to be valid yaml", `"a"`, ">  2 | a: 2"}},
 	} {
@@ -173,18 +178,115 @@ func TestParseErrors(t *testing.T) {
 		{"unknown alias", "a: *x", nil},
 		{"alias cycle", "&x [*x]", nil},
 		{"merge of a scalar", "!!merge <<: 1", nil},
+		{"merge of a list with a scalar", "!!merge <<: [{a: 1}, 2]", nil},
+		{"duplicate key too long for the parser", "? " + longKey() + "\n: 1\n? " + longKey() + "\n: 2", yamlerrors.ErrDuplicateKey},
+		{"many merges of a large mapping", "m: &m {a: " + longKey() + "}\nn: [" +
+			strings.Repeat("{!!merge <<: *m}, ", 5000) + "]", nil},
 		{"alias bomb", aliasBomb(), nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			_, err := parse([]byte(tc.doc), cliFlags{})
+			_, err := parseAll(tc.doc, cliFlags{})
 			require.Error(t, err)
 			if tc.is != nil {
 				target.ErrorIs(t, err, tc.is)
 			}
 		})
 	}
+}
+
+// longKey returns a sequence that go-yaml does not compare with other keys.
+func longKey() string {
+	return "[" + strings.Repeat("1, ", 10000) + "]"
+}
+
+// TestParseKeys checks the keys of the mapping "m", for documents where keys come from aliases and merges.
+func TestParseKeys(t *testing.T) {
+	t.Parallel()
+
+	duplicates, merge := cliFlags{allowDuplicates: true}, cliFlags{mergeKeys: true}
+
+	for _, tc := range []struct {
+		name  string
+		doc   string
+		flags cliFlags
+		want  string
+	}{
+		{"last value wins", "m: {a: 1, b: 2, a: 3}", duplicates, "a=3 b=2"},
+		{"key repeated with an alias", "k: &k a\nm: {a: 1, b: 2, *k : 3}", duplicates, "a=3 b=2"},
+		{"merge before a repeated key", "m: {<<: {a: 1}, a: 2, a: 3}", cliFlags{allowDuplicates: true, mergeKeys: true}, "a=3"},
+		{"integer and string", "m: {<<: {1: 1}, '1': 2}", merge, "1=2 1=1"},
+		{"integer in two bases", "m: {<<: {1: 1}, 0x1: 2}", merge, "1=2"},
+		{"application tag and string", "m: {<<: {!x a: 1}, a: 2}", merge, "a=2"},
+		{"sequence", "m: {<<: {[a]: 1, [b]: 2}, ['a']: 3}", merge, "=3 =2"},
+		{"first source wins", "m: {<<: [{a: 1}, {a: 2, b: 3}], c: 4}", merge, "c=4 a=1 b=3"},
+		{"nested merges", "m: {<<: {<<: {a: 1}, b: 2}, c: 3}", merge, "c=3 b=2 a=1"},
+		{"explicit merge key", "m:\n  ? <<\n  : {a: 1}", merge, "a=1"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			documents, err := parseAll(tc.doc, tc.flags)
+			require.NoError(t, err)
+
+			mapping := documents[0].Entries[len(documents[0].Entries)-1].Value
+			got := make([]string, 0, len(mapping.Entries))
+			for _, entry := range mapping.Entries {
+				got = append(got, entry.Key.Value+"="+entry.Value.Value)
+			}
+			target.EqualT(t, tc.want, strings.Join(got, " "))
+		})
+	}
+}
+
+func TestParseOrderedMapMerge(t *testing.T) {
+	t.Parallel()
+
+	// The second "a" drops the value that holds the anchor.
+	documents, err := parseAll("a: &o !!omap [{<<: {x: 1}}]\nb: *o\na: 2", cliFlags{allowDuplicates: true, mergeKeys: true})
+	require.NoError(t, err)
+	require.Len(t, documents[0].Entries, 2)
+
+	item := documents[0].Entries[1].Value.Items[0]
+	require.Len(t, item.Entries, 1)
+	target.EqualT(t, "x", item.Entries[0].Key.Value)
+}
+
+func TestParseLines(t *testing.T) {
+	t.Parallel()
+
+	documents, err := parseAll("k: &k a\nm:\n  <<: {x: 1}\n  y: 2\nn:\n  *k : 1\n  z: 2", cliFlags{mergeKeys: true})
+	require.NoError(t, err)
+
+	target.EqualT(t, 3, documents[0].Entries[1].Value.Line)
+	target.EqualT(t, 6, documents[0].Entries[2].Value.Line)
+}
+
+func TestParseStops(t *testing.T) {
+	t.Parallel()
+
+	count := 0
+	for _, err := range parse([]byte("a\n---\nb\n---\n["), cliFlags{}) {
+		require.NoError(t, err)
+		count++
+
+		break
+	}
+	target.EqualT(t, 1, count)
+}
+
+// parseAll returns the documents of a stream.
+func parseAll(doc string, f cliFlags) ([]yamlstub.Node, error) {
+	var documents []yamlstub.Node
+	for document, err := range parse([]byte(doc), f) {
+		if err != nil {
+			return nil, err
+		}
+		documents = append(documents, document)
+	}
+
+	return documents, nil
 }
 
 // aliasBomb returns a document of 10 lines that expands to 10^9 nodes.
@@ -212,7 +314,7 @@ func FuzzParse(f *testing.F) {
 		var value any
 		decodeErr := unmarshal([]byte(doc), &value, settings)
 
-		documents, err := parse([]byte(doc), settings)
+		documents, err := parseAll(doc, settings)
 		if err != nil {
 			// The decoder only reads the values of the first document.
 			if decodeErr == nil && !strings.Contains(doc, "---") && !strings.Contains(doc, "...") {

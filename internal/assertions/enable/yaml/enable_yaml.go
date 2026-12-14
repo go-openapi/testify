@@ -9,6 +9,7 @@ package yaml
 
 import (
 	"errors"
+	"iter"
 
 	"github.com/go-openapi/testify/v2/internal/doctree"
 )
@@ -44,15 +45,16 @@ type Library struct {
 	// Marshal encodes a Go value.
 	Marshal func(value any) ([]byte, error)
 
-	// Parse returns one node for each document, with aliases and merge keys expanded.
-	// It returns at least one node: an empty input is a null document.
-	Parse func(data []byte, settings Settings) ([]doctree.Node, error)
+	// Parse yields one node for each document, with aliases and merge keys expanded.
+	// It yields at least one node: an empty input is a null document.
+	// An error ends the iteration.
+	Parse func(data []byte, settings Settings) iter.Seq2[doctree.Node, error]
 }
 
 var (
 	enableYAMLUnmarshal func([]byte, any, Settings) error
 	enableYAMLMarshal   func(any) ([]byte, error)
-	enableYAMLParse     func([]byte, Settings) ([]doctree.Node, error)
+	enableYAMLParse     func([]byte, Settings) iter.Seq2[doctree.Node, error]
 )
 
 // EnableYAMLWithLibrary registers all the functions of a YAML library. It replaces any function registered before.
@@ -97,7 +99,7 @@ func CanParse() bool {
 }
 
 // Parse is a wrapper to some external library to parse YAML documents as trees.
-func Parse(in []byte, settings Settings) ([]doctree.Node, error) {
+func Parse(in []byte, settings Settings) iter.Seq2[doctree.Node, error] {
 	if enableYAMLParse == nil {
 		if enableYAMLUnmarshal == nil {
 			panic(notEnabled)

@@ -11,14 +11,14 @@ import (
 
 const maxDocumentDifferences = 10
 
-// equalNodes fails with the list of differences between two streams of documents, up to maxDocumentDifferences.
-func equalNodes(t T, expected, actual []doctree.Node, order doctree.Order, msgAndArgs ...any) bool {
+// noDifferences fails with the list of differences between two documents, up to maxDocumentDifferences.
+//
+// Ask for one more difference, so that the message tells when the list is cut.
+func noDifferences(t T, differences []doctree.Difference, msgAndArgs ...any) bool {
 	if h, ok := t.(H); ok {
 		h.Helper()
 	}
 
-	// Ask for one more, to know if the list is cut.
-	differences := doctree.DiffStreams(expected, actual, order, maxDocumentDifferences+1)
 	if len(differences) == 0 {
 		return true
 	}

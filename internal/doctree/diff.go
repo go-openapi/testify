@@ -5,6 +5,8 @@ package doctree
 
 import (
 	"fmt"
+	"iter"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -50,24 +52,65 @@ func Diff(expected, actual Node, order Order, limit int) []Difference {
 
 // DiffStreams returns the differences between two streams of documents, like [Diff] does for two nodes.
 //
+// It reads both streams to their end, and holds one document of each at a time.
 // When a stream holds several documents, paths start with the index of the document, such as "document[1]: $.name".
-func DiffStreams(expected, actual []Node, order Order, limit int) []Difference {
-	d := newDiffer(order, limit)
+func DiffStreams(expected, actual iter.Seq[Node], order Order, limit int) []Difference {
+	next, stop := iter.Pull(actual)
+	defer stop()
 
-	if len(expected) != len(actual) {
-		d.addf(&path{root: "$"}, "expected a stream of length %d, got length %d", len(expected), len(actual))
-	}
+	var found, first []Difference
+	var expectedCount, actualCount int
 
-	several := max(len(expected), len(actual)) > 1
-	for i := range min(len(expected), len(actual)) {
-		root := "$"
-		if several {
-			root = "document[" + strconv.Itoa(i) + "]: $"
+	for expectedDocument := range expected {
+		index := expectedCount
+		expectedCount++
+
+		actualDocument, ok := next()
+		if !ok {
+			continue
 		}
-		d.compare(&path{root: root}, expected[i], actual[i])
+		actualCount++
+
+		if limit > 0 && len(first)+len(found) >= limit {
+			continue
+		}
+
+		differences := Diff(expectedDocument, actualDocument, order, limit)
+		if index == 0 {
+			first = differences // the next document tells whether paths need an index
+
+			continue
+		}
+		found = append(found, inDocument(index, differences)...)
+	}
+	for _, ok := next(); ok; _, ok = next() {
+		actualCount++
 	}
 
-	return d.found
+	if max(expectedCount, actualCount) > 1 {
+		first = inDocument(0, first)
+	}
+	found = append(first, found...)
+	if expectedCount != actualCount {
+		found = slices.Insert(found, 0, Difference{
+			Path:    "$",
+			Message: fmt.Sprintf("expected a stream of length %d, got length %d", expectedCount, actualCount),
+		})
+	}
+	if limit > 0 && len(found) > limit {
+		found = found[:limit]
+	}
+
+	return found
+}
+
+// inDocument adds the index of a document to the paths of its differences.
+func inDocument(index int, differences []Difference) []Difference {
+	for i := range differences {
+		differences[i].Path = "document[" + strconv.Itoa(index) + "]: " + differences[i].Path
+	}
+
+	return differences
 }
 
 type differ struct {

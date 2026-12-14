@@ -4,6 +4,7 @@
 package doctree
 
 import (
+	"iter"
 	"math/big"
 	"runtime"
 	"slices"
@@ -130,6 +131,49 @@ func TestDiffLimit(t *testing.T) {
 }
 
 // TestDiffCollectionKeys covers keys that JSON does not support.
+func TestDiffStreams(t *testing.T) {
+	t.Parallel()
+
+	stream := func(documents ...string) iter.Seq[Node] {
+		nodes := make([]Node, 0, len(documents))
+		for _, document := range documents {
+			nodes = append(nodes, mustJSON(t, document))
+		}
+
+		return slices.Values(nodes)
+	}
+
+	for _, tc := range []struct {
+		name             string
+		expected, actual iter.Seq[Node]
+		limit            int
+		want             []string
+	}{
+		{"equal", stream("1", "2"), stream("1", "2"), 0, nil},
+		{"empty", stream(), stream(), 0, nil},
+		{"one document", stream("1"), stream("2"), 0, []string{"$: expected 1 (line 1), got 2 (line 1)"}},
+		{"several documents", stream("1", "2"), stream("3", "4"), 0, []string{
+			"document[0]: $: expected 1 (line 1), got 3 (line 1)",
+			"document[1]: $: expected 2 (line 1), got 4 (line 1)",
+		}},
+		{"missing document", stream("1", "2"), stream("3"), 0, []string{
+			"$: expected a stream of length 2, got length 1",
+			"document[0]: $: expected 1 (line 1), got 3 (line 1)",
+		}},
+		{"more documents", stream("1"), stream("1", "2", "3"), 0, []string{"$: expected a stream of length 1, got length 3"}},
+		{"limit", stream("1", "2", "3"), stream("4", "5"), 2, []string{
+			"$: expected a stream of length 3, got length 2",
+			"document[0]: $: expected 1 (line 1), got 4 (line 1)",
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			checkDiff(t, DiffStreams(tc.expected, tc.actual, KeepOrder, tc.limit), tc.want)
+		})
+	}
+}
+
 func TestDiffCollectionKeys(t *testing.T) {
 	t.Parallel()
 

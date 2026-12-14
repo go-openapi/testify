@@ -6,6 +6,7 @@ package assertions
 import (
 	"bytes"
 	"fmt"
+	"iter"
 
 	"github.com/go-openapi/testify/v2/internal/assertions/enable/yaml"
 	"github.com/go-openapi/testify/v2/internal/doctree"
@@ -332,24 +333,44 @@ func yamlEqNodes(t T, expected, actual []byte, settings yaml.Settings, order doc
 		h.Helper()
 	}
 
-	expectedDocuments, err := yaml.Parse(expected, settings)
-	if err != nil {
-		return Fail(t, fmt.Sprintf("Expected value (%q) is not valid yaml.\nYAML parsing error: %v", expected, err), msgAndArgs...)
-	}
+	var expectedErr, actualErr error
+	expectedDocuments := documents(yaml.Parse(expected, settings), order, &expectedErr)
+	actualDocuments := documents(yaml.Parse(actual, settings), order, &actualErr)
 
-	// Shortcut if same bytes
+	var differences []doctree.Difference
 	if bytes.Equal(actual, expected) {
-		return true
+		for range expectedDocuments { // read the documents to find errors
+		}
+	} else {
+		differences = doctree.DiffStreams(expectedDocuments, actualDocuments, order, maxDocumentDifferences+1)
 	}
 
-	actualDocuments, err := yaml.Parse(actual, settings)
-	if err != nil {
-		return Fail(t, fmt.Sprintf("Input (%q) needs to be valid yaml.\nYAML error: %v", actual, err), msgAndArgs...)
+	switch {
+	case expectedErr != nil:
+		return Fail(t, fmt.Sprintf("Expected value (%q) is not valid yaml.\nYAML parsing error: %v", expected, expectedErr), msgAndArgs...)
+	case actualErr != nil:
+		return Fail(t, fmt.Sprintf("Input (%q) needs to be valid yaml.\nYAML error: %v", actual, actualErr), msgAndArgs...)
+	default:
+		return noDifferences(t, differences, msgAndArgs...)
 	}
+}
 
-	if order == doctree.IgnoreOrder {
-		expectedDocuments, actualDocuments = expectedDocuments[:1], actualDocuments[:1]
+// documents yields the documents to compare, and sets failure when one is invalid.
+//
+// With [doctree.IgnoreOrder], it yields the first document only, but still reads the next ones to find errors.
+func documents(parsed iter.Seq2[doctree.Node, error], order doctree.Order, failure *error) iter.Seq[doctree.Node] {
+	return func(yield func(doctree.Node) bool) {
+		first := true
+		for document, err := range parsed {
+			if err != nil {
+				*failure = err
+
+				return
+			}
+			if (first || order == doctree.KeepOrder) && !yield(document) {
+				return
+			}
+			first = false
+		}
 	}
-
-	return equalNodes(t, expectedDocuments, actualDocuments, order, msgAndArgs...)
 }

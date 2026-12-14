@@ -5,151 +5,33 @@ package yaml
 
 import (
 	"fmt"
+	"iter"
 	"regexp"
 	"strconv"
 	"strings"
 
 	"github.com/go-openapi/go-yaml/ast"
 	yamlerrors "github.com/go-openapi/go-yaml/errors"
-	"github.com/go-openapi/go-yaml/parser"
 	"github.com/go-openapi/go-yaml/token"
 
 	yamlstub "github.com/go-openapi/testify/v2/enable/stubs/yaml"
 )
 
-// parse returns the documents of a stream, with aliases and merge keys expanded.
+// parse yields the documents of a stream, with aliases and merge keys expanded.
 //
 // An empty stream is a null document, as [YAMLEq] compares it.
-func parse(data []byte, f cliFlags) ([]yamlstub.Node, error) {
-	documents, err := parseDocuments(data, f)
-	if err != nil {
-		// Show the lines around the error.
-		return nil, yamlerrors.WithSource(err, yamlerrors.Source{Text: string(data), FirstLine: 1})
-	}
+func parse(data []byte, f cliFlags) iter.Seq2[yamlstub.Node, error] {
+	return func(yield func(yamlstub.Node, error) bool) {
+		w := newWalker(len(data), f.allowDuplicates, func(document yamlstub.Node) bool { return yield(document, nil) })
 
-	return documents, nil
-}
-
-func parseDocuments(data []byte, f cliFlags) ([]yamlstub.Node, error) {
-	file, err := parser.ParseBytes(data, f.parserOptions()...)
-	if err != nil {
-		return nil, err
-	}
-
-	var documents []yamlstub.Node
-	for _, document := range file.Docs {
-		if !document.HoldsValue() { // directives or comments alone
-			continue
-		}
-
-		converted, err := convertDocument(document, f.allowDuplicates)
-		if err != nil {
-			return nil, err
-		}
-		documents = append(documents, converted)
-	}
-
-	if len(documents) == 0 {
-		documents = append(documents, nullNode())
-	}
-
-	return documents, nil
-}
-
-func convertDocument(document *ast.DocumentNode, allowDuplicates bool) (yamlstub.Node, error) {
-	if document.Body == nil {
-		return nullNode(), nil
-	}
-
-	// Resolve duplicate keys before merging: where a merge applies, ast.FoldMerges keeps the first value, not the last.
-	duplicates := &duplicateKeys{allow: allowDuplicates}
-	ast.Walk(duplicates, document)
-	if duplicates.err != nil {
-		return yamlstub.Node{}, duplicates.err
-	}
-
-	if err := ast.FoldMerges(document); err != nil {
-		return yamlstub.Node{}, fmt.Errorf("expanding merge keys: %w", err)
-	}
-
-	if err := ast.ExpandAliases(document); err != nil {
-		return yamlstub.Node{}, fmt.Errorf("expanding aliases: %w", err)
-	}
-
-	return converter{schema: document.Schema}.node(document.Body)
-}
-
-// duplicateKeys visits mappings. It keeps the last value of a repeated key, or records an error.
-type duplicateKeys struct {
-	allow bool
-	err   error
-}
-
-func (d *duplicateKeys) Visit(node ast.Node) ast.Visitor { //nolint:ireturn // implements ast.Visitor
-	if d.err != nil {
-		return nil
-	}
-
-	var repeats []ast.DuplicateKey
-	mapping, isMapping := node.(*ast.MappingNode)
-	if isMapping {
-		repeats = mapping.Duplicates
-	} else if sequence, ok := node.(*ast.SequenceNode); ok {
-		repeats = sequence.Duplicates // for !!omap
-	}
-
-	// Keys are compared by value, so 1 and "1" are two keys.
-	repeat, found := ast.FirstRefused(repeats, false)
-	switch {
-	case !found:
-	case !d.allow:
-		d.err = yamlerrors.NewDuplicateKeyOf(repeat, repeatedToken(node, repeat))
-	case isMapping:
-		keepLast(mapping)
-	}
-
-	return d
-}
-
-// repeatedToken returns the token of the repeated key, so that the error points to it.
-func repeatedToken(node ast.Node, repeat ast.DuplicateKey) *token.Token {
-	switch typed := node.(type) {
-	case *ast.MappingNode:
-		for _, entry := range typed.Values {
-			if tk := entry.Key.GetToken(); tk != nil && tk.Position == repeat.At {
-				return tk
-			}
-		}
-	case *ast.SequenceNode:
-		if repeat.Index < len(typed.Values) {
-			return typed.Values[repeat.Index].GetToken()
+		if err := w.walk(data, f.parserOptions()); err != nil {
+			// Show the lines around the error.
+			yield(yamlstub.Node{}, yamlerrors.WithSource(err, yamlerrors.Source{Text: string(data), FirstLine: 1}))
 		}
 	}
-
-	return node.GetToken()
 }
 
-// keepLast removes repeated keys. A key stays at its first position, with its last value.
-func keepLast(mapping *ast.MappingNode) {
-	first := make(map[string]*ast.MappingValueNode, len(mapping.Values))
-	kept := mapping.Values[:0]
-
-	for _, entry := range mapping.Values {
-		id := ast.KeyIdentity(entry.Key)
-		if previous, ok := first[id]; ok && !entry.Key.IsMergeKey() {
-			previous.Value = entry.Value
-
-			continue
-		}
-		first[id] = entry
-		kept = append(kept, entry)
-	}
-
-	mapping.Values = kept
-	mapping.Duplicates = nil
-}
-
-// converter turns nodes without aliases and merge keys into [yamlstub.Node] values.
+// converter turns a node into a [yamlstub.Node]. It leaves out the children of a collection.
 type converter struct {
 	schema token.Schema
 }
@@ -160,14 +42,12 @@ func (c converter) node(n ast.Node) (yamlstub.Node, error) {
 		return nullNode(), nil
 	case *ast.AnchorNode:
 		return c.node(typed.Value)
-	case *ast.MappingKeyNode:
-		return c.node(typed.Value)
 	case *ast.TagNode:
 		return c.tagged(typed)
 	case *ast.SequenceNode:
-		return c.sequence(typed)
-	case ast.MapNode:
-		return c.mapping(typed, lineOf(n))
+		return yamlstub.Node{Kind: yamlstub.Sequence, Line: lineOf(n)}, nil
+	case *ast.MappingNode:
+		return yamlstub.Node{Kind: yamlstub.Mapping, Line: lineOf(n)}, nil
 	default:
 		return c.scalar(n), nil
 	}
@@ -204,6 +84,9 @@ func (c converter) tagged(n *ast.TagNode) (yamlstub.Node, error) {
 // withTag converts the node under a tag, and keeps the tag when it is significant.
 func (c converter) withTag(n *ast.TagNode, tag string, significant bool) (yamlstub.Node, error) {
 	node, err := c.node(n.Value)
+	if n.Resolve().Empty { // "!foo" alone is an empty string, not a null
+		node.Tag, node.Value = yamlstub.TagString, ""
+	}
 	if err != nil || !significant {
 		return node, err
 	}
@@ -212,39 +95,6 @@ func (c converter) withTag(n *ast.TagNode, tag string, significant bool) (yamlst
 		node.Text = strconv.Quote(node.Value)
 	}
 	node.Tag = tag
-
-	return node, nil
-}
-
-func (c converter) sequence(n *ast.SequenceNode) (yamlstub.Node, error) {
-	node := yamlstub.Node{Kind: yamlstub.Sequence, Line: lineOf(n)}
-
-	for _, value := range n.Values {
-		item, err := c.node(value)
-		if err != nil {
-			return yamlstub.Node{}, err
-		}
-		node.Items = append(node.Items, item)
-	}
-
-	return node, nil
-}
-
-func (c converter) mapping(n ast.MapNode, line int) (yamlstub.Node, error) {
-	node := yamlstub.Node{Kind: yamlstub.Mapping, Line: line}
-
-	for k, v := range n.MapRange() {
-		key, err := c.node(k)
-		if err != nil {
-			return yamlstub.Node{}, err
-		}
-
-		value, err := c.node(v)
-		if err != nil {
-			return yamlstub.Node{}, err
-		}
-		node.Entries = append(node.Entries, yamlstub.Entry{Key: key, Value: value})
-	}
 
 	return node, nil
 }
@@ -295,11 +145,6 @@ func nullNode() yamlstub.Node {
 
 // lineOf returns the line of a node, or 0 when it is unknown.
 func lineOf(n ast.Node) int {
-	// The token of a block mapping is the ":" of its first entry, which may be below an explicit key.
-	if mapping, ok := n.(*ast.MappingNode); ok && !mapping.IsFlowStyle && len(mapping.Values) > 0 {
-		n = mapping.Values[0].Key
-	}
-
 	tk := n.GetToken()
 	if tk == nil {
 		return 0
