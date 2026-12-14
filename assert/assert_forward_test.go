@@ -1357,6 +1357,64 @@ func TestAssertionsJSONEqBytes(t *testing.T) {
 	})
 }
 
+func TestAssertionsJSONEqOrdered(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.JSONEqOrdered(`{"hello": "world", "foo": "bar"}`, `{"hello":"world","foo":"bar"}`)
+		if !result {
+			t.Error("Assertions.JSONEqOrdered should return true on success")
+		}
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.JSONEqOrdered(`{"hello": "world", "foo": "bar"}`, `{"foo": "bar", "hello": "world"}`)
+		if result {
+			t.Error("Assertions.JSONEqOrdered should return false on failure")
+		}
+		if !mock.failed {
+			t.Error("Assertions.JSONEqOrdered should mark test as failed")
+		}
+	})
+}
+
+func TestAssertionsJSONEqOrderedBytes(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.JSONEqOrderedBytes([]byte(`{"hello": "world", "foo": "bar"}`), []byte(`{"hello":"world","foo":"bar"}`))
+		if !result {
+			t.Error("Assertions.JSONEqOrderedBytes should return true on success")
+		}
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.JSONEqOrderedBytes([]byte(`{"hello": "world", "foo": "bar"}`), []byte(`{"foo": "bar", "hello": "world"}`))
+		if result {
+			t.Error("Assertions.JSONEqOrderedBytes should return false on failure")
+		}
+		if !mock.failed {
+			t.Error("Assertions.JSONEqOrderedBytes should mark test as failed")
+		}
+	})
+}
+
 func TestAssertionsKind(t *testing.T) {
 	t.Parallel()
 
@@ -2380,6 +2438,46 @@ func TestAssertionsYAMLEqBytes(t *testing.T) {
 		}
 		if mock.failed {
 			t.Error("Assertions.YAMLEqBytes should panic as expected")
+		}
+	})
+}
+
+func TestAssertionsYAMLEqOrdered(t *testing.T) {
+	t.Parallel()
+
+	t.Run("panic", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.Panics(func() {
+			a.YAMLEqOrdered("key: value", "key: value")
+		}, "should panic without the yaml feature enabled.")
+		if !result {
+			t.Error("Assertions.YAMLEqOrdered should return true on panic")
+		}
+		if mock.failed {
+			t.Error("Assertions.YAMLEqOrdered should panic as expected")
+		}
+	})
+}
+
+func TestAssertionsYAMLEqOrderedBytes(t *testing.T) {
+	t.Parallel()
+
+	t.Run("panic", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.Panics(func() {
+			a.YAMLEqOrderedBytes([]byte("key: value"), []byte("key: value"))
+		}, "should panic without the yaml feature enabled.")
+		if !result {
+			t.Error("Assertions.YAMLEqOrderedBytes should return true on panic")
+		}
+		if mock.failed {
+			t.Error("Assertions.YAMLEqOrderedBytes should panic as expected")
 		}
 	})
 }
@@ -3754,6 +3852,64 @@ func TestAssertionsJSONEqBytesf(t *testing.T) {
 	})
 }
 
+func TestAssertionsJSONEqOrderedf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.JSONEqOrderedf(`{"hello": "world", "foo": "bar"}`, `{"hello":"world","foo":"bar"}`, "test message")
+		if !result {
+			t.Error("Assertions.JSONEqOrderedf should return true on success")
+		}
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.JSONEqOrderedf(`{"hello": "world", "foo": "bar"}`, `{"foo": "bar", "hello": "world"}`, "test message")
+		if result {
+			t.Error("Assertions.JSONEqOrderedf should return false on failure")
+		}
+		if !mock.failed {
+			t.Error("Assertions.JSONEqOrderedf should mark test as failed")
+		}
+	})
+}
+
+func TestAssertionsJSONEqOrderedBytesf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.JSONEqOrderedBytesf([]byte(`{"hello": "world", "foo": "bar"}`), []byte(`{"hello":"world","foo":"bar"}`), "test message")
+		if !result {
+			t.Error("Assertions.JSONEqOrderedBytesf should return true on success")
+		}
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.JSONEqOrderedBytesf([]byte(`{"hello": "world", "foo": "bar"}`), []byte(`{"foo": "bar", "hello": "world"}`), "test message")
+		if result {
+			t.Error("Assertions.JSONEqOrderedBytesf should return false on failure")
+		}
+		if !mock.failed {
+			t.Error("Assertions.JSONEqOrderedBytesf should mark test as failed")
+		}
+	})
+}
+
 func TestAssertionsKindf(t *testing.T) {
 	t.Parallel()
 
@@ -4777,6 +4933,46 @@ func TestAssertionsYAMLEqBytesf(t *testing.T) {
 		}
 		if mock.failed {
 			t.Error("Assertions.YAMLEqBytesf should panic as expected")
+		}
+	})
+}
+
+func TestAssertionsYAMLEqOrderedf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("panic", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.Panics(func() {
+			a.YAMLEqOrderedf("key: value", "key: value", "test message")
+		}, "should panic without the yaml feature enabled.")
+		if !result {
+			t.Error("Assertions.YAMLEqOrderedf should return true on panic")
+		}
+		if mock.failed {
+			t.Error("Assertions.YAMLEqOrderedf should panic as expected")
+		}
+	})
+}
+
+func TestAssertionsYAMLEqOrderedBytesf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("panic", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.Panics(func() {
+			a.YAMLEqOrderedBytesf([]byte("key: value"), []byte("key: value"), "test message")
+		}, "should panic without the yaml feature enabled.")
+		if !result {
+			t.Error("Assertions.YAMLEqOrderedBytesf should return true on panic")
+		}
+		if mock.failed {
+			t.Error("Assertions.YAMLEqOrderedBytesf should panic as expected")
 		}
 	})
 }

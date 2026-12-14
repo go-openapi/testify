@@ -501,6 +501,31 @@ func TestAssertionsIsOfTypeT(t *testing.T) {
 	})
 }
 
+func TestAssertionsJSONEqOrderedT(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		a := New(mock)
+		a.JSONEqOrderedT(`{"hello": "world", "foo": "bar"}`, []byte(`{"hello":"world","foo":"bar"}`))
+		// require functions don't return a value
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		a := New(mock)
+		a.JSONEqOrderedT(`{"hello": "world", "foo": "bar"}`, `{"foo": "bar", "hello": "world"}`)
+		// require functions don't return a value
+		if !mock.failed {
+			t.Error("Assertions.JSONEqOrderedT should call FailNow()")
+		}
+	})
+}
+
 func TestAssertionsJSONEqT(t *testing.T) {
 	t.Parallel()
 
@@ -1326,6 +1351,23 @@ func TestAssertionsTrueT(t *testing.T) {
 	})
 }
 
+func TestAssertionsYAMLEqOrderedT(t *testing.T) {
+	t.Parallel()
+
+	t.Run("panic", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		a := New(mock)
+		a.Panics(func() {
+			a.YAMLEqOrderedT("key: value", "key: value")
+		}, "should panic without the yaml feature enabled.")
+		if mock.failed {
+			t.Error("Assertions.YAMLEqOrderedT should panic as expected")
+		}
+	})
+}
+
 func TestAssertionsYAMLEqT(t *testing.T) {
 	t.Parallel()
 
@@ -1860,6 +1902,31 @@ func TestAssertionsIsOfTypeTf(t *testing.T) {
 		// require functions don't return a value
 		if !mock.failed {
 			t.Error("Assertions.IsOfTypeTf should call FailNow()")
+		}
+	})
+}
+
+func TestAssertionsJSONEqOrderedTf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		a := New(mock)
+		a.JSONEqOrderedTf(`{"hello": "world", "foo": "bar"}`, []byte(`{"hello":"world","foo":"bar"}`), "test message")
+		// require functions don't return a value
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		a := New(mock)
+		a.JSONEqOrderedTf(`{"hello": "world", "foo": "bar"}`, `{"foo": "bar", "hello": "world"}`, "test message")
+		// require functions don't return a value
+		if !mock.failed {
+			t.Error("Assertions.JSONEqOrderedTf should call FailNow()")
 		}
 	})
 }
@@ -2685,6 +2752,23 @@ func TestAssertionsTrueTf(t *testing.T) {
 		// require functions don't return a value
 		if !mock.failed {
 			t.Error("Assertions.TrueTf should call FailNow()")
+		}
+	})
+}
+
+func TestAssertionsYAMLEqOrderedTf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("panic", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		a := New(mock)
+		a.Panics(func() {
+			a.YAMLEqOrderedTf("key: value", "key: value", "test message")
+		}, "should panic without the yaml feature enabled.")
+		if mock.failed {
+			t.Error("Assertions.YAMLEqOrderedTf should panic as expected")
 		}
 	})
 }

@@ -31,7 +31,7 @@
 //
 // YAML assertions require importing the enable package:
 //
-//	import _ "github.com/go-openapi/testify/v2/enable/yaml"
+//	import _ "github.com/go-openapi/testify/enable/yaml/v2"
 //
 // Without this import, [assert.YAMLEq] and [require.YAMLEq] will panic loudly with a helpful error message.
 //

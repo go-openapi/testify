@@ -79,8 +79,9 @@ type (
 	//
 	// Options are specified when building an assertion type with [New].
 	//
-	// At this moment, the only supported option is to modify the context-width ("hunk") of the diff
-	// reported on the family of Equal assertions.
+	// [WithHunkSize] modifies the context-width ("hunk") of the diff reported on the family of Equal assertions.
+	//
+	// [WithYAML11], [WithYAMLDuplicateKeys] and [WithYAMLMergeKeys] modify how YAML assertions read documents.
 	Option = assertions.Option
 
 	// Ordered is a standard ordered type (i.e. types that support "<": [cmp.Ordered]) plus []byte and [time.Time].

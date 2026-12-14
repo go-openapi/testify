@@ -16,7 +16,7 @@ const (
 	goopenapiAssertPath  = "github.com/go-openapi/testify/v2/assert"
 	goopenapiRequirePath = "github.com/go-openapi/testify/v2/require"
 	goopenapiRootPath    = "github.com/go-openapi/testify/v2"
-	goopenapiYAMLEnable  = "github.com/go-openapi/testify/v2/enable/yaml"
+	goopenapiYAMLEnable  = "github.com/go-openapi/testify/enable/yaml/v2"
 )
 
 // importRewrites maps stretchr import paths to go-openapi replacements.

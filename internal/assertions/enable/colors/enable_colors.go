@@ -9,7 +9,6 @@ import (
 	"github.com/go-openapi/testify/v2/internal/difflib"
 )
 
-//nolint:gochecknoglobals // in this particular case, we need a global to enable the feature from another module
 var (
 	resolveOptionsOnce sync.Once
 	optionsEnabler     func() []Option

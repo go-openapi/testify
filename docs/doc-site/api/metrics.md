@@ -19,15 +19,15 @@ on methods; on go1.26 those two variants per generic assertion are excluded by t
 
 | Kind                      | Count             | Note |
 | ------------------------- | ----------------- | ---- |
-| All core functions             | 145 | Maintained core (internal) |
-| All core assertions       | 140 | Usage with `*testing.T` (per package) |
-| Generic assertions        | 55   | Type-safe assertions ("T" suffix) (per package) |
-| Helpers (not assertions)  | 5    | General-purpose utilities, not assertions (per package) |
+| All core functions             | 154 | Maintained core (internal) |
+| All core assertions       | 146 | Usage with `*testing.T` (per package) |
+| Generic assertions        | 57   | Type-safe assertions ("T" suffix) (per package) |
+| Helpers (not assertions)  | 8    | General-purpose utilities, not assertions (per package) |
 | Others                    | 0     | |
-| assert/require variants   | 560 | Generated variants |
-| Total assertions variants | 1120 | Available assertions API |
+| assert/require variants   | 584 | Generated variants |
+| Total assertions variants | 1168 | Available assertions API |
 | Constructors              | 2                     | Builders of Assertion values |
-| Total API surface         | 1132 | All variants, constructors and helpers over all packages |
+| Total API surface         | 1186 | All variants, constructors and helpers over all packages |
 
 ## Quick index
 
@@ -90,6 +90,9 @@ Table of core assertions, excluding variants. Each function is side by side with
 | [IsType](type/#istype) | [IsNotType](type/#isnottype) | type |  |
 | [JSONEq](json/#jsoneq) |  | json |  |
 | [JSONEqBytes](json/#jsoneqbytes) |  | json |  |
+| [JSONEqOrdered](json/#jsoneqordered) |  | json |  |
+| [JSONEqOrderedBytes](json/#jsoneqorderedbytes) |  | json |  |
+| [JSONEqOrderedT[EDoc, ADoc RText]](json/#jsoneqorderedtedoc-adoc-rtext) {{% icon icon="star" color=orange %}} |  | json |  |
 | [JSONEqT[EDoc, ADoc RText]](json/#jsoneqtedoc-adoc-rtext) {{% icon icon="star" color=orange %}} |  | json |  |
 | [JSONMarshalAsT[EDoc RText]](json/#jsonmarshalastedoc-rtext) {{% icon icon="star" color=orange %}} |  | json |  |
 | [JSONUnmarshalAsT[Object any, ADoc RText]](json/#jsonunmarshalastobject-any-adoc-rtext) {{% icon icon="star" color=orange %}} |  | json |  |
@@ -121,10 +124,16 @@ Table of core assertions, excluding variants. Each function is side by side with
 | [True](boolean/#true) | [False](boolean/#false) | boolean |  |
 | [TrueT[B Boolean]](boolean/#truetb-boolean) {{% icon icon="star" color=orange %}} | [FalseT](boolean/#falsetb-boolean) | boolean |  |
 | [WithHunkSize](common/#withhunksize) |  | common | helper |
+| [WithYAML11](common/#withyaml11) |  | common | helper |
+| [WithYAMLDuplicateKeys](common/#withyamlduplicatekeys) |  | common | helper |
+| [WithYAMLMergeKeys](common/#withyamlmergekeys) |  | common | helper |
 | [WithinDuration](time/#withinduration) |  | time |  |
 | [WithinRange](time/#withinrange) |  | time |  |
 | [YAMLEq](yaml/#yamleq) |  | yaml |  |
 | [YAMLEqBytes](yaml/#yamleqbytes) |  | yaml |  |
+| [YAMLEqOrdered](yaml/#yamleqordered) |  | yaml |  |
+| [YAMLEqOrderedBytes](yaml/#yamleqorderedbytes) |  | yaml |  |
+| [YAMLEqOrderedT[EDoc, ADoc RText]](yaml/#yamleqorderedtedoc-adoc-rtext) {{% icon icon="star" color=orange %}} |  | yaml |  |
 | [YAMLEqT[EDoc, ADoc RText]](yaml/#yamleqtedoc-adoc-rtext) {{% icon icon="star" color=orange %}} |  | yaml |  |
 | [YAMLMarshalAsT[EDoc RText]](yaml/#yamlmarshalastedoc-rtext) {{% icon icon="star" color=orange %}} |  | yaml |  |
 | [YAMLUnmarshalAsT[Object any, ADoc RText]](yaml/#yamlunmarshalastobject-any-adoc-rtext) {{% icon icon="star" color=orange %}} |  | yaml |  |

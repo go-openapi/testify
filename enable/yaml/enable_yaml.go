@@ -9,7 +9,7 @@ import (
 	yaml "go.yaml.in/yaml/v3"
 )
 
-func init() { //nolint:gochecknoinits // we precisely want this init to run when importing the package
+func init() {
 	yamlstub.EnableYAMLWithUnmarshal(yaml.Unmarshal)
 	yamlstub.EnableYAMLWithMarshal(yaml.Marshal)
 }

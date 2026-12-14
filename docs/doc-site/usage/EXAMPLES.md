@@ -406,7 +406,26 @@ func TestJSONResponse(t *testing.T) {
 }
 ```
 
-> The same assertions are available for YAML. Don't forget to enable
+Use `JSONEqOrdered` when the order of keys matters, for instance to test a custom `MarshalJSON`:
+
+```go
+func TestJSONKeyOrder(t *testing.T) {
+	expected := `{"name": "Alice", "age": 25}`
+	actual := `{"name":"Alice","age":25}`
+
+	// JSONEqOrdered ignores white space, but not key order
+	assert.JSONEqOrdered(t, expected, actual)
+}
+```
+
+A failure locates each difference:
+
+```
+Not equal:
+$: keys in a different order: expected key "name" (line 1), got key "age" (line 1)
+```
+
+> `YAMLEq` does the same as `JSONEq` for YAML. Don't forget to enable
 > YAML by importing `github.com/go-openapi/testify/enable/yaml/v2`.
 
 ### Testing with Subtests
@@ -1052,6 +1071,10 @@ name: Alice
 ```
 
 **Note:** Without the `enable/yaml` import, YAML assertions will panic with a helpful message.
+
+To use `go-openapi/go-yaml` instead of `yaml/v3`, import `github.com/go-openapi/testify/enable/go-yaml/v2`.
+With this module, `YAMLEqOrdered` also checks the order of keys.
+See [Using go-openapi/go-yaml](./USAGE.md#using-go-openapigo-yaml).
 
 ---
 

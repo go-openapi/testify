@@ -549,6 +549,30 @@ func ExampleJSONEqBytes() {
 	// Output: passed
 }
 
+func ExampleJSONEqOrdered() {
+	t := new(testing.T) // should come from testing, e.g. func TestJSONEqOrdered(t *testing.T)
+	require.JSONEqOrdered(t, `{"hello": "world", "foo": "bar"}`, `{"hello":"world","foo":"bar"}`)
+	fmt.Println("passed")
+
+	// Output: passed
+}
+
+func ExampleJSONEqOrderedBytes() {
+	t := new(testing.T) // should come from testing, e.g. func TestJSONEqOrderedBytes(t *testing.T)
+	require.JSONEqOrderedBytes(t, []byte(`{"hello": "world", "foo": "bar"}`), []byte(`{"hello":"world","foo":"bar"}`))
+	fmt.Println("passed")
+
+	// Output: passed
+}
+
+func ExampleJSONEqOrderedT() {
+	t := new(testing.T) // should come from testing, e.g. func TestJSONEqOrderedT(t *testing.T)
+	require.JSONEqOrderedT(t, `{"hello": "world", "foo": "bar"}`, []byte(`{"hello":"world","foo":"bar"}`))
+	fmt.Println("passed")
+
+	// Output: passed
+}
+
 func ExampleJSONEqT() {
 	t := new(testing.T) // should come from testing, e.g. func TestJSONEqT(t *testing.T)
 	require.JSONEqT(t, `{"hello": "world", "foo": "bar"}`, []byte(`{"foo": "bar", "hello": "world"}`))
@@ -1117,6 +1141,18 @@ func ExampleWithinRange() {
 // }
 
 // func ExampleYAMLEqBytes() {
+// no success example available. Please add some examples to produce a testable example.
+// }
+
+// func ExampleYAMLEqOrdered() {
+// no success example available. Please add some examples to produce a testable example.
+// }
+
+// func ExampleYAMLEqOrderedBytes() {
+// no success example available. Please add some examples to produce a testable example.
+// }
+
+// func ExampleYAMLEqOrderedT() {
 // no success example available. Please add some examples to produce a testable example.
 // }
 

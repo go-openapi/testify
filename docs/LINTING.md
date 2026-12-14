@@ -9,10 +9,10 @@ Last reviewed: 2026-02-07
 | Category | Count | Actionable |
 |---|---|---|
 | Internalized third-party (`internal/spew/`) | 17 | No (inherited) |
-| Enable pattern (`init()` + globals) | 8 | No (architectural) |
+| Enable pattern (`init()` + globals) | 1, plus a path rule in `.golangci.yml` | No (architectural) |
 | Generated code (shared test pointer) | 4+1 template | No (generated) |
 | Linter false positives | 4 | No (linter limitation) |
-| Intentional code patterns | 7 | No (by design) |
+| Intentional code patterns | 8 | No (by design) |
 | Intentional test environment | 4 | No (test-specific) |
 | Scanner test infrastructure | 3 | No (test caching) |
 | Inherent type-switch complexity | 2 | No (irreducible) |
@@ -42,19 +42,18 @@ are inherited and appropriate for a low-level reflection library:
 ## Enable Pattern: `init()` + Globals
 
 The "enable" pattern activates optional features via blank imports
-(`import _ "github.com/go-openapi/testify/v2/enable/yaml"`).
+(`import _ "github.com/go-openapi/testify/enable/yaml/v2"`).
 By design, this requires `init()` functions and package-level globals.
+
+A rule in `.golangci.yml` (`linters.exclusions.rules`) disables `gochecknoglobals` and `gochecknoinits`
+for every path containing an `enable/` directory: the `enable/*` modules, `enable/stubs` and
+`internal/assertions/enable/*`. These packages need no `//nolint` directive for the two linters.
+
+One global outside these paths keeps its directive:
 
 | File | Directive | Reason |
 |---|---|---|
-| `enable/colors/enable.go:24` | `gochecknoglobals` | CLI flags state |
-| `enable/colors/enable.go:32` | `gochecknoinits` | Blank-import activation |
-| `enable/yaml/enable_yaml.go:12` | `gochecknoinits` | Blank-import activation |
-| `internal/assertions/enable/colors/colors.go:55` | `gochecknoglobals` | Package-level colorizers |
-| `internal/assertions/enable/colors/colors.go:68` | `gochecknoglobals` | Package-level printer builders |
-| `internal/assertions/enable/colors/enable_colors.go:12` | `gochecknoglobals` | Cross-module feature flag |
-| `internal/assertions/enable/yaml/enable_yaml.go:10` | `gochecknoglobals` | Cross-module feature flag |
-| `internal/leak/leak.go:22` | `gochecknoinits` | Volatile internal API check |
+| `internal/leak/leak.go:28` | `gochecknoglobals` | `sync.Once` guard for the undocumented pprof label format |
 
 ## Generated Code: Shared Test Pointer
 
@@ -91,6 +90,7 @@ These directives suppress warnings on code that is correct and intentional.
 | `internal/assertions/compare.go:516` | `forcetypeassert` | Type guaranteed by prior reflection |
 | `internal/assertions/json.go:4` | `dupl` | JSON/YAML implementations intentionally parallel |
 | `internal/assertions/yaml.go:4` | `dupl` | JSON/YAML implementations intentionally parallel |
+| `enable/go-yaml/parse.go:88` | `ireturn` | `Visit` implements `ast.Visitor`, which returns an interface |
 | `internal/assertions/panic_test.go:43` | `nilness` | Deliberate `panic(nil)` edge case test |
 | `internal/assertions/mock_test.go:64` | `containedctx` | Context injection for test mocks |
 | `internal/assertions/file_test.go:126` | `errcheck` | Best-effort `os.Chmod` restore in `t.Cleanup` |

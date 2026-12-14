@@ -1344,6 +1344,62 @@ func (a *Assertions) JSONEqBytesf(expected []byte, actual []byte, msg string, ar
 	a.T.FailNow()
 }
 
+// JSONEqOrdered is the same as [JSONEqOrdered], as a method rather than a package-level function.
+//
+// Upon failure, the test [T] is marked as failed and stops execution.
+func (a *Assertions) JSONEqOrdered(expected string, actual string, msgAndArgs ...any) {
+	if h, ok := a.T.(H); ok {
+		h.Helper()
+	}
+	if assertions.JSONEqOrdered(a.T, expected, actual, append(msgAndArgs, a.o)...) {
+		return
+	}
+
+	a.T.FailNow()
+}
+
+// JSONEqOrderedf is the same as [Assertions.JSONEqOrdered], but it accepts a format string to format arguments like [fmt.Printf].
+//
+// Upon failure, the test [T] is marked as failed and stops execution.
+func (a *Assertions) JSONEqOrderedf(expected string, actual string, msg string, args ...any) {
+	if h, ok := a.T.(H); ok {
+		h.Helper()
+	}
+	if assertions.JSONEqOrdered(a.T, expected, actual, forwardArgs(msg, args, a.o)...) {
+		return
+	}
+
+	a.T.FailNow()
+}
+
+// JSONEqOrderedBytes is the same as [JSONEqOrderedBytes], as a method rather than a package-level function.
+//
+// Upon failure, the test [T] is marked as failed and stops execution.
+func (a *Assertions) JSONEqOrderedBytes(expected []byte, actual []byte, msgAndArgs ...any) {
+	if h, ok := a.T.(H); ok {
+		h.Helper()
+	}
+	if assertions.JSONEqOrderedBytes(a.T, expected, actual, append(msgAndArgs, a.o)...) {
+		return
+	}
+
+	a.T.FailNow()
+}
+
+// JSONEqOrderedBytesf is the same as [Assertions.JSONEqOrderedBytes], but it accepts a format string to format arguments like [fmt.Printf].
+//
+// Upon failure, the test [T] is marked as failed and stops execution.
+func (a *Assertions) JSONEqOrderedBytesf(expected []byte, actual []byte, msg string, args ...any) {
+	if h, ok := a.T.(H); ok {
+		h.Helper()
+	}
+	if assertions.JSONEqOrderedBytes(a.T, expected, actual, forwardArgs(msg, args, a.o)...) {
+		return
+	}
+
+	a.T.FailNow()
+}
+
 // Kind is the same as [Kind], as a method rather than a package-level function.
 //
 // Upon failure, the test [T] is marked as failed and stops execution.
@@ -2374,6 +2430,62 @@ func (a *Assertions) YAMLEqBytesf(expected []byte, actual []byte, msg string, ar
 		h.Helper()
 	}
 	if assertions.YAMLEqBytes(a.T, expected, actual, forwardArgs(msg, args, a.o)...) {
+		return
+	}
+
+	a.T.FailNow()
+}
+
+// YAMLEqOrdered is the same as [YAMLEqOrdered], as a method rather than a package-level function.
+//
+// Upon failure, the test [T] is marked as failed and stops execution.
+func (a *Assertions) YAMLEqOrdered(expected string, actual string, msgAndArgs ...any) {
+	if h, ok := a.T.(H); ok {
+		h.Helper()
+	}
+	if assertions.YAMLEqOrdered(a.T, expected, actual, append(msgAndArgs, a.o)...) {
+		return
+	}
+
+	a.T.FailNow()
+}
+
+// YAMLEqOrderedf is the same as [Assertions.YAMLEqOrdered], but it accepts a format string to format arguments like [fmt.Printf].
+//
+// Upon failure, the test [T] is marked as failed and stops execution.
+func (a *Assertions) YAMLEqOrderedf(expected string, actual string, msg string, args ...any) {
+	if h, ok := a.T.(H); ok {
+		h.Helper()
+	}
+	if assertions.YAMLEqOrdered(a.T, expected, actual, forwardArgs(msg, args, a.o)...) {
+		return
+	}
+
+	a.T.FailNow()
+}
+
+// YAMLEqOrderedBytes is the same as [YAMLEqOrderedBytes], as a method rather than a package-level function.
+//
+// Upon failure, the test [T] is marked as failed and stops execution.
+func (a *Assertions) YAMLEqOrderedBytes(expected []byte, actual []byte, msgAndArgs ...any) {
+	if h, ok := a.T.(H); ok {
+		h.Helper()
+	}
+	if assertions.YAMLEqOrderedBytes(a.T, expected, actual, append(msgAndArgs, a.o)...) {
+		return
+	}
+
+	a.T.FailNow()
+}
+
+// YAMLEqOrderedBytesf is the same as [Assertions.YAMLEqOrderedBytes], but it accepts a format string to format arguments like [fmt.Printf].
+//
+// Upon failure, the test [T] is marked as failed and stops execution.
+func (a *Assertions) YAMLEqOrderedBytesf(expected []byte, actual []byte, msg string, args ...any) {
+	if h, ok := a.T.(H); ok {
+		h.Helper()
+	}
+	if assertions.YAMLEqOrderedBytes(a.T, expected, actual, forwardArgs(msg, args, a.o)...) {
 		return
 	}
 

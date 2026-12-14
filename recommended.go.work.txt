@@ -2,6 +2,7 @@ use (
 	.
 	./codegen
 	./enable/colors
+	./enable/go-yaml
 	./enable/yaml
 	./hack/migrate-testify
 	./internal/testintegration

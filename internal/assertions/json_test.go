@@ -19,6 +19,14 @@ func TestJSONEq(t *testing.T) {
 	}
 }
 
+func TestJSONEqOrdered(t *testing.T) {
+	t.Parallel()
+
+	for tc := range jsonOrderedCases() {
+		t.Run(tc.name, tc.test)
+	}
+}
+
 func TestJSONMarshalUnmarshalAs(t *testing.T) {
 	t.Parallel()
 
@@ -165,6 +173,48 @@ func jsonCases() iter.Seq[genericTestCase] {
 }
 
 // =======================================
+// Test JSONEqOrdered variants
+// =======================================
+
+// test all JSONEqOrdered variants with the same input (possibly converted).
+func testAllJSONEqOrdered(expected, actual string, success bool) func(*testing.T) {
+	return func(t *testing.T) {
+		t.Parallel()
+
+		for name, assertion := range map[string]func(T) bool{
+			"JSONEqOrdered":      func(t T) bool { return JSONEqOrdered(t, expected, actual) },
+			"JSONEqOrderedBytes": func(t T) bool { return JSONEqOrderedBytes(t, []byte(expected), []byte(actual)) },
+			"JSONEqOrderedT[string,[]byte]": func(t T) bool {
+				return JSONEqOrderedT(t, expected, []byte(actual))
+			},
+			"JSONEqOrderedT[func() []byte,string]": func(t T) bool {
+				return JSONEqOrderedT(t, func() []byte { return []byte(expected) }, actual)
+			},
+		} {
+			mock := new(mockT)
+			if res := assertion(mock); res != success || mock.Failed() == success {
+				t.Errorf("%s: expected %t for %q and %q, got %t: %s", name, success, expected, actual, res, mock.errorString())
+			}
+		}
+	}
+}
+
+func jsonOrderedCases() iter.Seq[genericTestCase] {
+	return slices.Values([]genericTestCase{
+		{"should pass with same bytes", testAllJSONEqOrdered(`{"a": 1}`, `{"a": 1}`, true)},
+		{"should pass with different white space", testAllJSONEqOrdered(`{"a": 1, "b": [2]}`, `{"a":1,"b":[2]}`, true)},
+		{"should pass with different spellings of a number", testAllJSONEqOrdered(`[1, 1.0]`, `[1.0, 1e0]`, true)},
+		{"should fail with different order", testAllJSONEqOrdered(`{"a": 1, "b": 2}`, `{"b": 2, "a": 1}`, false)},
+		{"should fail with different values", testAllJSONEqOrdered(`{"a": 1}`, `{"a": 2}`, false)},
+		{"should fail with integers past float64 precision", testAllJSONEqOrdered(`9007199254740993`, `9007199254740992`, false)},
+		{"should fail with a truncated actual", testAllJSONEqOrdered(`{"a": 1, "b": 2}`, `{"a": 1`, false)},
+		{"should fail with an empty actual", testAllJSONEqOrdered(`{"a": 1}`, ``, false)},
+		{"should fail with trailing data", testAllJSONEqOrdered(`{"a": 1}`, `{"a": 1} {"b": 2}`, false)},
+		{"should fail with the same invalid JSON", testAllJSONEqOrdered("Not JSON", "Not JSON", false)},
+	})
+}
+
+// =======================================
 // Test JSONMarshalAsT / JSONUnmarshalAsT
 // =======================================
 
@@ -279,6 +329,28 @@ func jsonFailCases() iter.Seq[failCase] {
 			name:         "JSONEq/invalid-actual",
 			assertion:    func(t T) bool { return JSONEq(t, part1, "not json") },
 			wantContains: []string{"needs to be valid json"},
+		},
+		{
+			name:         "JSONEqOrdered/invalid-expected",
+			assertion:    func(t T) bool { return JSONEqOrdered(t, "not json", part1) },
+			wantContains: []string{"is not valid json"},
+		},
+		{
+			name:         "JSONEqOrdered/invalid-actual",
+			assertion:    func(t T) bool { return JSONEqOrdered(t, part1, "not json") },
+			wantContains: []string{"needs to be valid json"},
+		},
+		{
+			name:         "JSONEqOrdered/different-order",
+			assertion:    func(t T) bool { return JSONEqOrdered(t, `{"a":1,"b":2}`, `{"b":2,"a":1}`) },
+			wantContains: []string{"Not equal", `$: keys in a different order: expected key "a"`},
+		},
+		{
+			name: "JSONEqOrdered/many-differences",
+			assertion: func(t T) bool {
+				return JSONEqOrdered(t, "[0"+strings.Repeat(",1", 20)+"]", "[0"+strings.Repeat(",2", 20)+"]")
+			},
+			wantContains: []string{"$[10]: expected 1", "... more differences omitted"},
 		},
 		{
 			name: "JSONEqT/redactor-mismatch",

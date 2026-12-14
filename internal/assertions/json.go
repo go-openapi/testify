@@ -8,6 +8,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"reflect"
+
+	"github.com/go-openapi/testify/v2/internal/doctree"
 )
 
 // JSONEqBytes asserts that two JSON slices of bytes are semantically equivalent.
@@ -94,6 +96,105 @@ func JSONEqT[EDoc, ADoc RText](t T, expected EDoc, actual ADoc, msgAndArgs ...an
 	}
 
 	return JSONEqBytes(t, asBytes(expected), asBytes(actual), msgAndArgs...)
+}
+
+// JSONEqOrderedBytes asserts that two JSON slices of bytes are semantically equivalent, with object keys in the same order.
+//
+// Expected and actual must be valid JSON.
+//
+// It is stricter than [JSONEqBytes]:
+//
+//   - keys must be in the same order, at every level;
+//   - numbers are compared with all their digits: 9007199254740992 and 9007199254740993 are different,
+//     whereas 1, 1.0 and 1e0 are equal;
+//   - a key repeated in an object must be repeated in the other one, with the same values.
+//
+// White space is ignored. The failure message locates each difference with its path and lines.
+//
+// # Usage
+//
+//	assertions.JSONEqOrderedBytes(t, []byte(`{"hello": "world", "foo": "bar"}`), []byte(`{"hello":"world","foo":"bar"}`))
+//
+// # Examples
+//
+//	success: []byte(`{"hello": "world", "foo": "bar"}`), []byte(`{"hello":"world","foo":"bar"}`)
+//	failure: []byte(`{"hello": "world", "foo": "bar"}`), []byte(`{"foo": "bar", "hello": "world"}`)
+func JSONEqOrderedBytes(t T, expected, actual []byte, msgAndArgs ...any) bool {
+	// Domain: json
+	if h, ok := t.(H); ok {
+		h.Helper()
+	}
+
+	expectedNode, err := doctree.FromJSON(expected)
+	if err != nil {
+		return Fail(t, fmt.Sprintf("Expected value (%q) is not valid json.\nJSON parsing error: %v", expected, err), msgAndArgs...)
+	}
+
+	// Shortcut if same bytes
+	if bytes.Equal(actual, expected) {
+		return true
+	}
+
+	actualNode, err := doctree.FromJSON(actual)
+	if err != nil {
+		return Fail(t, fmt.Sprintf("Input (%q) needs to be valid json.\nJSON parsing error: %v", actual, err), msgAndArgs...)
+	}
+
+	differences := doctree.Diff(expectedNode, actualNode, doctree.KeepOrder, maxDocumentDifferences+1)
+
+	return noDifferences(t, differences, msgAndArgs...)
+}
+
+// JSONEqOrdered asserts that two JSON strings are semantically equivalent, with object keys in the same order.
+//
+// Expected and actual must be valid JSON.
+//
+// See [JSONEqOrderedBytes] for the differences with [JSONEq].
+//
+// For dynamic redaction of the input text via a callback, use [JSONEqOrderedT].
+//
+// # Usage
+//
+//	assertions.JSONEqOrdered(t, `{"hello": "world", "foo": "bar"}`, `{"hello":"world","foo":"bar"}`)
+//
+// # Examples
+//
+//	success: `{"hello": "world", "foo": "bar"}`, `{"hello":"world","foo":"bar"}`
+//	failure: `{"hello": "world", "foo": "bar"}`, `{"foo": "bar", "hello": "world"}`
+func JSONEqOrdered(t T, expected, actual string, msgAndArgs ...any) bool {
+	// Domain: json
+	if h, ok := t.(H); ok {
+		h.Helper()
+	}
+
+	return JSONEqOrderedBytes(t, []byte(expected), []byte(actual), msgAndArgs...)
+}
+
+// JSONEqOrderedT asserts that two JSON documents are semantically equivalent, with object keys in the same order.
+//
+// The expected and actual arguments may be string or []byte. They do not need to be of the same type.
+//
+// Expected and actual must be valid JSON.
+//
+// See [JSONEqOrderedBytes] for the differences with [JSONEqT].
+//
+// NOTE: passed values (expected, actual) may be wrapped as functions to redact the input text dynamically.
+//
+// # Usage
+//
+//	assertions.JSONEqOrderedT(t, `{"hello": "world", "foo": "bar"}`, []byte(`{"hello":"world","foo":"bar"}`))
+//
+// # Examples
+//
+//	success: `{"hello": "world", "foo": "bar"}`, []byte(`{"hello":"world","foo":"bar"}`)
+//	failure: `{"hello": "world", "foo": "bar"}`, `{"foo": "bar", "hello": "world"}`
+func JSONEqOrderedT[EDoc, ADoc RText](t T, expected EDoc, actual ADoc, msgAndArgs ...any) bool {
+	// Domain: json
+	if h, ok := t.(H); ok {
+		h.Helper()
+	}
+
+	return JSONEqOrderedBytes(t, asBytes(expected), asBytes(actual), msgAndArgs...)
 }
 
 // JSONUnmarshalAsT wraps [Equal] after [json.Unmarshal].

@@ -30,7 +30,7 @@ Assertions are grouped by domain for easier discovery:
 | **Error** | `Error`, `NoError`, `ErrorIs`, `ErrorAs`, `ErrorContains` | {{% siteparam "metrics.by_domain.error.count" %}} |
 | **File** | `FileExists`, `DirExists`, `FileEmpty` | {{% siteparam "metrics.by_domain.file.count" %}} |
 | **HTTP** | `HTTPSuccess`, `HTTPRedirect`, `HTTPError` | {{% siteparam "metrics.by_domain.http.count" %}} |
-| **JSON** | `JSONEq`, `JSONEqBytes`, `JSONMarshalAs` | {{% siteparam "metrics.by_domain.json.count" %}} |
+| **JSON** | `JSONEq`, `JSONEqBytes`, `JSONEqOrdered`, `JSONMarshalAs` | {{% siteparam "metrics.by_domain.json.count" %}} |
 | **Number** | `InDelta`, `InEpsilon` | {{% siteparam "metrics.by_domain.number.count" %}} |
 | **Ordering** | `IsIncreasing`, `Sorted` | {{% siteparam "metrics.by_domain.ordering.count" %}} |
 | **Panic** | `Panics`, `NotPanics` | {{% siteparam "metrics.by_domain.panic.count" %}} |
@@ -39,7 +39,7 @@ Assertions are grouped by domain for easier discovery:
 | **Testing** | `CallerInfo`, `FailNow` | {{% siteparam "metrics.by_domain.testing.count" %}} |
 | **Time** | `WithinDuration`, `WithinRange` | {{% siteparam "metrics.by_domain.time.count" %}} |
 | **Type** | `IsType`, `Implements`, `Zero` | {{% siteparam "metrics.by_domain.type.count" %}} |
-| **YAML** | `YAMLEq`, `YAMLEqBytes`, `YAMLMarshalAs` | {{% siteparam "metrics.by_domain.yaml.count" %}} |
+| **YAML** | `YAMLEq`, `YAMLEqBytes`, `YAMLEqOrdered`, `YAMLMarshalAs` | {{% siteparam "metrics.by_domain.yaml.count" %}} |
 
 {{% notice style="info" title="Browse by Domain" icon="book" %}}
 See the complete [API Reference](../api/_index.md) organized by domain for a detailed documentation of all assertions.
@@ -579,6 +579,86 @@ functions: `assert.Equal(t, expected, actual)` always uses a hunk size of 1. Bui
 wider diff.
 {{% /notice %}}
 
+### Using go-openapi/go-yaml
+
+`enable/yaml/v2` uses `go.yaml.in/yaml/v3`. To run the YAML assertions with
+[go-openapi/go-yaml](https://github.com/go-openapi/go-yaml), import `enable/go-yaml/v2` instead:
+
+```go
+import (
+	_ "github.com/go-openapi/testify/enable/go-yaml/v2"
+)
+```
+
+Import only one of the two packages. Both set the same global, and the last one initialized wins.
+
+#### Comparing YAML Values
+
+With this library, `YAMLEq` compares documents as YAML values, without decoding them to Go values:
+
+- aliases and merge keys are expanded;
+- each document is read with its own version: `yes` after a `%YAML 1.1` directive equals `true` in YAML 1.2;
+- a sequence or a mapping may be a key;
+- numbers are compared with all their digits, and `1` is different from `1.0`;
+- application tags are compared: `!a x` is different from `!b x`.
+
+`YAMLEqOrdered` also checks the order of mapping keys, and compares all the documents of a stream.
+It panics with `enable/yaml/v2`.
+
+A failure locates each difference:
+
+```text
+Not equal:
+$.a: keys in a different order: expected key "x" (line 2), got key "y" (line 2)
+$.b: expected string "yes" (line 4), got bool true (line 4)
+```
+
+#### YAML Options
+
+Three options change how documents are read. Pass them to `assert.New` or `require.New`:
+
+```go
+a := assert.New(t, assert.WithYAMLMergeKeys(true))
+a.YAMLEq(expected, actual)
+```
+
+A flag or an environment variable sets the default for all the tests, including the package-level functions:
+
+| Option | Flag | Environment variable | Effect |
+|--------|------|----------------------|--------|
+| `WithYAML11` | `-testify.yaml.v11` | `TESTIFY_YAML_V11=true` | reads documents as YAML 1.1 |
+| `WithYAMLDuplicateKeys` | `-testify.yaml.allowduplicates` | `TESTIFY_YAML_ALLOWDUPLICATES=true` | accepts duplicate mapping keys, the last value wins |
+| `WithYAMLMergeKeys` | `-testify.yaml.mergekeys` | `TESTIFY_YAML_MERGEKEYS=true` | merges the mapping under a `<<` key in YAML 1.2 |
+
+They are off by default. An option takes precedence over a flag, and a flag over the environment.
+A `%YAML` directive in a document always sets its version.
+
+With `enable/yaml/v2`, an assertion fails if you pass one of these options.
+
+```sh
+go test -testify.yaml.v11 ./mypackage
+TESTIFY_YAML_V11=true go test ./...
+```
+
+A test binary rejects these flags if it does not import `enable/go-yaml/v2`.
+Use the environment variables to run `go test ./...` when only some packages import it.
+
+Some documents decode differently with the two libraries:
+
+| YAML | `enable/yaml/v2` | `enable/go-yaml/v2` | with `-testify.yaml.v11` |
+|------|------------------|---------------------|--------------------------|
+| `<<: *base` | merges the mapping | keeps an ordinary `<<` key, unless `WithYAMLMergeKeys` is set | merges the mapping |
+| `2020-01-02` | `time.Time` | `string` | `time.Time` |
+| `017` | `15` (octal) | `17` | `15` (octal) |
+| `0o17` | `15` (octal) | `15` (octal) | `string` |
+| `1_000` | `1000` | `string` | `1000` |
+| `yes`, decoded into an `any` | `string` | `string` | `bool` |
+| `1`, decoded into an `any` | `int` | `uint64` | `uint64` |
+| syntax error after the first document | ignored | error | error |
+
+The integer type matters when you pass a `map[string]any` to `YAMLUnmarshalAsT`:
+expect `uint64(1)`, not `1`.
+
 ### Using a Custom YAML Unmarshaler
 
 By default, testify uses `gopkg.in/yaml.v3` for YAML assertions (e.g. `YAMLEq`) when you import the standard
@@ -596,6 +676,7 @@ The YAML support in testify works through a registration mechanism:
 2. The abstraction layer panics if no unmarshaler is registered
 3. The `enable/yaml/v2` package registers `gopkg.in/yaml.v3` via `init()` when imported (e.g. on blank import)
 4. You can register a custom unmarshaler using `enable/stubs/yaml.EnableYAMLWithUnmarshal()`
+5. To support `YAMLEqOrdered` and the YAML options, register a `Library` with `enable/stubs/yaml.EnableYAMLWithLibrary()`
 
 #### Example: Using goccy/go-yaml
 
@@ -663,7 +744,7 @@ Different YAML libraries offer different trade-offs:
 1. **Register once:** Call `EnableYAMLWithUnmarshal()` only once, typically in an `init()` function
 2. **Not concurrent-safe:** The registration is global and should happen during package or main program initialization
 3. **Signature compatibility:** The custom unmarshaler must match the signature `func([]byte, any) error`
-4. **No mixing:** Don't import both `github.com/go-openapi/testify/enable/yaml/v2` and your custom enable package - choose one
+4. **No mixing:** Import only one of `enable/yaml/v2`, `enable/go-yaml/v2` and your custom enable package
 
 #### Advanced: Wrapping Unmarshalers
 

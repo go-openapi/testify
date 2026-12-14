@@ -28,3 +28,15 @@ func TestObjectsAreEqualValues(t *testing.T) {
 func TestWithHunkSize(t *testing.T) {
 	t.Skip() // this function doesn't have tests yet
 }
+
+func TestWithYAML11(t *testing.T) {
+	t.Skip() // this function doesn't have tests yet
+}
+
+func TestWithYAMLDuplicateKeys(t *testing.T) {
+	t.Skip() // this function doesn't have tests yet
+}
+
+func TestWithYAMLMergeKeys(t *testing.T) {
+	t.Skip() // this function doesn't have tests yet
+}

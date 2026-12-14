@@ -49,6 +49,13 @@ linters:
       - common-false-positives
       - legacy
       - std-error-handling
+    rules:
+      # The "enable" packages are activated by a blank import:
+      # they need init() functions, and globals to hold CLI flags and injected hooks.
+      - path: (^|/)enable/
+        linters:
+          - gochecknoglobals
+          - gochecknoinits
     paths:
       - .worktrees
       - third_party$
