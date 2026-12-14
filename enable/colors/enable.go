@@ -21,7 +21,7 @@ const (
 	envVarTestHatch = "TESTIFY_INTEGRATION_TEST" // escape hatch to enable init from CI
 )
 
-var flags cliFlags //nolint:gochecknoglobals // it's okay to store the state CLI flags in a package global
+var flags cliFlags
 
 type cliFlags struct {
 	colorized bool
@@ -29,7 +29,7 @@ type cliFlags struct {
 	notty     bool
 }
 
-func init() { //nolint:gochecknoinits // it's okay: we want to declare CLI flags when a blank import references this package
+func init() {
 	isTerminal := term.IsTerminal(1)
 
 	flag.BoolVar(&flags.colorized, "testify.colorized", colorizeFromEnv(), "testify: colorized output")

@@ -49,7 +49,6 @@ type Library struct {
 	Parse func(data []byte, settings Settings) ([]doctree.Node, error)
 }
 
-//nolint:gochecknoglobals // in this particular case, we need a global to enable the feature from another module
 var (
 	enableYAMLUnmarshal func([]byte, any, Settings) error
 	enableYAMLMarshal   func(any) ([]byte, error)

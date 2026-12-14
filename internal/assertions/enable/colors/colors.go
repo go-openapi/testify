@@ -40,7 +40,6 @@ func noopColorizer(s string) string {
 	return s
 }
 
-//nolint:gochecknoglobals // internal colorizers may safely be shared at the package-level
 var (
 	greenColorizer = makeColorizer(greenMark)
 	redColorizer   = makeColorizer(redMark)
@@ -49,7 +48,6 @@ var (
 	brightRedColorizer   = makeColorizer(brightRedMark)
 )
 
-//nolint:gochecknoglobals // internal printer builders may safely be shared at the package-level
 var (
 	greenPrinterBuilder  = ansiPrinterBuilder(greenMark)
 	redPrinterBuilder    = ansiPrinterBuilder(redMark)

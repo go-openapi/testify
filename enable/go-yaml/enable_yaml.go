@@ -21,7 +21,7 @@ const (
 	envVarMergeKeys       = "TESTIFY_YAML_MERGEKEYS"
 )
 
-var flags cliFlags //nolint:gochecknoglobals // it's okay to store the state CLI flags in a package global
+var flags cliFlags
 
 type cliFlags struct {
 	yaml11          bool
@@ -29,7 +29,7 @@ type cliFlags struct {
 	mergeKeys       bool
 }
 
-func init() { //nolint:gochecknoinits // we precisely want this init to run when importing the package
+func init() {
 	flags.register(flag.CommandLine)
 
 	yamlstub.EnableYAMLWithLibrary(yamlstub.Library{
