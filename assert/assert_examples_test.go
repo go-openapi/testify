@@ -1143,6 +1143,18 @@ func ExampleWithinRange() {
 // no success example available. Please add some examples to produce a testable example.
 // }
 
+// func ExampleYAMLEqOrdered() {
+// no success example available. Please add some examples to produce a testable example.
+// }
+
+// func ExampleYAMLEqOrderedBytes() {
+// no success example available. Please add some examples to produce a testable example.
+// }
+
+// func ExampleYAMLEqOrderedT() {
+// no success example available. Please add some examples to produce a testable example.
+// }
+
 // func ExampleYAMLEqT() {
 // no success example available. Please add some examples to produce a testable example.
 // }

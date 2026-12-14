@@ -48,6 +48,8 @@ See also a quick [migration guide](./MIGRATION.md).
 | **Colorized output** | [#1467], [#1480], [#1232], [#994] | Optional colorization via `enable/color` module with themes |
 | **Enhanced diff output** | [#1829] | Improved time.Time rendering, deterministic map ordering |
 | **Tunable diff context** | [#1878] | `assert.New(t, assert.WithHunkSize(n))` widens the unchanged context shown around each change |
+| **Alternative YAML library** | Design goal | `enable/go-yaml` replaces `enable/yaml`, and compares documents without decoding them |
+| **YAML options** | Design goal | `WithYAML11`, `WithYAMLDuplicateKeys` and `WithYAMLMergeKeys` change how documents are read (requires `enable/go-yaml`) |
 
 [#1829]: https://github.com/stretchr/testify/issues/1829
 [#1878]: https://github.com/stretchr/testify/pull/1878
@@ -522,11 +524,12 @@ See [Examples](./EXAMPLES.md#goroutine-leak-detection) for usage patterns.
 
 {{% expand title="Generics" %}}
 
-#### New Generic Functions (3)
+#### New Generic Functions (4)
 
 | Function | Type Parameters | Description |
 |----------|-----------------|-------------|
 | `YAMLEqT[S Text]` | String or []byte | Type-safe YAML semantic equality |
+| `YAMLEqOrderedT[EDoc, ADoc RText]` | String or []byte | Type-safe YAML equality that checks the order of keys (requires `enable/go-yaml`) |
 | `YAMLMarshalAsT[EDoc Text]` | String or []byte | Type-safe YAML marshal and equality check |
 | `YAMLUnmarshalAsT[ADoc Text, Object any]` | String or []byte | Type-safe YAML unmarshal and equality check |
 
@@ -535,11 +538,13 @@ See [Examples](./EXAMPLES.md#goroutine-leak-detection) for usage patterns.
 
 {{% expand title="Reflection-based" %}}
 
-#### New Reflection Function (1)
+#### New Reflection Functions (3)
 
 | Function | Origin | Description |
 |----------|--------|-------------|
 | `YAMLEqBytes` | Consistency | YAML equality for byte slices (matches JSONEqBytes) |
+| `YAMLEqOrdered` | New | YAML equality that checks the order of keys (requires `enable/go-yaml`) |
+| `YAMLEqOrderedBytes` | New | Same as `YAMLEqOrdered`, for byte slices |
 {{% /expand %}}
 
 

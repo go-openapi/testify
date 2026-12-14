@@ -140,7 +140,7 @@ func JSONEqOrderedBytes(t T, expected, actual []byte, msgAndArgs ...any) bool {
 		return Fail(t, fmt.Sprintf("Input (%q) needs to be valid json.\nJSON parsing error: %v", actual, err), msgAndArgs...)
 	}
 
-	return equalNodes(t, expectedNode, actualNode, doctree.KeepOrder, msgAndArgs...)
+	return equalNodes(t, []doctree.Node{expectedNode}, []doctree.Node{actualNode}, doctree.KeepOrder, msgAndArgs...)
 }
 
 // JSONEqOrdered asserts that two JSON strings are semantically equivalent, with object keys in the same order.

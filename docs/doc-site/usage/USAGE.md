@@ -39,7 +39,7 @@ Assertions are grouped by domain for easier discovery:
 | **Testing** | `CallerInfo`, `FailNow` | {{% siteparam "metrics.by_domain.testing.count" %}} |
 | **Time** | `WithinDuration`, `WithinRange` | {{% siteparam "metrics.by_domain.time.count" %}} |
 | **Type** | `IsType`, `Implements`, `Zero` | {{% siteparam "metrics.by_domain.type.count" %}} |
-| **YAML** | `YAMLEq`, `YAMLEqBytes`, `YAMLMarshalAs` | {{% siteparam "metrics.by_domain.yaml.count" %}} |
+| **YAML** | `YAMLEq`, `YAMLEqBytes`, `YAMLEqOrdered`, `YAMLMarshalAs` | {{% siteparam "metrics.by_domain.yaml.count" %}} |
 
 {{% notice style="info" title="Browse by Domain" icon="book" %}}
 See the complete [API Reference](../api/_index.md) organized by domain for a detailed documentation of all assertions.
@@ -592,14 +592,48 @@ import (
 
 Import only one of the two packages. Both set the same global, and the last one initialized wins.
 
-Two options change how documents are read:
+#### Comparing YAML Values
 
-| Flag | Environment variable | Effect |
-|------|----------------------|--------|
-| `-testify.yaml.v11` | `TESTIFY_YAML_V11=true` | reads documents as YAML 1.1, unless they have a `%YAML` directive |
-| `-testify.yaml.allowduplicates` | `TESTIFY_YAML_ALLOWDUPLICATES=true` | accepts duplicate mapping keys, the last value wins |
+With this library, `YAMLEq` compares documents as YAML values, without decoding them to Go values:
 
-Both are off by default. Flags take precedence over the environment.
+- aliases and merge keys are expanded;
+- each document is read with its own version: `yes` after a `%YAML 1.1` directive equals `true` in YAML 1.2;
+- a sequence or a mapping may be a key;
+- numbers are compared with all their digits, and `1` is different from `1.0`;
+- application tags are compared: `!a x` is different from `!b x`.
+
+`YAMLEqOrdered` also checks the order of mapping keys, and compares all the documents of a stream.
+It panics with `enable/yaml/v2`.
+
+A failure locates each difference:
+
+```text
+Not equal:
+$.a: keys in a different order: expected key "x" (line 2), got key "y" (line 2)
+$.b: expected string "yes" (line 4), got bool true (line 4)
+```
+
+#### YAML Options
+
+Three options change how documents are read. Pass them to `assert.New` or `require.New`:
+
+```go
+a := assert.New(t, assert.WithYAMLMergeKeys(true))
+a.YAMLEq(expected, actual)
+```
+
+A flag or an environment variable sets the default for all the tests, including the package-level functions:
+
+| Option | Flag | Environment variable | Effect |
+|--------|------|----------------------|--------|
+| `WithYAML11` | `-testify.yaml.v11` | `TESTIFY_YAML_V11=true` | reads documents as YAML 1.1 |
+| `WithYAMLDuplicateKeys` | `-testify.yaml.allowduplicates` | `TESTIFY_YAML_ALLOWDUPLICATES=true` | accepts duplicate mapping keys, the last value wins |
+| `WithYAMLMergeKeys` | `-testify.yaml.mergekeys` | `TESTIFY_YAML_MERGEKEYS=true` | merges the mapping under a `<<` key in YAML 1.2 |
+
+They are off by default. An option takes precedence over a flag, and a flag over the environment.
+A `%YAML` directive in a document always sets its version.
+
+With `enable/yaml/v2`, an assertion fails if you pass one of these options.
 
 ```sh
 go test -testify.yaml.v11 ./mypackage
@@ -613,7 +647,7 @@ Some documents decode differently with the two libraries:
 
 | YAML | `enable/yaml/v2` | `enable/go-yaml/v2` | with `-testify.yaml.v11` |
 |------|------------------|---------------------|--------------------------|
-| `<<: *base` | merges the mapping | keeps an ordinary `<<` key | merges the mapping |
+| `<<: *base` | merges the mapping | keeps an ordinary `<<` key, unless `WithYAMLMergeKeys` is set | merges the mapping |
 | `2020-01-02` | `time.Time` | `string` | `time.Time` |
 | `017` | `15` (octal) | `17` | `15` (octal) |
 | `0o17` | `15` (octal) | `15` (octal) | `string` |
@@ -642,6 +676,7 @@ The YAML support in testify works through a registration mechanism:
 2. The abstraction layer panics if no unmarshaler is registered
 3. The `enable/yaml/v2` package registers `gopkg.in/yaml.v3` via `init()` when imported (e.g. on blank import)
 4. You can register a custom unmarshaler using `enable/stubs/yaml.EnableYAMLWithUnmarshal()`
+5. To support `YAMLEqOrdered` and the YAML options, register a `Library` with `enable/stubs/yaml.EnableYAMLWithLibrary()`
 
 #### Example: Using goccy/go-yaml
 

@@ -48,6 +48,28 @@ func Diff(expected, actual Node, order Order, limit int) []Difference {
 	return d.found
 }
 
+// DiffStreams returns the differences between two streams of documents, like [Diff] does for two nodes.
+//
+// When a stream holds several documents, paths start with the index of the document, such as "document[1]: $.name".
+func DiffStreams(expected, actual []Node, order Order, limit int) []Difference {
+	d := differ{order: order, limit: limit}
+
+	if len(expected) != len(actual) {
+		d.addf("$", "expected a stream of length %d, got length %d", len(expected), len(actual))
+	}
+
+	several := max(len(expected), len(actual)) > 1
+	for i := range min(len(expected), len(actual)) {
+		root := "$"
+		if several {
+			root = "document[" + strconv.Itoa(i) + "]: $"
+		}
+		d.compare(root, expected[i], actual[i])
+	}
+
+	return d.found
+}
+
 type differ struct {
 	order Order
 	limit int

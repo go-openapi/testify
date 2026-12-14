@@ -11,6 +11,7 @@ import (
 	yamlerrors "github.com/go-openapi/go-yaml/errors"
 
 	target "github.com/go-openapi/testify/v2/assert"
+	yamlstub "github.com/go-openapi/testify/v2/enable/stubs/yaml"
 	"github.com/go-openapi/testify/v2/require"
 )
 
@@ -25,13 +26,13 @@ func TestFlags(t *testing.T) {
 		{name: "defaults"},
 		{
 			name:     "from flags",
-			args:     []string{"-testify.yaml.v11", "-testify.yaml.allowduplicates"},
-			expected: cliFlags{yaml11: true, allowDuplicates: true},
+			args:     []string{"-testify.yaml.v11", "-testify.yaml.allowduplicates", "-testify.yaml.mergekeys"},
+			expected: cliFlags{yaml11: true, allowDuplicates: true, mergeKeys: true},
 		},
 		{
 			name:     "from environment",
-			env:      map[string]string{envVarYAML11: "true", envVarAllowDuplicates: "1"},
-			expected: cliFlags{yaml11: true, allowDuplicates: true},
+			env:      map[string]string{envVarYAML11: "true", envVarAllowDuplicates: "1", envVarMergeKeys: "true"},
+			expected: cliFlags{yaml11: true, allowDuplicates: true, mergeKeys: true},
 		},
 		{
 			name:     "flags take precedence over environment",
@@ -47,6 +48,7 @@ func TestFlags(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Setenv(envVarYAML11, "")
 			t.Setenv(envVarAllowDuplicates, "")
+			t.Setenv(envVarMergeKeys, "")
 			for k, v := range tc.env {
 				t.Setenv(k, v)
 			}
@@ -65,6 +67,7 @@ func TestInitRegistersFlags(t *testing.T) {
 
 	target.NotNil(t, flag.Lookup("testify.yaml.v11"))
 	target.NotNil(t, flag.Lookup("testify.yaml.allowduplicates"))
+	target.NotNil(t, flag.Lookup("testify.yaml.mergekeys"))
 }
 
 func TestUnmarshalYAML11(t *testing.T) {
@@ -82,7 +85,7 @@ bool: yes
 `
 	var v any
 	f := cliFlags{yaml11: true}
-	require.NoError(t, f.unmarshal([]byte(doc), &v))
+	require.NoError(t, unmarshal([]byte(doc), &v, f))
 	target.Equal(t, map[string]any{
 		"base":    map[string]any{"p": uint64(1)},
 		"derived": map[string]any{"p": uint64(1), "q": uint64(2)},
@@ -96,7 +99,7 @@ bool: yes
 		t.Parallel()
 
 		var v any
-		require.NoError(t, f.unmarshal([]byte("%YAML 1.2\n---\na: yes"), &v))
+		require.NoError(t, unmarshal([]byte("%YAML 1.2\n---\na: yes"), &v, f))
 		target.Equal(t, map[string]any{"a": "yes"}, v)
 	})
 }
@@ -111,7 +114,7 @@ func TestUnmarshalDuplicates(t *testing.T) {
 
 		var v any
 		f := cliFlags{}
-		target.ErrorIs(t, f.unmarshal([]byte(doc), &v), yamlerrors.ErrDuplicateKey)
+		target.ErrorIs(t, unmarshal([]byte(doc), &v, f), yamlerrors.ErrDuplicateKey)
 	})
 
 	t.Run("allowed with allowduplicates, the last value wins", func(t *testing.T) {
@@ -119,7 +122,72 @@ func TestUnmarshalDuplicates(t *testing.T) {
 
 		var v any
 		f := cliFlags{allowDuplicates: true}
-		require.NoError(t, f.unmarshal([]byte(doc), &v))
+		require.NoError(t, unmarshal([]byte(doc), &v, f))
 		target.Equal(t, map[string]any{"a": uint64(2)}, v)
+	})
+}
+
+func TestSettingsOverrideFlags(t *testing.T) {
+	t.Parallel()
+
+	yes, no := true, false
+	f := cliFlags{yaml11: true, mergeKeys: true}
+
+	target.Equal(t, f, f.with(yamlstub.Settings{}))
+	target.Equal(t,
+		cliFlags{allowDuplicates: true, mergeKeys: true},
+		f.with(yamlstub.Settings{YAML11: &no, DuplicateKeys: &yes}),
+	)
+	target.Equal(t, cliFlags{yaml11: true, mergeKeys: true}, f, "the flags must not change")
+}
+
+// TestOptions checks the options passed to New, with assertions that fail without them.
+func TestOptions(t *testing.T) {
+	t.Parallel()
+
+	const (
+		merge      = "{<<: {a: 1}, b: yes}"
+		duplicates = "{a: 1, a: 2}"
+	)
+
+	t.Run("without options", func(t *testing.T) {
+		t.Parallel()
+
+		a := target.New(new(testing.T))
+		target.False(t, a.YAMLEq("{b: yes, a: 1}", merge))
+		target.False(t, a.YAMLEq("{a: 2}", duplicates))
+		target.False(t, a.YAMLEq("a: true", "a: yes"))
+	})
+
+	t.Run("WithYAMLMergeKeys", func(t *testing.T) {
+		t.Parallel()
+
+		a := target.New(t, target.WithYAMLMergeKeys(true))
+		a.YAMLEq("{a: 1, b: 'yes'}", merge)
+		a.YAMLEqOrdered("{b: 'yes', a: 1}", merge)
+	})
+
+	t.Run("WithYAMLDuplicateKeys", func(t *testing.T) {
+		t.Parallel()
+
+		a := target.New(t, target.WithYAMLDuplicateKeys(true))
+		a.YAMLEq("{a: 2}", duplicates)
+		a.YAMLEqOrdered("{a: 2, b: 0}", "{a: 1, b: 0, a: 2}")
+	})
+
+	t.Run("WithYAML11", func(t *testing.T) {
+		t.Parallel()
+
+		r := require.New(t, require.WithYAML11(true))
+		r.YAMLEq("{a: 1, b: true}", merge)
+		r.YAMLEqf("a: 8", "a: 010", "message %d", 1)
+		r.YAMLEq("%YAML 1.2\n---\na: 'yes'", "%YAML 1.2\n---\na: yes")
+	})
+
+	t.Run("options are combined", func(t *testing.T) {
+		t.Parallel()
+
+		a := target.New(t, target.WithYAMLMergeKeys(true), target.WithYAMLDuplicateKeys(true))
+		a.YAMLEq("{a: 3, b: 2}", "{<<: {a: 1, b: 2}, a: 2, a: 3}")
 	})
 }

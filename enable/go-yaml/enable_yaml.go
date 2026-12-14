@@ -18,6 +18,7 @@ import (
 const (
 	envVarYAML11          = "TESTIFY_YAML_V11"
 	envVarAllowDuplicates = "TESTIFY_YAML_ALLOWDUPLICATES"
+	envVarMergeKeys       = "TESTIFY_YAML_MERGEKEYS"
 )
 
 var flags cliFlags //nolint:gochecknoglobals // it's okay to store the state CLI flags in a package global
@@ -25,25 +26,34 @@ var flags cliFlags //nolint:gochecknoglobals // it's okay to store the state CLI
 type cliFlags struct {
 	yaml11          bool
 	allowDuplicates bool
+	mergeKeys       bool
 }
 
 func init() { //nolint:gochecknoinits // we precisely want this init to run when importing the package
 	flags.register(flag.CommandLine)
 
-	yamlstub.EnableYAMLWithUnmarshal(unmarshal)
-	yamlstub.EnableYAMLWithMarshal(yaml.Marshal)
+	yamlstub.EnableYAMLWithLibrary(yamlstub.Library{
+		Unmarshal: func(data []byte, v any, settings yamlstub.Settings) error {
+			return unmarshal(data, v, currentFlags().with(settings))
+		},
+		Marshal: yaml.Marshal,
+		Parse: func(data []byte, settings yamlstub.Settings) ([]yamlstub.Node, error) {
+			return parse(data, currentFlags().with(settings))
+		},
+	})
 }
 
-// unmarshal decodes a YAML document with the options set by the flags.
+// currentFlags returns the settings from the command line and the environment.
 //
-// It runs after the flags are parsed, whereas init runs before.
-func unmarshal(data []byte, v any) error {
+// Call it when an assertion runs: the flags are parsed after init.
+func currentFlags() cliFlags {
 	// The go command caches a test result against the variables read while tests run, not those read by init.
 	// Read them again here, so that changing one runs the tests again.
-	_ = os.Getenv(envVarYAML11)
-	_ = os.Getenv(envVarAllowDuplicates)
+	for _, name := range []string{envVarYAML11, envVarAllowDuplicates, envVarMergeKeys} {
+		_ = os.Getenv(name)
+	}
 
-	return flags.unmarshal(data, v)
+	return flags
 }
 
 // register declares the command line flags, with their defaults taken from the environment.
@@ -52,15 +62,44 @@ func (f *cliFlags) register(fs *flag.FlagSet) {
 		"testify: read YAML documents as YAML 1.1, unless they have a %YAML directive")
 	fs.BoolVar(&f.allowDuplicates, "testify.yaml.allowduplicates", boolFromEnv(envVarAllowDuplicates),
 		"testify: accept YAML documents with duplicate mapping keys, the last value wins")
+	fs.BoolVar(&f.mergeKeys, "testify.yaml.mergekeys", boolFromEnv(envVarMergeKeys),
+		"testify: merge the mapping under a << key in YAML 1.2 documents")
 }
 
-func (f *cliFlags) unmarshal(data []byte, v any) error {
-	const maxOptions = 2
-	opts := make([]codec.DecodeOption, 0, maxOptions)
+// with returns the flags overridden by the settings of an assertion.
+func (f cliFlags) with(settings yamlstub.Settings) cliFlags {
+	for _, override := range []struct {
+		flag    *bool
+		setting *bool
+	}{
+		{&f.yaml11, settings.YAML11},
+		{&f.allowDuplicates, settings.DuplicateKeys},
+		{&f.mergeKeys, settings.MergeKeys},
+	} {
+		if override.setting != nil {
+			*override.flag = *override.setting
+		}
+	}
+
+	return f
+}
+
+func (f cliFlags) parserOptions() []parser.Option {
+	var opts []parser.Option
 
 	if f.yaml11 {
-		opts = append(opts, codec.WithParserOptions(parser.WithYAMLVersion(parser.YAML11)))
+		opts = append(opts, parser.WithYAMLVersion(parser.YAML11))
 	}
+
+	if f.mergeKeys {
+		opts = append(opts, parser.WithMergeKeys())
+	}
+
+	return opts
+}
+
+func unmarshal(data []byte, v any, f cliFlags) error {
+	opts := []codec.DecodeOption{codec.WithParserOptions(f.parserOptions()...)}
 
 	if f.allowDuplicates {
 		opts = append(opts, codec.AllowDuplicateMapKey())

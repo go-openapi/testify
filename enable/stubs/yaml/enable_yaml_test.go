@@ -12,7 +12,7 @@ import (
 
 // TestEnableYAML is merely a smoke test to validate that the chain of calls is resolved properly.
 func TestEnableYAML(t *testing.T) {
-	t.Parallel()
+	// not parallel: registers global functions
 
 	EnableYAMLWithUnmarshal(func(_ []byte, _ any) error {
 		return fmt.Errorf("called: %w", target.ErrTest)
@@ -32,4 +32,39 @@ func TestEnableYAML(t *testing.T) {
 	// the struct is correct, but we inject a serializer that always fails
 	target.False(t, target.YAMLUnmarshalAsT(mock, value, `{"hello": "world", "foo": "bar"}`))
 	target.False(t, target.YAMLMarshalAsT(mock, `{"hello": "world", "foo": "bar"}`, value))
+}
+
+func TestEnableYAMLWithLibrary(t *testing.T) {
+	// not parallel: registers global functions
+	one := Node{Kind: Mapping, Entries: []Entry{{
+		Key:   Node{Tag: TagString, Value: "a"},
+		Value: Node{Tag: "number", Value: CanonicalNumber("1.0")},
+	}}}
+
+	EnableYAMLWithLibrary(Library{
+		Unmarshal: func([]byte, any, Settings) error { return target.ErrTest },
+		Marshal:   func(any) ([]byte, error) { return []byte("a: 1"), nil },
+		Parse: func(data []byte, settings Settings) ([]Node, error) {
+			if settings.YAML11 != nil {
+				return nil, target.ErrTest
+			}
+			if string(data) == "empty" {
+				return []Node{{Kind: Sequence}}, nil
+			}
+
+			return []Node{one}, nil
+		},
+	})
+
+	target.True(t, target.YAMLEq(t, "x", "y"))
+	target.True(t, target.YAMLEqOrdered(t, "x", "y"))
+	target.True(t, target.YAMLMarshalAsT(t, "x", 1))
+	target.False(t, target.YAMLEq(new(testing.T), "x", "empty"))
+	target.False(t, target.YAMLUnmarshalAsT(new(testing.T), 1, "x"))
+	target.False(t, target.New(new(testing.T), target.WithYAML11(true)).YAMLEq("x", "y"))
+
+	// an unmarshaler registered afterwards replaces the comparison of nodes
+	EnableYAMLWithUnmarshal(func([]byte, any) error { return target.ErrTest })
+	target.False(t, target.YAMLEq(new(testing.T), "x", "y"))
+	target.Panics(t, func() { target.YAMLEqOrdered(new(testing.T), "x", "y") })
 }

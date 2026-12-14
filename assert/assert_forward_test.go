@@ -2442,6 +2442,46 @@ func TestAssertionsYAMLEqBytes(t *testing.T) {
 	})
 }
 
+func TestAssertionsYAMLEqOrdered(t *testing.T) {
+	t.Parallel()
+
+	t.Run("panic", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.Panics(func() {
+			a.YAMLEqOrdered("key: value", "key: value")
+		}, "should panic without the yaml feature enabled.")
+		if !result {
+			t.Error("Assertions.YAMLEqOrdered should return true on panic")
+		}
+		if mock.failed {
+			t.Error("Assertions.YAMLEqOrdered should panic as expected")
+		}
+	})
+}
+
+func TestAssertionsYAMLEqOrderedBytes(t *testing.T) {
+	t.Parallel()
+
+	t.Run("panic", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.Panics(func() {
+			a.YAMLEqOrderedBytes([]byte("key: value"), []byte("key: value"))
+		}, "should panic without the yaml feature enabled.")
+		if !result {
+			t.Error("Assertions.YAMLEqOrderedBytes should return true on panic")
+		}
+		if mock.failed {
+			t.Error("Assertions.YAMLEqOrderedBytes should panic as expected")
+		}
+	})
+}
+
 func TestAssertionsZero(t *testing.T) {
 	t.Parallel()
 
@@ -4893,6 +4933,46 @@ func TestAssertionsYAMLEqBytesf(t *testing.T) {
 		}
 		if mock.failed {
 			t.Error("Assertions.YAMLEqBytesf should panic as expected")
+		}
+	})
+}
+
+func TestAssertionsYAMLEqOrderedf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("panic", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.Panics(func() {
+			a.YAMLEqOrderedf("key: value", "key: value", "test message")
+		}, "should panic without the yaml feature enabled.")
+		if !result {
+			t.Error("Assertions.YAMLEqOrderedf should return true on panic")
+		}
+		if mock.failed {
+			t.Error("Assertions.YAMLEqOrderedf should panic as expected")
+		}
+	})
+}
+
+func TestAssertionsYAMLEqOrderedBytesf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("panic", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.Panics(func() {
+			a.YAMLEqOrderedBytesf([]byte("key: value"), []byte("key: value"), "test message")
+		}, "should panic without the yaml feature enabled.")
+		if !result {
+			t.Error("Assertions.YAMLEqOrderedBytesf should return true on panic")
+		}
+		if mock.failed {
+			t.Error("Assertions.YAMLEqOrderedBytesf should panic as expected")
 		}
 	})
 }

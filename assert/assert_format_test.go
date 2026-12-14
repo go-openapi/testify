@@ -3721,6 +3721,63 @@ func TestYAMLEqBytesf(t *testing.T) {
 	})
 }
 
+func TestYAMLEqOrderedf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("panic", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		result := Panics(t, func() {
+			YAMLEqOrderedf(mock, "key: value", "key: value", "test message")
+		}, "should panic without the yaml feature enabled.")
+		if !result {
+			t.Error("YAMLEqOrderedf should return true on panic")
+		}
+		if mock.failed {
+			t.Error("YAMLEqOrderedf should panic as expected")
+		}
+	})
+}
+
+func TestYAMLEqOrderedBytesf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("panic", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		result := Panics(t, func() {
+			YAMLEqOrderedBytesf(mock, []byte("key: value"), []byte("key: value"), "test message")
+		}, "should panic without the yaml feature enabled.")
+		if !result {
+			t.Error("YAMLEqOrderedBytesf should return true on panic")
+		}
+		if mock.failed {
+			t.Error("YAMLEqOrderedBytesf should panic as expected")
+		}
+	})
+}
+
+func TestYAMLEqOrderedTf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("panic", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		result := Panics(t, func() {
+			YAMLEqOrderedTf(mock, "key: value", "key: value", "test message")
+		}, "should panic without the yaml feature enabled.")
+		if !result {
+			t.Error("YAMLEqOrderedTf should return true on panic")
+		}
+		if mock.failed {
+			t.Error("YAMLEqOrderedTf should panic as expected")
+		}
+	})
+}
+
 func TestYAMLEqTf(t *testing.T) {
 	t.Parallel()
 

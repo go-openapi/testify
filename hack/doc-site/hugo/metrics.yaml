@@ -1,11 +1,11 @@
 params:
     metrics:
         domains: 20
-        functions: 148
-        assertions: 143
-        generics: 56
-        nongeneric_assertions: 87
-        helpers: 5
+        functions: 154
+        assertions: 146
+        generics: 57
+        nongeneric_assertions: 89
+        helpers: 8
         others: 0
         by_domain:
             async:
@@ -67,7 +67,7 @@ params:
                 count: 10
             yaml:
                 name: Yaml
-                count: 5
-        package_variants: 572
-        total_variants: 1144
-        total_functions: 1156
+                count: 8
+        package_variants: 584
+        total_variants: 1168
+        total_functions: 1186

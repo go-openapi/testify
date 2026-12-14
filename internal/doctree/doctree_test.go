@@ -211,9 +211,9 @@ func TestCanonicalNumber(t *testing.T) {
 		{"1e99999999999999999999999999", "0.1e100000000000000000000000000"},
 		{"1e-99999999999999999999999999"},
 	} {
-		want := canonicalNumber(same[0])
+		want := CanonicalNumber(same[0])
 		for _, text := range same {
-			if got := canonicalNumber(text); got != want {
+			if got := CanonicalNumber(text); got != want {
 				t.Errorf("expected %s and %s to be the same number, got %s and %s", same[0], text, want, got)
 			}
 		}
@@ -222,7 +222,7 @@ func TestCanonicalNumber(t *testing.T) {
 	distinct := []string{"0", "1", "-1", "10", "0.1", "9007199254740992", "9007199254740993", "1e1000000000", "1e1000000001"}
 	seen := make(map[string]string, len(distinct))
 	for _, text := range distinct {
-		canonical := canonicalNumber(text)
+		canonical := CanonicalNumber(text)
 		if other, ok := seen[canonical]; ok {
 			t.Errorf("expected %s and %s to be different numbers", text, other)
 		}

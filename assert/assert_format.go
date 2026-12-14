@@ -1405,6 +1405,36 @@ func YAMLEqBytesf(t T, expected []byte, actual []byte, msg string, args ...any) 
 	return assertions.YAMLEqBytes(t, expected, actual, forwardArgs(msg, args)...)
 }
 
+// YAMLEqOrderedf is the same as [YAMLEqOrdered], but it accepts a format string to format arguments like [fmt.Printf].
+//
+// Upon failure, the test [T] is marked as failed and continues execution.
+func YAMLEqOrderedf(t T, expected string, actual string, msg string, args ...any) bool {
+	if h, ok := t.(H); ok {
+		h.Helper()
+	}
+	return assertions.YAMLEqOrdered(t, expected, actual, forwardArgs(msg, args)...)
+}
+
+// YAMLEqOrderedBytesf is the same as [YAMLEqOrderedBytes], but it accepts a format string to format arguments like [fmt.Printf].
+//
+// Upon failure, the test [T] is marked as failed and continues execution.
+func YAMLEqOrderedBytesf(t T, expected []byte, actual []byte, msg string, args ...any) bool {
+	if h, ok := t.(H); ok {
+		h.Helper()
+	}
+	return assertions.YAMLEqOrderedBytes(t, expected, actual, forwardArgs(msg, args)...)
+}
+
+// YAMLEqOrderedTf is the same as [YAMLEqOrderedT], but it accepts a format string to format arguments like [fmt.Printf].
+//
+// Upon failure, the test [T] is marked as failed and continues execution.
+func YAMLEqOrderedTf[EDoc, ADoc RText](t T, expected EDoc, actual ADoc, msg string, args ...any) bool {
+	if h, ok := t.(H); ok {
+		h.Helper()
+	}
+	return assertions.YAMLEqOrderedT[EDoc, ADoc](t, expected, actual, forwardArgs(msg, args)...)
+}
+
 // YAMLEqTf is the same as [YAMLEqT], but it accepts a format string to format arguments like [fmt.Printf].
 //
 // Upon failure, the test [T] is marked as failed and continues execution.

@@ -1498,6 +1498,34 @@ func (a *Assertions) TrueTf[B Boolean](value B, msg string, args ...any) {
 	a.T.FailNow()
 }
 
+// YAMLEqOrderedT is the same as [YAMLEqOrderedT], as a method rather than a package-level function.
+//
+// Upon failure, the test [T] is marked as failed and stops execution.
+func (a *Assertions) YAMLEqOrderedT[EDoc, ADoc RText](expected EDoc, actual ADoc, msgAndArgs ...any) {
+	if h, ok := a.T.(H); ok {
+		h.Helper()
+	}
+	if assertions.YAMLEqOrderedT[EDoc, ADoc](a.T, expected, actual, append(msgAndArgs, a.o)...) {
+		return
+	}
+
+	a.T.FailNow()
+}
+
+// YAMLEqOrderedTf is the same as [Assertions.YAMLEqOrderedT], but it accepts a format string to format arguments like [fmt.Printf].
+//
+// Upon failure, the test [T] is marked as failed and stops execution.
+func (a *Assertions) YAMLEqOrderedTf[EDoc, ADoc RText](expected EDoc, actual ADoc, msg string, args ...any) {
+	if h, ok := a.T.(H); ok {
+		h.Helper()
+	}
+	if assertions.YAMLEqOrderedT[EDoc, ADoc](a.T, expected, actual, forwardArgs(msg, args, a.o)...) {
+		return
+	}
+
+	a.T.FailNow()
+}
+
 // YAMLEqT is the same as [YAMLEqT], as a method rather than a package-level function.
 //
 // Upon failure, the test [T] is marked as failed and stops execution.

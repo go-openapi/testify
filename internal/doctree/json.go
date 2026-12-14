@@ -69,7 +69,7 @@ func (p *jsonParser) value() (Node, error) {
 	case string:
 		return Node{Tag: TagString, Value: t, Line: line}, nil
 	case json.Number:
-		return Node{Tag: "number", Value: canonicalNumber(t.String()), Text: t.String(), Line: line}, nil
+		return Node{Tag: "number", Value: CanonicalNumber(t.String()), Text: t.String(), Line: line}, nil
 	case bool:
 		return Node{Tag: "bool", Value: strconv.FormatBool(t), Line: line}, nil
 	default:
@@ -114,13 +114,13 @@ func (p *jsonParser) object(line int) (Node, error) {
 	return n, err
 }
 
-// canonicalNumber returns the same text for all the spellings of a JSON number, such as "1", "1.0" and "10e-1".
+// CanonicalNumber returns the same text for all the spellings of a JSON number, such as "1", "1.0" and "10e-1".
 //
 // The result holds the digits without leading and trailing zeros, then a power of ten: "-12.50" becomes "-125e-1".
 // Zero is always "0", so "-0" equals "0" as it does with [json.Unmarshal].
 //
 // The number is never expanded: "1e1000000000" would take 1 GB with a big.Int.
-func canonicalNumber(text string) string {
+func CanonicalNumber(text string) string {
 	const decimal = 10
 
 	mantissa, exponentText, _ := strings.Cut(strings.ToLower(text), "e")

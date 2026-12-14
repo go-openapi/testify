@@ -1351,6 +1351,23 @@ func TestAssertionsTrueT(t *testing.T) {
 	})
 }
 
+func TestAssertionsYAMLEqOrderedT(t *testing.T) {
+	t.Parallel()
+
+	t.Run("panic", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		a := New(mock)
+		a.Panics(func() {
+			a.YAMLEqOrderedT("key: value", "key: value")
+		}, "should panic without the yaml feature enabled.")
+		if mock.failed {
+			t.Error("Assertions.YAMLEqOrderedT should panic as expected")
+		}
+	})
+}
+
 func TestAssertionsYAMLEqT(t *testing.T) {
 	t.Parallel()
 
@@ -2735,6 +2752,23 @@ func TestAssertionsTrueTf(t *testing.T) {
 		// require functions don't return a value
 		if !mock.failed {
 			t.Error("Assertions.TrueTf should call FailNow()")
+		}
+	})
+}
+
+func TestAssertionsYAMLEqOrderedTf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("panic", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		a := New(mock)
+		a.Panics(func() {
+			a.YAMLEqOrderedTf("key: value", "key: value", "test message")
+		}, "should panic without the yaml feature enabled.")
+		if mock.failed {
+			t.Error("Assertions.YAMLEqOrderedTf should panic as expected")
 		}
 	})
 }

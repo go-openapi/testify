@@ -19,15 +19,15 @@ on methods; on go1.26 those two variants per generic assertion are excluded by t
 
 | Kind                      | Count             | Note |
 | ------------------------- | ----------------- | ---- |
-| All core functions             | 148 | Maintained core (internal) |
-| All core assertions       | 143 | Usage with `*testing.T` (per package) |
-| Generic assertions        | 56   | Type-safe assertions ("T" suffix) (per package) |
-| Helpers (not assertions)  | 5    | General-purpose utilities, not assertions (per package) |
+| All core functions             | 154 | Maintained core (internal) |
+| All core assertions       | 146 | Usage with `*testing.T` (per package) |
+| Generic assertions        | 57   | Type-safe assertions ("T" suffix) (per package) |
+| Helpers (not assertions)  | 8    | General-purpose utilities, not assertions (per package) |
 | Others                    | 0     | |
-| assert/require variants   | 572 | Generated variants |
-| Total assertions variants | 1144 | Available assertions API |
+| assert/require variants   | 584 | Generated variants |
+| Total assertions variants | 1168 | Available assertions API |
 | Constructors              | 2                     | Builders of Assertion values |
-| Total API surface         | 1156 | All variants, constructors and helpers over all packages |
+| Total API surface         | 1186 | All variants, constructors and helpers over all packages |
 
 ## Quick index
 
@@ -124,10 +124,16 @@ Table of core assertions, excluding variants. Each function is side by side with
 | [True](boolean/#true) | [False](boolean/#false) | boolean |  |
 | [TrueT[B Boolean]](boolean/#truetb-boolean) {{% icon icon="star" color=orange %}} | [FalseT](boolean/#falsetb-boolean) | boolean |  |
 | [WithHunkSize](common/#withhunksize) |  | common | helper |
+| [WithYAML11](common/#withyaml11) |  | common | helper |
+| [WithYAMLDuplicateKeys](common/#withyamlduplicatekeys) |  | common | helper |
+| [WithYAMLMergeKeys](common/#withyamlmergekeys) |  | common | helper |
 | [WithinDuration](time/#withinduration) |  | time |  |
 | [WithinRange](time/#withinrange) |  | time |  |
 | [YAMLEq](yaml/#yamleq) |  | yaml |  |
 | [YAMLEqBytes](yaml/#yamleqbytes) |  | yaml |  |
+| [YAMLEqOrdered](yaml/#yamleqordered) |  | yaml |  |
+| [YAMLEqOrderedBytes](yaml/#yamleqorderedbytes) |  | yaml |  |
+| [YAMLEqOrderedT[EDoc, ADoc RText]](yaml/#yamleqorderedtedoc-adoc-rtext) {{% icon icon="star" color=orange %}} |  | yaml |  |
 | [YAMLEqT[EDoc, ADoc RText]](yaml/#yamleqtedoc-adoc-rtext) {{% icon icon="star" color=orange %}} |  | yaml |  |
 | [YAMLMarshalAsT[EDoc RText]](yaml/#yamlmarshalastedoc-rtext) {{% icon icon="star" color=orange %}} |  | yaml |  |
 | [YAMLUnmarshalAsT[Object any, ADoc RText]](yaml/#yamlunmarshalastobject-any-adoc-rtext) {{% icon icon="star" color=orange %}} |  | yaml |  |
