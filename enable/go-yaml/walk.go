@@ -77,7 +77,7 @@ func newWalker(size int, allowDuplicates bool, yield func(yamlstub.Node) bool) *
 }
 
 // Enter opens a collection.
-func (w *walker) Enter(node ast.Node, at parser.Cursor) error {
+func (w *walker) Enter(node ast.Node, _ parser.Cursor) error {
 	switch n := node.(type) {
 	case *ast.DirectiveNode:
 		return parser.ErrSkipNode
@@ -91,7 +91,7 @@ func (w *walker) Enter(node ast.Node, at parser.Cursor) error {
 			w.tag, node = nil, &tag
 		}
 
-		opened, err := converter{schema: at.Schema()}.node(node)
+		opened, err := convert(node)
 		if err != nil {
 			return w.stop(err)
 		}
@@ -102,9 +102,7 @@ func (w *walker) Enter(node ast.Node, at parser.Cursor) error {
 }
 
 // Leave adds a scalar or an alias to the innermost collection, or closes this collection.
-func (w *walker) Leave(node ast.Node, at parser.Closing) error {
-	c := converter{schema: at.Schema()}
-
+func (w *walker) Leave(node ast.Node, _ parser.Closing) error {
 	switch n := node.(type) {
 	case *ast.DirectiveNode:
 		return nil
@@ -119,7 +117,7 @@ func (w *walker) Leave(node ast.Node, at parser.Closing) error {
 	case *ast.AliasNode:
 		return w.stop(w.alias(n))
 	case *ast.TagNode:
-		return w.stop(w.closeTag(c, n))
+		return w.stop(w.closeTag(n))
 	case *ast.MappingKeyNode:
 		if n.IsMergeKey() { // "? <<"
 			w.innermost().merging = true
@@ -138,7 +136,7 @@ func (w *walker) Leave(node ast.Node, at parser.Closing) error {
 		return nil
 	}
 
-	return w.stop(w.add(built{node: c.scalar(node), size: 1}))
+	return w.stop(w.add(built{node: scalar(node), size: 1}))
 }
 
 // LeaveDocument yields a document.
@@ -206,7 +204,7 @@ func (w *walker) name(anchor string) {
 	w.anchors[anchor] = w.last
 }
 
-func (w *walker) closeTag(c converter, n *ast.TagNode) error {
+func (w *walker) closeTag(n *ast.TagNode) error {
 	if w.tag == nil { // a collection took it
 		return nil
 	}
@@ -218,7 +216,7 @@ func (w *walker) closeTag(c converter, n *ast.TagNode) error {
 		return nil
 	}
 
-	scalar, err := c.tagged(n)
+	scalar, err := tagged(n)
 	if err != nil {
 		return err
 	}

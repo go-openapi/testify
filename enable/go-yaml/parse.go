@@ -6,9 +6,7 @@ package yaml
 import (
 	"fmt"
 	"iter"
-	"regexp"
 	"strconv"
-	"strings"
 
 	"github.com/go-openapi/go-yaml/ast"
 	yamlerrors "github.com/go-openapi/go-yaml/errors"
@@ -31,29 +29,25 @@ func parse(data []byte, f cliFlags) iter.Seq2[yamlstub.Node, error] {
 	}
 }
 
-// converter turns a node into a [yamlstub.Node]. It leaves out the children of a collection.
-type converter struct {
-	schema token.Schema
-}
-
-func (c converter) node(n ast.Node) (yamlstub.Node, error) {
+// convert turns a node into a [yamlstub.Node]. It leaves out the children of a collection.
+func convert(n ast.Node) (yamlstub.Node, error) {
 	switch typed := n.(type) {
 	case nil:
 		return nullNode(), nil
 	case *ast.AnchorNode:
-		return c.node(typed.Value)
+		return convert(typed.Value)
 	case *ast.TagNode:
-		return c.tagged(typed)
+		return tagged(typed)
 	case *ast.SequenceNode:
 		return yamlstub.Node{Kind: yamlstub.Sequence, Line: lineOf(n)}, nil
 	case *ast.MappingNode:
 		return yamlstub.Node{Kind: yamlstub.Mapping, Line: lineOf(n)}, nil
 	default:
-		return c.scalar(n), nil
+		return scalar(n), nil
 	}
 }
 
-func (c converter) tagged(n *ast.TagNode) (yamlstub.Node, error) {
+func tagged(n *ast.TagNode) (yamlstub.Node, error) {
 	resolution := n.Resolve()
 
 	switch resolution.Verdict {
@@ -66,24 +60,24 @@ func (c converter) tagged(n *ast.TagNode) (yamlstub.Node, error) {
 	case ast.TagUnresolved:
 		const nonSpecific = "!" // reads a scalar as a string, and has no effect on a collection
 
-		return c.withTag(n, n.URI, n.URI != nonSpecific)
+		return withTag(n, n.URI, n.URI != nonSpecific)
 	case ast.TagResolved:
 		fallthrough
 	default:
 		switch resolution.Tag {
 		case token.MappingTag, token.SequenceTag:
-			return c.node(n.Value)
+			return convert(n.Value)
 		case token.SetTag, token.OrderedMapTag:
-			return c.withTag(n, string(resolution.Tag), true)
+			return withTag(n, string(resolution.Tag), true)
 		default:
-			return c.scalar(n), nil
+			return scalar(n), nil
 		}
 	}
 }
 
 // withTag converts the node under a tag, and keeps the tag when it is significant.
-func (c converter) withTag(n *ast.TagNode, tag string, significant bool) (yamlstub.Node, error) {
-	node, err := c.node(n.Value)
+func withTag(n *ast.TagNode, tag string, significant bool) (yamlstub.Node, error) {
+	node, err := convert(n.Value)
 	if n.Resolve().Empty { // "!foo" alone is an empty string, not a null
 		node.Tag, node.Value = yamlstub.TagString, ""
 	}
@@ -100,7 +94,7 @@ func (c converter) withTag(n *ast.TagNode, tag string, significant bool) (yamlst
 }
 
 // scalar converts a scalar, with or without a tag.
-func (c converter) scalar(n ast.Node) yamlstub.Node {
+func scalar(n ast.Node) yamlstub.Node {
 	name, kind, _ := ast.ComparedKeyName(n, nil)
 	node := yamlstub.Node{Tag: kind.String(), Value: name, Line: lineOf(n)}
 
@@ -112,31 +106,21 @@ func (c converter) scalar(n ast.Node) yamlstub.Node {
 		node.Text = scalar.Text()
 	}
 	if kind == token.KeyFloat {
-		node.Value = c.float(node.Text, name)
+		node.Value = float(name)
 	}
 
 	return node
 }
 
-var decimalFloat = regexp.MustCompile(`^-?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$`)
-
-// float returns the canonical text of a float.
-//
-// The name set by go-yaml went through a float64, so the digits come from the text of the document when it is decimal.
-// For the other spellings, such as "!!float 0x10", ".inf" or the YAML 1.1 "1:30.5", they come from the name.
-func (c converter) float(text, name string) string {
-	if base, ok := token.FloatBase(text, c.schema); ok && (base == token.FloatType || base == token.IntegerType) {
-		digits := strings.TrimPrefix(strings.ReplaceAll(text, "_", ""), "+") // only YAML 1.1 accepts "_" in a number
-		if decimalFloat.MatchString(digits) {
-			return yamlstub.CanonicalNumber(digits)
-		}
-	}
-
-	if decimalFloat.MatchString(name) {
+// float returns the canonical text of a float from its go-yaml name, which keeps every digit the document wrote,
+// whatever its spelling: "1.00000000000000000001", "1_000.5", "!!float 0x10" or the YAML 1.1 "1:30.5".
+func float(name string) string {
+	switch name {
+	case ".inf", "-.inf", ".nan":
+		return name
+	default:
 		return yamlstub.CanonicalNumber(name)
 	}
-
-	return name // .inf, -.inf or .nan
 }
 
 func nullNode() yamlstub.Node {
