@@ -49,11 +49,11 @@ timeline
     ✅ v2.7 (August 2026) :
                     : generic assertions as forward methods (go1.27+)
                     : ErrorNotContains
-    ⏳ v2.8 (September 2026) :
-                    : ✅ Assertion with options
-                    : ✅ go1.26+ required
-    ⏳ v2.9 (December 2026) :
-                    : ⏳ opt-in use of go-yaml instead of yaml/v3
+    ✅ v2.8 (September 2026) :
+                    : Assertion with options
+                    : go1.26+ required
+    ✅ v2.9 (December 2026) :
+                    : opt-in use of go-yaml instead of yaml/v3
     section Q1 2027
     ⏳ v2.10 (March 2027): (tentative)
                     : revive test suites

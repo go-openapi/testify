@@ -44,21 +44,8 @@ This is the go-openapi fork of the great [testify](https://github.com/stretchr/t
 
 ## Announcements
 
-* **2026-09-07** :
-  * v2.8.0 lands today - go1.26 is now required
-
-* **2026-08-23** :
-  * v2.7.0 lands today - for go1.27, users generic assertions are now available as methods
-  * v2.8.0 will land end of Sept., with go1.26+ required
-  * besides patch releases, only one more minor release v2.9.0 is currently planned till the end of this year:
-    the contemplated topic is the revival of test suites.
-
-
-* **2026-08-08** : v2.7.0 landing soon (ETA Sept. 2026)
-
-* **2026-06-22** : [ROADMAP][doc-roadmap] to v2.7.0 (ETA Sept. 2026)
-  - minor version releases will slow down from monthly to quarterly. Next planned for September
-  - go1.27 optional support, with forward methods supporting generics.
+* **2026-12-21** : closing the year with a `v2.9.1` minor patch. Merry Christmas and happy new year.
+  * [ROADMAP][doc-roadmap]
 
 ## Status
 
