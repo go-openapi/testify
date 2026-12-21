@@ -69,7 +69,7 @@
 
   {{- if .IsDeprecated }}
 
-{{ hopen }}% expand title="{{ .Name }} [DEPRECATED]" %{{ hclose }}
+{{ hopen }}< details summary="{{ .Name }} [DEPRECATED]" >{{ hclose }}
 <div style="background-color: #fceea5;">{{/* like godoc TODO: use css */}}
   {{- end }}
 {{ mdformat .DocString . }}{{/* reformat inner markdown and extract testable examples */}}
@@ -80,7 +80,7 @@
 
   {{- if .IsDeprecated }}
 </div>
-{{ hopen }}% /expand %{{ hclose }}
+{{ hopen }}< /details >{{ hclose }}
   {{- end }}
 {{- end -}}
 ---

@@ -4,4 +4,4 @@ description: "How to maintain this beast?"
 weight: 4
 ---
 
-{{< children type="card" description="true" >}}
+{{< pages display="cards" description="true" >}}

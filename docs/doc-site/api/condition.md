@@ -45,7 +45,7 @@ Blocked asserts that a channel is blocked on receive.
 
 It always fails if the operand is not a channel, or if the channel is send-only.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -124,7 +124,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -157,7 +157,7 @@ func main() {
 ### BlockedT[E any, CHAN ~chan E] {{% icon icon="star" color=orange %}}{#blockedte-any-chan-chan-e}
 BlockedT asserts that a channel is blocked on receive.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -236,7 +236,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -269,7 +269,7 @@ func main() {
 ### Condition{#condition}
 Condition uses a comparison function to assert a complex condition.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -351,7 +351,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -389,7 +389,7 @@ It always fails if the operand is not a channel, or if the channel is send-only.
 A closed channel doesn't block and returns true.
 Notice that this consumes any message available in the channel.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -483,7 +483,7 @@ func sendChanMessage() chan struct{} {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -519,7 +519,7 @@ NotBlockedT asserts that a channel is not blocked on receive.
 A closed channel doesn't block and returns true.
 Notice that this consumes any message available in the channel.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -613,7 +613,7 @@ func sendChanMessage() chan struct{} {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   

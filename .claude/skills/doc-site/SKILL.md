@@ -71,15 +71,16 @@ For computed values, add them to the codegen `buildMetrics()` in
 
 1. Create `docs/doc-site/<section>/<FILE>.md` with Hugo front matter
 2. Set `weight:` to control ordering in the sidebar
-3. Use relearn shortcodes: `{{% notice %}}`, `{{% expand %}}`, `{{< tabs >}}`, etc.
+3. Use relearn shortcodes: `{{% callout %}}`, `{{< details >}}`, `{{< tabs >}}`, etc.
 4. Reference API counts with `{{% siteparam "metrics.<key>" %}}`
 
 ## Relearn theme features used
 
-- `{{% notice style="info" %}}` -- callout boxes
-- `{{% expand title="..." %}}` -- collapsible sections
+- `{{% callout style="info" %}}` -- callout boxes
+- `{{< details summary="..." >}}` -- collapsible sections
 - `{{< tabs >}}` / `{{% tab %}}` -- tabbed content
 - `{{< cards >}}` / `{{% card %}}` -- side-by-side cards
 - `{{% icon icon="star" color=orange %}}` -- inline icons
+- `{{< pages display="cards" description="true" >}}` -- cards for the pages of a section
 - `{{% siteparam "key" %}}` -- site param substitution
 - `{{< mermaid >}}` -- diagrams

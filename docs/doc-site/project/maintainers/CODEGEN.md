@@ -4,10 +4,10 @@ description: Code generation workflow and maintenance.
 weight: 3
 ---
 
-{{% notice primary "TL;DR" "meteor" %}}
+{{% callout primary "TL;DR" "meteor" %}}
 > The entire assert/require API (600+ functions) is generated from 76 source assertions in `internal/assertions/`.
 > Run `go generate ./...` to regenerate everything. Add new assertions by editing source files and adding examples.
-{{% /notice %}}
+{{% /callout %}}
 
 ## Maintaining Generated Code
 
@@ -318,7 +318,7 @@ command run in the workspace, and CI runs the whole `oldstable`/`stable` matrix 
 the older one stops exercising the exclusion path — which is the one property the guard exists
 to protect.
 
-{{% notice tip "The generator refuses an incomplete scan" "shield" %}}
+{{% callout tip "The generator refuses an incomplete scan" "shield" %}}
 > You do not have to remember this. `verifyGuardedFilesLoaded` (`codegen/internal/scanner/buildtags.go`)
 > reads the package directory textually, compares the `//go:build go1.N` files it finds there against
 > the files the load actually returned, and stops the run when one is missing:
@@ -332,7 +332,7 @@ to protect.
 > typed package, so the typed view cannot report what it is missing. Nothing is generated before the
 > check passes. Only a plain `go1.N` constraint counts — a file selected on an OS or an architecture is
 > absent on some machines by design.
-{{% /notice %}}
+{{% /callout %}}
 
 **3. Add the hand-written tests that examples cannot express.**
 

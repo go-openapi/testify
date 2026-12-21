@@ -88,7 +88,7 @@ Interface values are "empty" if the interface is nil or if the value it holds is
 
 
 [Zero values]: https://go.dev/ref/spec#The_zero_value
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -166,7 +166,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -204,7 +204,7 @@ referenced values (as opposed to the memory addresses).
 
 Function equality cannot be determined and will always fail.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -282,7 +282,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -320,7 +320,7 @@ This is useful for comparing structs that have private fields that could potenti
 
 Function equality cannot be determined and will always fail.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -413,7 +413,7 @@ type dummyStruct struct {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -453,7 +453,7 @@ Functions, slices and maps are not comparable. See also [ComparisonOperators](ht
 If you need to compare values of non-comparable types, or compare pointers by the value they point to,
 use [Equal](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Equal) instead.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -531,7 +531,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -567,7 +567,7 @@ type and equal.
 
 Function equality cannot be determined and will always fail.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -645,7 +645,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -678,7 +678,7 @@ func main() {
 ### Exactly{#exactly}
 Exactly asserts that two objects are equal in value and type.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -756,7 +756,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -789,7 +789,7 @@ func main() {
 ### Nil{#nil}
 Nil asserts that the specified object is nil.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -867,7 +867,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -900,7 +900,7 @@ func main() {
 ### NotEmpty{#notempty}
 NotEmpty asserts that the specified object is NOT [Empty](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Empty).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -980,7 +980,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -1013,7 +1013,7 @@ func main() {
 ### NotEqual{#notequal}
 NotEqual asserts that the specified values are NOT equal.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -1094,7 +1094,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -1129,7 +1129,7 @@ NotEqualT asserts that the specified values of the same comparable type are NOT 
 
 See [EqualT](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#EqualT).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -1207,7 +1207,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -1242,7 +1242,7 @@ NotEqualValues asserts that two objects are not equal even when converted to the
 
 Function equality cannot be determined and will always fail.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -1320,7 +1320,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -1353,7 +1353,7 @@ func main() {
 ### NotNil{#notnil}
 NotNil asserts that the specified object is not nil.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -1431,7 +1431,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -1466,7 +1466,7 @@ NotSame asserts that two pointers do not reference the same object.
 
 See [Same](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Same).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -1562,7 +1562,7 @@ func ptr[T any](value T) *T {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -1597,7 +1597,7 @@ NotSameT asserts that two pointers do not reference the same object.
 
 See [SameT](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#SameT).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -1693,7 +1693,7 @@ func ptr[T any](value T) *T {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -1732,7 +1732,7 @@ Pointer variable sameness is determined based on the equality of both type and v
 
 Unlike [Equal](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Equal) pointers, [Same](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Same) pointers point to the same memory address.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -1822,7 +1822,7 @@ var (
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -1857,7 +1857,7 @@ SameT asserts that two pointers of the same type reference the same object.
 
 See [Same](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Same).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -1947,7 +1947,7 @@ var (
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   

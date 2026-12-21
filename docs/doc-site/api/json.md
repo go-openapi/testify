@@ -56,7 +56,7 @@ Expected and actual must be valid JSON.
 
 For dynamic redaction of the input text via a callback, use [JSONEqT](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONEqT).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -134,7 +134,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -169,7 +169,7 @@ JSONEqBytes asserts that two JSON slices of bytes are semantically equivalent.
 
 Expected and actual must be valid JSON.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -247,7 +247,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -294,7 +294,7 @@ See [JSONEqOrderedBytes](https://pkg.go.dev/github.com/go-openapi/testify/v2/ass
 
 For dynamic redaction of the input text via a callback, use [JSONEqOrderedT](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONEqOrderedT).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -372,7 +372,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -416,7 +416,7 @@ It is stricter than [JSONEqBytes](https://pkg.go.dev/github.com/go-openapi/testi
 
 White space is ignored. The failure message locates each difference with its path and lines.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -494,7 +494,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -535,7 +535,7 @@ See [JSONEqOrderedBytes](https://pkg.go.dev/github.com/go-openapi/testify/v2/ass
 
 NOTE: passed values (expected, actual) may be wrapped as functions to redact the input text dynamically.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -613,7 +613,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -652,7 +652,7 @@ Expected and actual must be valid JSON.
 
 NOTE: passed values (expected, actual) may be wrapped as functions to redact the input text dynamically.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -730,7 +730,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -770,7 +770,7 @@ from the expected ones.
 
 NOTE: passed expected value may be wrapped as a function to redact the input text dynamically.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -863,7 +863,7 @@ type dummyStruct struct {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -905,7 +905,7 @@ the unmarshaling would take this type to unmarshal as a map[string](https://pkg.
 
 NOTE: passed jazon value may be wrapped as a function to redact the input JSON dynamically.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -998,7 +998,7 @@ type dummyStruct struct {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   

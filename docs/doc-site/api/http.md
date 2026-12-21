@@ -45,7 +45,7 @@ HTTPBodyContains asserts that a specified handler returns a body that contains a
 
 Returns whether the assertion was successful (true) or not (false).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -137,7 +137,7 @@ func httpBody(w http.ResponseWriter, r *http.Request) {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -173,7 +173,7 @@ body that does not contain a string.
 
 Returns whether the assertion was successful (true) or not (false).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -265,7 +265,7 @@ func httpBody(w http.ResponseWriter, r *http.Request) {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -300,7 +300,7 @@ HTTPError asserts that a specified handler returns an error status code.
 
 Returns whether the assertion was successful (true) or not (false).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -388,7 +388,7 @@ func httpError(w http.ResponseWriter, _ *http.Request) {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -423,7 +423,7 @@ HTTPRedirect asserts that a specified handler returns a redirect status code.
 
 Returns whether the assertion was successful (true) or not (false).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -511,7 +511,7 @@ func httpRedirect(w http.ResponseWriter, _ *http.Request) {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -546,7 +546,7 @@ HTTPStatusCode asserts that a specified handler returns a specified status code.
 
 Returns whether the assertion was successful (true) or not (false).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -634,7 +634,7 @@ func httpOK(w http.ResponseWriter, _ *http.Request) {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -669,7 +669,7 @@ HTTPSuccess asserts that a specified handler returns a success status code.
 
 Returns whether the assertion was successful (true) or not (false).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -757,7 +757,7 @@ func httpOK(w http.ResponseWriter, _ *http.Request) {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   

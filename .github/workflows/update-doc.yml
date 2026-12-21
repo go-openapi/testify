@@ -55,8 +55,8 @@ jobs:
       -
         name: Initialize theme
         env:
-          RELEARN_VERSION: 9.0.3
-          RELEARN_SUM: "4e7f8931e63eb2a3a05938e5dfd47a5678447329b98b8486a2d1169cb3d1aba9"
+          RELEARN_VERSION: 9.6.0
+          RELEARN_SUM: "90698d30dc3f52fc874c44b82064b9603be03fcebf3a32d0bdb557173f5d47a9"
         run: |
           cd hack/doc-site/hugo
 
@@ -100,8 +100,7 @@ jobs:
         name: Install Hugo
         uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3.3.0
         with:
-          hugo-version: '0.153.3'  # <- pin the HUGO version, as they often break things
-          extended: true
+          hugo-version: '0.172.3'  # <- pin the HUGO version, as they often break things
       -
         name: Build doc site with Hugo
         working-directory: ./hack/doc-site/hugo

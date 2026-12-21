@@ -3,7 +3,7 @@ title: Developer's Certificate of Origin
 description: Signing your work
 weight: 2
 ---
-{{% notice style="primary" title="TL;DR" icon="pen-nib" %}}
+{{% callout style="primary" title="TL;DR" icon="pen-nib" %}}
 We welcome this (simple email signature):
 ```
 Author: Frederic BIDON <fredbi@yahoo.com>
@@ -28,7 +28,7 @@ Date:   Tue Dec 30 21:53:48 2025 +0100
     Signed-off-by: Frederic BIDON <fredbi@yahoo.com>
 ```
 
-{{% /notice %}}
+{{% /callout %}}
 
 From <https://developercertificate.org/>:
 

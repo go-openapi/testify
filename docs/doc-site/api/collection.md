@@ -98,7 +98,7 @@ package-level function alone.
 Contains asserts that the specified string, list(array, slice...) or map contains the
 specified substring or element.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -178,7 +178,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -213,7 +213,7 @@ ElementsMatch asserts that the specified listA(array, slice...) is equal to spec
 listB(array, slice...) ignoring the order of the elements. If there are duplicate elements,
 the number of appearances of each of them in both lists should match.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -291,7 +291,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -326,7 +326,7 @@ ElementsMatchT asserts that the specified listA(array, slice...) is equal to spe
 listB(array, slice...) ignoring the order of the elements. If there are duplicate elements,
 the number of appearances of each of them in both lists should match.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -404,7 +404,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -441,7 +441,7 @@ Len also fails if the object has a type that len() does not accept.
 
 The asserted object can be a string, a slice, a map, an array, pointer to array or a channel.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -521,7 +521,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -561,7 +561,7 @@ MapContainsT asserts that the specified map contains a key.
 
 Go native comparable types are explained there: [comparable-types](https://go.dev/blog/comparable).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -639,7 +639,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -677,7 +677,7 @@ See also [maps.Equal](https://pkg.go.dev/maps#Equal).
 
 
 [comparable-types]: https://go.dev/blog/comparable
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -755,7 +755,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -788,7 +788,7 @@ func main() {
 ### MapNotContainsT[Map ~map[K]V, K comparable, V any] {{% icon icon="star" color=orange %}}{#mapnotcontainstmap-mapkv-k-comparable-v-any}
 MapNotContainsT asserts that the specified map does not contain a key.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -866,7 +866,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -903,7 +903,7 @@ See also [MapEqualT](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#
 
 
 [comparable-types]: https://go.dev/blog/comparable
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -981,7 +981,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -1015,7 +1015,7 @@ func main() {
 NotContains asserts that the specified string, list(array, slice...) or map does NOT contain the
 specified substring or element.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -1095,7 +1095,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -1131,7 +1131,7 @@ listB(array, slice...) ignoring the order of the elements. If there are duplicat
 the number of appearances of each of them in both lists should not match.
 This is an inverse of [ElementsMatch](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#ElementsMatch).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -1211,7 +1211,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -1247,7 +1247,7 @@ listB(array, slice...) ignoring the order of the elements. If there are duplicat
 the number of appearances of each of them in both lists should not match.
 This is an inverse of [ElementsMatch](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#ElementsMatch).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -1327,7 +1327,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -1363,7 +1363,7 @@ elements given in the subset (array, slice, or map).
 Map elements are key-value pairs unless compared with an array or slice where
 only the map key is evaluated.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -1444,7 +1444,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -1481,7 +1481,7 @@ The sequence may not be consumed entirely: the iteration stops as soon as the sp
 
 Go native comparable types are explained there: [comparable-types](https://go.dev/blog/comparable).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -1561,7 +1561,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -1596,7 +1596,7 @@ SeqNotContainsT asserts that the specified iterator does not contain a comparabl
 
 See [SeqContainsT](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#SeqContainsT).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -1676,7 +1676,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -1711,7 +1711,7 @@ SliceContainsT asserts that the specified slice contains a comparable element.
 
 Go native comparable types are explained there: [comparable-types](https://go.dev/blog/comparable).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -1789,7 +1789,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -1827,7 +1827,7 @@ See also [slices.Equal](https://pkg.go.dev/slices#Equal).
 
 
 [comparable-types]: https://go.dev/blog/comparable
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -1905,7 +1905,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -1940,7 +1940,7 @@ SliceNotContainsT asserts that the specified slice does not contain a comparable
 
 See [SliceContainsT](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#SliceContainsT).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -2018,7 +2018,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -2055,7 +2055,7 @@ See also [SliceEqualT](https://pkg.go.dev/github.com/go-openapi/testify/v2/asser
 
 
 [comparable-types]: https://go.dev/blog/comparable
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -2133,7 +2133,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -2166,7 +2166,7 @@ func main() {
 ### SliceNotSubsetT[Slice ~[]E, E comparable] {{% icon icon="star" color=orange %}}{#slicenotsubsettslice-e-e-comparable}
 SliceNotSubsetT asserts that a slice of comparable elements does not contain all the elements given in the subset.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -2244,7 +2244,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -2277,7 +2277,7 @@ func main() {
 ### SliceSubsetT[Slice ~[]E, E comparable] {{% icon icon="star" color=orange %}}{#slicesubsettslice-e-e-comparable}
 SliceSubsetT asserts that a slice of comparable elements contains all the elements given in the subset.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -2355,7 +2355,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -2390,7 +2390,7 @@ StringContainsT asserts that a string contains the specified substring.
 
 Strings may be go strings or []byte according to the type constraint [Text](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Text).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -2468,7 +2468,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -2503,7 +2503,7 @@ StringNotContainsT asserts that a string does not contain the specified substrin
 
 See [StringContainsT](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#StringContainsT).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -2581,7 +2581,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -2620,7 +2620,7 @@ only the map key is evaluated.
 
 nil values are considered as empty sets.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -2701,7 +2701,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   

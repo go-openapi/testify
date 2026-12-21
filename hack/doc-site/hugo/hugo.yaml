@@ -1,7 +1,7 @@
 baseURL: https://go-openapi.github.io/testify/
 title: Testify v2
 theme: hugo-relearn
-languageCode: en-us
+locale: en-us
 
 # Enable features
 enableEmoji: true
@@ -67,7 +67,8 @@ module:
 params:
   # Edit links - point to source code since docs are generated
   editURL: 'https://github.com/go-openapi/testify/edit/master/internal/assertions/'
-  externalLinkTarget: _blank
+  link:
+    externalTarget: _blank
 
   # Repository info
   sourceRepository: 'https://github.com/go-openapi/testify'

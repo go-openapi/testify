@@ -5,11 +5,11 @@ weight: 3
 ---
 ## Coding style at `go-openapi`
 
-{{% notice primary "TL;DR" "meteor" %}}
+{{% callout primary "TL;DR" "meteor" %}}
 > Let's be honest: at `go-openapi` and `go-swagger` we've never been super-strict on code style and linting.
 >
 > But perhaps now (2025) is the time to adopt a different stance.
-{{% /notice %}}
+{{% /callout %}}
 
 Even though our repos have been early adopters of `golangci-lint` years ago
 (we used some other metalinter before), our decade-old codebase is only realigned to new rules from time to time.

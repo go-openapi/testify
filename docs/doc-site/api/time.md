@@ -30,7 +30,7 @@ This domain exposes 2 functionalities.
 ### WithinDuration{#withinduration}
 WithinDuration asserts that the two times are within duration delta of each other.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -110,7 +110,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -143,7 +143,7 @@ func main() {
 ### WithinRange{#withinrange}
 WithinRange asserts that a time is within a time range (inclusive).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -223,7 +223,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   

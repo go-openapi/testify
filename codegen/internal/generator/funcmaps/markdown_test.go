@@ -88,8 +88,8 @@ func TestFormatMarkdownWithFunction(t *testing.T) {
 	result := FormatMarkdown(input, fn)
 
 	// Should contain Hugo tab structure
-	if !strings.Contains(result, `{{% expand title="Examples" %}}`) {
-		t.Error("Expected expand shortcode in output")
+	if !strings.Contains(result, `{{< details summary="Examples" >}}`) {
+		t.Error("Expected details shortcode in output")
 	}
 	if !strings.Contains(result, `{{< tabs >}}`) {
 		t.Error("Expected tabs shortcode in output")
@@ -135,8 +135,8 @@ func TestFormatMarkdownWithFunctionNoExamples(t *testing.T) {
 	result := FormatMarkdown(input, fn)
 
 	// Should still have tab structure
-	if !strings.Contains(result, `{{% expand title="Examples" %}}`) {
-		t.Error("Expected expand shortcode in output")
+	if !strings.Contains(result, `{{< details summary="Examples" >}}`) {
+		t.Error("Expected details shortcode in output")
 	}
 
 	// Should NOT have testable examples (no context with packages)
@@ -282,10 +282,10 @@ func markdownTestCases() iter.Seq[markdownTestCase] {
 	failure: "not empty"
 [Zero values]: https://go.dev/ref/spec#The_zero_value`,
 			contains: []string{
-				`[Zero values]: https://go.dev/ref/spec#The_zero_value`, // Dangling ref appears after expand
-				`{{% expand title="Examples" %}}`,
+				`[Zero values]: https://go.dev/ref/spec#The_zero_value`, // Dangling ref appears after details
+				`{{< details summary="Examples" >}}`,
 				`{{< tabs >}}`,
-				`{{% /expand %}}`,
+				`{{< /details >}}`,
 			},
 			notContains: []string{
 				// The reference shouldn't appear inside code blocks

@@ -67,7 +67,7 @@ Greater asserts that the first element is strictly greater than the second.
 Both elements must be of the same type in the [reflect.Kind](https://pkg.go.dev/reflect#Kind) sense.
 To compare values that need a type conversion (e.g. float32 against float64), you need to convert types beforehand.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -147,7 +147,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -182,7 +182,7 @@ GreaterOrEqual asserts that the first element is greater than or equal to the se
 
 See also [Greater](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Greater).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -263,7 +263,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -307,7 +307,7 @@ use [GreaterOrEqual](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#
 
 To compare values that need a type conversion (e.g. float32 against float64), you need to convert types beforehand.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -388,7 +388,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -431,7 +431,7 @@ Notice that pointers are not [Ordered](https://pkg.go.dev/github.com/go-openapi/
 
 To compare values that need a type conversion (e.g. float32 against float64), you need to convert types beforehand.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -512,7 +512,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -548,7 +548,7 @@ Less asserts that the first element is strictly less than the second.
 Both elements must be of the same type in the [reflect.Kind](https://pkg.go.dev/reflect#Kind) sense.
 To compare values that need a type conversion (e.g. float32 against float64), you need to convert types beforehand.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -628,7 +628,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -661,7 +661,7 @@ func main() {
 ### LessOrEqual{#lessorequal}
 LessOrEqual asserts that the first element is less than or equal to the second.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -742,7 +742,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -785,7 +785,7 @@ use [LessOrEqual](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Les
 
 To compare values that need a type conversion (e.g. float32 against float64), you should use [LessOrEqual](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#LessOrEqual) instead.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -866,7 +866,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -909,7 +909,7 @@ use [Less](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Less) inst
 
 To compare values that need a type conversion (e.g. float32 against float64), you need to convert types beforehand.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -989,7 +989,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -1022,7 +1022,7 @@ func main() {
 ### Negative{#negative}
 Negative asserts that the specified element is strictly negative.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -1101,7 +1101,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -1134,7 +1134,7 @@ func main() {
 ### NegativeT[SignedNumber SignedNumeric] {{% icon icon="star" color=orange %}}{#negativetsignednumber-signednumeric}
 NegativeT asserts that the specified element of a signed numeric type is strictly negative.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -1213,7 +1213,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -1246,7 +1246,7 @@ func main() {
 ### Positive{#positive}
 Positive asserts that the specified element is strictly positive.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -1325,7 +1325,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -1358,7 +1358,7 @@ func main() {
 ### PositiveT[SignedNumber SignedNumeric] {{% icon icon="star" color=orange %}}{#positivetsignednumber-signednumeric}
 PositiveT asserts that the specified element of a signed numeric type is strictly positive.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -1437,7 +1437,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   

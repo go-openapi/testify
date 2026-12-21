@@ -23,7 +23,7 @@ The project keeps adding features and fixes. We continue tracking upstream at le
 
 ---
 
-{{% notice style="primary" title="Extended hand" icon="hand" %}}
+{{% callout style="primary" title="Extended hand" icon="hand" %}}
 We hope that this endeavor will help the original project with a live-drill of what a v2 could look like.
 
 Hopefully, some of our ideas will eventually percolate back into the original project and help the wider 
@@ -32,7 +32,7 @@ community of go developers write better, clearer test code.
 Feedback is welcome and we are always happy to discuss with people who face the same problems as we do: avoid breaking changes, 
 APIs that became bloated over a decade or so, uncontrolled dependencies, difficult choices when it comes to introduce
 breaking changes, conflicting demands from users etc.
-{{% /notice %}}
+{{% /callout %}}
 
 You might also be curious about our [ROADMAP](./maintainers/ROADMAP.md).
 

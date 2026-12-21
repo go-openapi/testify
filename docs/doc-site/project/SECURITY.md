@@ -33,9 +33,9 @@ rather than opening a publicly visible GitHub issue.
 
 Please follow the instructions provided by github to [Privately report a security vulnerability][github-guidance-url].
 
-{{% notice primary "TL;DR" "meteor" %}}
+{{% callout primary "TL;DR" "meteor" %}}
 > On Github, navigate to the project's "Security" tab then click on "Report a vulnerability".
-{{% /notice %}}
+{{% /callout %}}
 
 [codeql-url]: https://github.com/github/codeql
 [trivy-url]: https://trivy.dev/docs/latest/getting-started
