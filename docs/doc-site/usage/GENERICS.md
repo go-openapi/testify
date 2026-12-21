@@ -8,7 +8,7 @@ Testify v2 provides **{{% siteparam "metrics.generics" %}} generic assertion fun
 the traditional reflection-based assertions. Generic variants are identified by the `T` suffix
 (e.g., `EqualT`, `GreaterT`, `ElementsMatchT`).
 
-{{% callout style="success" title="Type Safety First" icon="check" %}}
+{{% callout style="green" title="Type Safety First" icon="check" %}}
 Generic assertions catch type mismatches **when writing tests**, not when running them.
 The performance improvements (1.2x-81x faster) are a bonus on top of this primary benefit.
 {{% /callout %}}
@@ -533,7 +533,7 @@ Generic assertions provide significant performance improvements, especially for 
 | **GreaterT/LessT** | **10-22x faster** | Numeric comparisons |
 | **SliceContainsT** | **16x faster** | Collection membership tests |
 
-{{% callout style="success" title="Learn More" icon="chart-line" %}}
+{{% callout style="green" title="Learn More" icon="chart-line" %}}
 See the complete [Performance Benchmarks](../project/maintainers/BENCHMARKS.md) for detailed analysis and real benchmark results.
 {{% /callout %}}
 

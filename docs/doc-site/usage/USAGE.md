@@ -503,7 +503,7 @@ func TestTypeSafety(t *testing.T) {
 
 ---
 
-{{% callout style="success" title="Ready to Test" icon="check" %}}
+{{% callout style="green" title="Ready to Test" icon="check" %}}
 **Next Steps:**
 - Explore [Examples](./EXAMPLES.md) for practical usage patterns
 - Browse the [API Reference](../api/_index.md) to discover assertions
