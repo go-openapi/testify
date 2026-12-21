@@ -43,7 +43,7 @@ This domain exposes 6 functionalities.
 DirExists checks whether a directory exists in the given path. It also fails
 if the path is a file rather a directory or there is an error checking whether it exists.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -131,7 +131,7 @@ func testDataPath() string {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -165,7 +165,7 @@ func testDataPath() string {
 DirNotExists checks whether a directory does not exist in the given path.
 It fails if the path points to an existing _directory_ only.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -253,7 +253,7 @@ func testDataPath() string {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -287,7 +287,7 @@ func testDataPath() string {
 FileEmpty checks whether a file exists in the given path and is empty.
 It fails if the file is not empty, if the path points to a directory or there is an error when trying to check the file.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -375,7 +375,7 @@ func testDataPath() string {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -409,7 +409,7 @@ func testDataPath() string {
 FileExists checks whether a file exists in the given path. It also fails if
 the path points to a directory or there is an error when trying to check the file.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -497,7 +497,7 @@ func testDataPath() string {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -531,7 +531,7 @@ func testDataPath() string {
 FileNotEmpty checks whether a file exists in the given path and is not empty.
 It fails if the file is empty, if the path points to a directory or there is an error when trying to check the file.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -619,7 +619,7 @@ func testDataPath() string {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -653,7 +653,7 @@ func testDataPath() string {
 FileNotExists checks whether a file does not exist in a given path. It fails
 if the path points to an existing _file_ only.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -741,7 +741,7 @@ func testDataPath() string {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   

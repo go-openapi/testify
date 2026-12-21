@@ -27,7 +27,7 @@ with all documented exported variants documented in a more concise form than the
 The `testify` API is organized in 20 logical domains shown below.
 Each domain contains assertions regrouped by their use case (e.g. http, json, error).
 
-{{< children type="card" description="true" >}}
+{{< pages display="cards" description="true" >}}
 
 ---
   

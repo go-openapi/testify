@@ -4,12 +4,12 @@ description: "Introduction Guide"
 weight: 1
 ---
 
-{{% notice primary "TL;DR" "meteor" %}}
+{{% callout primary "TL;DR" "meteor" %}}
 > Learn testify's naming conventions (assert vs require, format variants, generic `T` suffix), argument order patterns,
 > and how to navigate the {{% siteparam "metrics.assertions" %}} assertions organized into {{% siteparam "metrics.domains" %}} domains.
 >
 > Start here to understand the API structure.
-{{% /notice %}}
+{{% /callout %}}
 
 Testify v2 provides **{{% siteparam "metrics.functions" %}} functions** ({{% siteparam "metrics.assertions" %}} assertions including {{% siteparam "metrics.generics" %}} generic variants, plus {{% siteparam "metrics.helpers" %}} helper functions) organized into {{% siteparam "metrics.domains" %}} domains.
 
@@ -41,9 +41,9 @@ Assertions are grouped by domain for easier discovery:
 | **Type** | `IsType`, `Implements`, `Zero` | {{% siteparam "metrics.by_domain.type.count" %}} |
 | **YAML** | `YAMLEq`, `YAMLEqBytes`, `YAMLEqOrdered`, `YAMLMarshalAs` | {{% siteparam "metrics.by_domain.yaml.count" %}} |
 
-{{% notice style="info" title="Browse by Domain" icon="book" %}}
+{{% callout style="info" title="Browse by Domain" icon="book" %}}
 See the complete [API Reference](../api/_index.md) organized by domain for a detailed documentation of all assertions.
-{{% /notice %}}
+{{% /callout %}}
 
 ## Navigating the Documentation
 
@@ -130,11 +130,11 @@ Each assertion comes in multiple variants following consistent patterns:
 
 The `f` suffix follows Go's standard library convention (like `Printf`, `Errorf`): it accepts a format string followed by arguments for custom failure messages.
 
-{{% notice style="tip" title="When to Use Each Variant" icon="lightbulb" %}}
+{{% callout style="tip" title="When to Use Each Variant" icon="lightbulb" %}}
 - **Base/Generic**: Use by default - testify provides detailed failure messages
 - **Format variants**: Add context when testing similar values in loops or complex scenarios
 - **Generic (`T` suffix)**: Prefer for compile-time type safety and better performance
-{{% /notice %}}
+{{% /callout %}}
 
 ### Inverse Assertions
 
@@ -160,12 +160,12 @@ Most assertions come with their opposite variant, typically formed by adding a `
 | `Greater` | `LessOrEqual` | Comparative opposites (and not `NotGreater`) |
 | `GreaterOrEqual` | `Less` | Comparative opposites |
 
-{{% notice style="info" title="Why Semantic Opposites?" icon="question" %}}
+{{% callout style="info" title="Why Semantic Opposites?" icon="question" %}}
 These exceptions follow natural English usage:
 - Testing for `False` is clearer than testing for "not true"
 - (strictly) `Negative` numbers are semantically opposite to (strictly) `Positive`,  unless when `Zero`, and not "not positive"
 - (strictly) `Less` is the natural opposite of `GreaterOrEqual` in comparisons
-{{% /notice %}}
+{{% /callout %}}
 
 **More semantic opposites:**
 
@@ -275,12 +275,12 @@ assert.Eventually(t, condition, waitFor, tick)      // Condition first, timing p
 {{% /tab %}}
 {{% /tabs %}}
 
-{{% notice style="tip" title="Finding Argument Order" icon="lightbulb" %}}
+{{% callout style="tip" title="Finding Argument Order" icon="lightbulb" %}}
 When unsure about argument order:
 - Check the [API Reference](../api/_index.md) for detailed signatures
 - Use IDE autocomplete to see parameter names
 - Consult [pkg.go.dev](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert) for complete documentation
-{{% /notice %}}
+{{% /callout %}}
 
 ### Forward Methods
 
@@ -503,13 +503,13 @@ func TestTypeSafety(t *testing.T) {
 
 ---
 
-{{% notice style="success" title="Ready to Test" icon="check" %}}
+{{% callout style="green" title="Ready to Test" icon="check" %}}
 **Next Steps:**
 - Explore [Examples](./EXAMPLES.md) for practical usage patterns
 - Browse the [API Reference](../api/_index.md) to discover assertions
 - Read the [Generics Guide](./GENERICS.md) for type-safe testing
 - Check [pkg.go.dev](https://pkg.go.dev/github.com/go-openapi/testify/v2) for complete reference
-{{% /notice %}}
+{{% /callout %}}
 
 ---
 
@@ -573,11 +573,11 @@ func TestUser(t *testing.T) {
 The hunk size counts unchanged lines on each side of a change. A value larger than the rendered value prints it whole,
 which is handy for small structs. Values below 1 are clamped to 1.
 
-{{% notice style="warning" title="Forward Methods Only" icon="triangle-exclamation" %}}
+{{% callout style="warning" title="Forward Methods Only" icon="triangle-exclamation" %}}
 Options are carried by the `Assertions` object returned by `New`, so `WithHunkSize` has no effect on the package-level
 functions: `assert.Equal(t, expected, actual)` always uses a hunk size of 1. Build an assertion object when you want a
 wider diff.
-{{% /notice %}}
+{{% /callout %}}
 
 ### Using go-openapi/go-yaml
 

@@ -6,4 +6,4 @@ weight: 2
 
 Guides, examples and tutorials about `testify/v2`.
 
-{{< children type="card" description="true" >}}
+{{< pages display="cards" description="true" >}}

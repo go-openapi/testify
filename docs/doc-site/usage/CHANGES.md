@@ -141,7 +141,7 @@ See also a quick [migration guide](./MIGRATION.md).
 ## Changes by Domain
 ### Boolean
 
-{{% expand title="Generics" %}}
+{{< details summary="Generics" >}}
 
 #### New Generic Functions (2)
 
@@ -150,13 +150,13 @@ See also a quick [migration guide](./MIGRATION.md).
 | `TrueT[B ~bool]` | Generic | Generics initiative | Type-safe boolean true assertion |
 | `FalseT[B ~bool]` | Generic | Generics initiative | Type-safe boolean false assertion |
 
-{{% /expand %}}
+{{< /details >}}
 
 **Behavior changes**: None
 
 ### Collection
 
-{{% expand title="Generics" %}}
+{{< details summary="Generics" >}}
 
 #### New Generic Functions (12)
 
@@ -180,14 +180,14 @@ See also a quick [migration guide](./MIGRATION.md).
 **Performance**: 16-81x faster than reflection-based variants (see [benchmarks](../project/maintainers/BENCHMARKS.md))
 
 [#1685]: https://github.com/stretchr/testify/pull/1685
-{{% /expand %}}
+{{< /details >}}
 
 
 **Behavior changes**: None
 
 ### Comparison
 
-{{% expand title="Generics" %}}
+{{< details summary="Generics" >}}
 
 #### New Generic Functions (6)
 
@@ -205,7 +205,7 @@ See also a quick [migration guide](./MIGRATION.md).
 **Origin**: Generics initiative
 
 **Performance**: 10-22x faster than reflection-based variants. See [Benchmarks](../project/maintainers/BENCHMARKS.md)
-{{% /expand %}}
+{{< /details >}}
 
 **Behavior changes**: None
 
@@ -270,7 +270,7 @@ See also a quick [migration guide](./MIGRATION.md).
 
 ### Equality
 
-{{% expand title="Generics" %}}
+{{< details summary="Generics" >}}
 
 #### New Generic Functions (4)
 
@@ -284,7 +284,7 @@ See also a quick [migration guide](./MIGRATION.md).
 **Origin**: Generics initiative
 
 **Performance**: 10-13x faster for Equal/NotEqual, 1.5-2x for Same/NotSame
-{{% /expand %}}
+{{< /details >}}
 
 #### ⚠️ Behavior Changes
 
@@ -297,7 +297,7 @@ See also a quick [migration guide](./MIGRATION.md).
 
 ### Error
 
-{{% expand title="Generics" %}}
+{{< details summary="Generics" >}}
 
 #### New Generic Functions (2)
 
@@ -312,7 +312,7 @@ See also a quick [migration guide](./MIGRATION.md).
 
 [#1860]: https://github.com/stretchr/testify/issues/1860
 
-{{% /expand %}}
+{{< /details >}}
 
 **Behavior changes**: None
 
@@ -335,7 +335,7 @@ See also a quick [migration guide](./MIGRATION.md).
 
 ### JSON
 
-{{% expand title="Generics" %}}
+{{< details summary="Generics" >}}
 
 #### New Generic Functions (4)
 
@@ -347,9 +347,9 @@ See also a quick [migration guide](./MIGRATION.md).
 | `JSONUnmarshalAsT[ADoc Text, Object any]` | String or []byte | Type-safe JSON unmarshal and equality check |
 
 **Performance**: Comparable (JSON parsing dominates)
-{{% /expand %}}
+{{< /details >}}
 
-{{% expand title="Reflection-based" %}}
+{{< details summary="Reflection-based" >}}
 
 #### New Reflection Functions (3)
 
@@ -360,13 +360,13 @@ See also a quick [migration guide](./MIGRATION.md).
 | `JSONEqOrderedBytes` | New | Same as `JSONEqOrdered`, for byte slices |
 
 [#1513]: https://github.com/stretchr/testify/pull/1513
-{{% /expand %}}
+{{< /details >}}
 
 **Behavior changes**: None
 
 ### Number
 
-{{% expand title="Generics" %}}
+{{< details summary="Generics" >}}
 
 #### New Generic Functions (2)
 
@@ -378,7 +378,7 @@ See also a quick [migration guide](./MIGRATION.md).
 **Origin**: Generics initiative
 
 **Performance**: 1.2-1.5x faster
-{{% /expand %}}
+{{< /details >}}
 
 #### ⚠️ Behavior Changes
 
@@ -388,7 +388,7 @@ See also a quick [migration guide](./MIGRATION.md).
 
 ### Ordering
 
-{{% expand title="Generics" %}}
+{{< details summary="Generics" >}}
 
 #### New Generic Functions (6)
 
@@ -406,7 +406,7 @@ See also a quick [migration guide](./MIGRATION.md).
 **Performance**: 6.5-9.5x faster
 
 **Note**: `SortedT` and `NotSortedT` are generic-only (no reflection equivalents)
-{{% /expand %}}
+{{< /details >}}
 
 #### ⚠️ Behavior Changes
 
@@ -448,7 +448,7 @@ See [Examples](./EXAMPLES.md#goroutine-leak-detection) for usage patterns.
 
 ### String
 
-{{% expand title="Generics" %}}
+{{< details summary="Generics" >}}
 
 #### New Generic Functions (2)
 
@@ -460,7 +460,7 @@ See [Examples](./EXAMPLES.md#goroutine-leak-detection) for usage patterns.
 **Origin**: Generics initiative
 
 **Performance**: 1.2x faster (regex compilation dominates)
-{{% /expand %}}
+{{< /details >}}
 
 #### ⚠️ Behavior Changes
 
@@ -491,7 +491,7 @@ See [Examples](./EXAMPLES.md#goroutine-leak-detection) for usage patterns.
 
 ### Type
 
-{{% expand title="Generics" %}}
+{{< details summary="Generics" >}}
 
 #### New Generic Functions (2)
 
@@ -505,9 +505,9 @@ See [Examples](./EXAMPLES.md#goroutine-leak-detection) for usage patterns.
 
 [#1805]: https://github.com/stretchr/testify/issues/1805
 
-{{% /expand %}}
+{{< /details >}}
 
-{{% expand title="Reflection-based" %}}
+{{< details summary="Reflection-based" >}}
 #### New Reflection Functions (2)
 
 | Function | Origin | Description |
@@ -516,13 +516,13 @@ See [Examples](./EXAMPLES.md#goroutine-leak-detection) for usage patterns.
 | `NotKind` | [#1803] | Assert value is not of specific reflect.Kind |
 
 [#1803]: https://github.com/stretchr/testify/pull/1803
-{{% /expand %}}
+{{< /details >}}
 
 **Behavior changes**: None
 
 ### YAML
 
-{{% expand title="Generics" %}}
+{{< details summary="Generics" >}}
 
 #### New Generic Functions (4)
 
@@ -534,9 +534,9 @@ See [Examples](./EXAMPLES.md#goroutine-leak-detection) for usage patterns.
 | `YAMLUnmarshalAsT[ADoc Text, Object any]` | String or []byte | Type-safe YAML unmarshal and equality check |
 
 **Performance**: Comparable (YAML parsing dominates)
-{{% /expand %}}
+{{< /details >}}
 
-{{% expand title="Reflection-based" %}}
+{{< details summary="Reflection-based" >}}
 
 #### New Reflection Functions (3)
 
@@ -545,7 +545,7 @@ See [Examples](./EXAMPLES.md#goroutine-leak-detection) for usage patterns.
 | `YAMLEqBytes` | Consistency | YAML equality for byte slices (matches JSONEqBytes) |
 | `YAMLEqOrdered` | New | YAML equality that checks the order of keys (requires `enable/go-yaml`) |
 | `YAMLEqOrderedBytes` | New | Same as `YAMLEqOrdered`, for byte slices |
-{{% /expand %}}
+{{< /details >}}
 
 
 #### ⚠️ Behavior Changes

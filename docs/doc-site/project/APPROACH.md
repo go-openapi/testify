@@ -4,7 +4,7 @@ description: "How testify builds on top Go testing without replacing it"
 weight: 20
 ---
 
-{{% notice primary "TL;DR" "meteor" %}}
+{{% callout primary "TL;DR" "meteor" %}}
 Software testing comes in two major styles: assertion-style (xUnit tradition: JUnit, pytest, NUnit, **testify**)
 and BDD-style (RSpec, Cucumber, **Ginkgo**).
 
@@ -15,7 +15,7 @@ Testify brings powerful testing to Go developers who embrace these values:
 zero-dependencies, reflection-based or generic assertions, and no framework (just works with `go test`).
 
 **If you chose Go for its philosophy, assertion-style testing is the natural extension of those values to your test suite.**
-{{% /notice %}}
+{{% /callout %}}
 
 ---
 

@@ -210,7 +210,7 @@ func stripSections(in string, object any) (result, trailer []string) {
 		expanded = true
 
 		if !tabsCollection {
-			trailer = append(trailer, `{{% expand title="Examples" %}}`) // the title of the collapsible section
+			trailer = append(trailer, `{{< details summary="Examples" >}}`) // the title of the collapsible section
 			trailer = append(trailer, `{{< tabs >}}`)
 			tabsCollection = true
 		}
@@ -241,7 +241,7 @@ func stripSections(in string, object any) (result, trailer []string) {
 
 	if tabsCollection {
 		trailer = append(trailer, `{{< /tabs >}}`)
-		trailer = append(trailer, `{{% /expand %}}`)
+		trailer = append(trailer, `{{< /details >}}`)
 	}
 
 	return result, trailer

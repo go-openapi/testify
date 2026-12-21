@@ -8,10 +8,10 @@ Testify v2 provides **{{% siteparam "metrics.generics" %}} generic assertion fun
 the traditional reflection-based assertions. Generic variants are identified by the `T` suffix
 (e.g., `EqualT`, `GreaterT`, `ElementsMatchT`).
 
-{{% notice style="success" title="Type Safety First" icon="check" %}}
+{{% callout style="green" title="Type Safety First" icon="check" %}}
 Generic assertions catch type mismatches **when writing tests**, not when running them.
 The performance improvements (1.2x-81x faster) are a bonus on top of this primary benefit.
-{{% /notice %}}
+{{% /callout %}}
 
 ## Quick Start
 
@@ -242,9 +242,9 @@ Testify v2 provides generic variants across all major domains:
 - `YAMLEqT[S Text]` - YAML strings are semantically equal
 - `YAMLEqOrderedT[EDoc, ADoc RText]` - YAML documents are semantically equal, with keys in the same order
 
-{{% notice style="info" title="See Complete API" icon="book" %}}
+{{% callout style="info" title="See Complete API" icon="book" %}}
 For a detailed documentation of all generic functions, see the [API Reference](../api/_index.md) organized by domain.
-{{% /notice %}}
+{{% /callout %}}
 
 ## Practical Examples
 
@@ -533,9 +533,9 @@ Generic assertions provide significant performance improvements, especially for 
 | **GreaterT/LessT** | **10-22x faster** | Numeric comparisons |
 | **SliceContainsT** | **16x faster** | Collection membership tests |
 
-{{% notice style="success" title="Learn More" icon="chart-line" %}}
+{{% callout style="green" title="Learn More" icon="chart-line" %}}
 See the complete [Performance Benchmarks](../project/maintainers/BENCHMARKS.md) for detailed analysis and real benchmark results.
-{{% /notice %}}
+{{% /callout %}}
 
 ## Best Practices
 
@@ -606,11 +606,11 @@ Generic assertions use custom type constraints defined in `internal/assertions/g
 | `Measurable` | `SignedNumeric \| UnsignedNumeric` | All numeric types (for delta comparisons) | Used by `InDeltaT`/`InEpsilonT` - supports **integers AND floats** |
 | `RegExp` | `Text \| *regexp.Regexp` | Regex pattern or compiled regexp | `string`, `[]byte`, `*regexp.Regexp` |
 
-{{% notice style="primary" title="Key Differences from Standard Go Constraints" icon="info" %}}
+{{% callout style="primary" title="Key Differences from Standard Go Constraints" icon="info" %}}
 - **`Ordered` is extended**: Adds `[]byte` and `time.Time` to `cmp.Ordered` for seamless `bytes.Compare()` and `time.Time.Compare()` support
 - **`Measurable` supports integers**: `InDeltaT` and `InEpsilonT` work with both integers and floats, not just floating-point types
 - **Custom type support**: All constraints use the `~` operator to support custom types (e.g., `type UserID int`)
-{{% /notice %}}
+{{% /callout %}}
 
 ## Summary
 
@@ -626,13 +626,13 @@ Generic assertions use custom type constraints defined in `internal/assertions/g
 
 ---
 
-{{% notice style="tip" title="Quick Reference" icon="lightbulb" %}}
+{{% callout style="tip" title="Quick Reference" icon="lightbulb" %}}
 - **Generic functions**: Add `T` suffix (e.g., `EqualT`, `GreaterT`, `ElementsMatchT`)
 - **Format variants**: Add `Tf` suffix (e.g., `EqualTf`, `GreaterTf`)
 - **When to use**: Prefer generics for known concrete types
 - **When not to**: Keep reflection for dynamic types and cross-type comparisons
 - **Performance**: See [benchmarks](../project/maintainers/BENCHMARKS.md) for dramatic speedups
-{{% /notice %}}
+{{% /callout %}}
 
 ---
 

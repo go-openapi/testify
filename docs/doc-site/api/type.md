@@ -58,7 +58,7 @@ package-level function alone.
 ### Implements{#implements}
 Implements asserts that an object is implemented by the specified interface.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -162,7 +162,7 @@ func ptr[T any](value T) *T {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -195,7 +195,7 @@ func ptr[T any](value T) *T {
 ### IsNotOfTypeT[EType any] {{% icon icon="star" color=orange %}}{#isnotoftypetetype-any}
 IsNotOfTypeT asserts that an object is not of a given type.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -277,7 +277,7 @@ type myType float64
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -310,7 +310,7 @@ type myType float64
 ### IsNotType{#isnottype}
 IsNotType asserts that the specified objects are not of the same type.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -388,7 +388,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -421,7 +421,7 @@ func main() {
 ### IsOfTypeT[EType any] {{% icon icon="star" color=orange %}}{#isoftypetetype-any}
 IsOfTypeT asserts that an object is of a given type.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -503,7 +503,7 @@ type myType float64
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -536,7 +536,7 @@ type myType float64
 ### IsType{#istype}
 IsType asserts that the specified objects are of the same type.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -614,7 +614,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -650,7 +650,7 @@ Kind asserts that the [reflect.Kind](https://pkg.go.dev/reflect#Kind) of a given
 Kind reflects the concrete value stored in the object. The nil value (or interface with nil value)
 are comparable to [reflect.Invalid](https://pkg.go.dev/reflect#Invalid). See also [reflect.Value.Kind](https://pkg.go.dev/reflect#Value.Kind).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -730,7 +730,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -763,7 +763,7 @@ func main() {
 ### NotImplements{#notimplements}
 NotImplements asserts that an object does not implement the specified interface.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -841,7 +841,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -877,7 +877,7 @@ NotKind asserts that the [reflect.Kind](https://pkg.go.dev/reflect#Kind) of a gi
 Kind reflects the concrete value stored in the object. The nil value (or interface with nil value)
 are comparable to [reflect.Invalid](https://pkg.go.dev/reflect#Invalid). See also [reflect.Value.Kind](https://pkg.go.dev/reflect#Value.Kind).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -957,7 +957,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -990,7 +990,7 @@ func main() {
 ### NotZero{#notzero}
 NotZero asserts that i is not the zero value for its type.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -1068,7 +1068,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -1101,7 +1101,7 @@ func main() {
 ### Zero{#zero}
 Zero asserts that i is the zero value for its type.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -1179,7 +1179,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   

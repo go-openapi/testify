@@ -54,7 +54,7 @@ YAMLEq asserts that two YAML strings are equivalent.
 
 See [YAMLEqBytes](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#YAMLEqBytes).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Examples" %}}
 ```go
@@ -63,7 +63,7 @@ See [YAMLEqBytes](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#YAM
 ```
 {{< /tab >}}
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -124,7 +124,7 @@ With "github.com/go-openapi/testify/enable/go-yaml/v2", documents are compared a
   - numbers are compared with all their digits, and an integer is different from a float;
   - application tags are compared: "!a x" is different from "!b x", and from "x".
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -148,7 +148,7 @@ With "github.com/go-openapi/testify/enable/go-yaml/v2", documents are compared a
 ```
 {{< /tab >}}
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -183,7 +183,7 @@ YAMLEqOrdered asserts that two YAML strings are equivalent, with mapping keys in
 
 See [YAMLEqOrderedBytes](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#YAMLEqOrderedBytes).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -197,7 +197,7 @@ See [YAMLEqOrderedBytes](https://pkg.go.dev/github.com/go-openapi/testify/v2/ass
 ```
 {{< /tab >}}
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -258,7 +258,7 @@ The failure message locates each difference with its path and lines.
 
 For dynamic redaction of the input text via a callback, use [YAMLEqOrderedT](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#YAMLEqOrderedT).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -272,7 +272,7 @@ For dynamic redaction of the input text via a callback, use [YAMLEqOrderedT](htt
 ```
 {{< /tab >}}
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -311,7 +311,7 @@ See [YAMLEqOrderedBytes](https://pkg.go.dev/github.com/go-openapi/testify/v2/ass
 
 NOTE: passed values (expected, actual) may be wrapped as functions to redact the input text dynamically.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -325,7 +325,7 @@ NOTE: passed values (expected, actual) may be wrapped as functions to redact the
 ```
 {{< /tab >}}
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -364,7 +364,7 @@ See [YAMLEqBytes](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#YAM
 
 NOTE: passed values (expected, actual) may be wrapped as functions to redact the input text dynamically.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Examples" %}}
 ```go
@@ -373,7 +373,7 @@ NOTE: passed values (expected, actual) may be wrapped as functions to redact the
 ```
 {{< /tab >}}
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -413,7 +413,7 @@ from the expected ones.
 
 NOTE: passed expected value may be wrapped as a function to redact the input text dynamically.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -432,7 +432,7 @@ NOTE: passed expected value may be wrapped as a function to redact the input tex
 ```
 {{< /tab >}}
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -474,7 +474,7 @@ the unmarshaling would take this type to unmarshal as a map[string](https://pkg.
 
 NOTE: passed yamlDoc value may be wrapped as a function to redact the input text dynamically.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -493,7 +493,7 @@ NOTE: passed yamlDoc value may be wrapped as a function to redact the input text
 ```
 {{< /tab >}}
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   

@@ -62,7 +62,7 @@ package-level function alone.
 EqualError asserts that a function returned a non-nil error (i.e. an error)
 and that it is equal to the provided error.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -141,7 +141,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -174,7 +174,7 @@ func main() {
 ### Error{#error}
 Error asserts that a function returned a non-nil error (i.e. an error).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -253,7 +253,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -288,7 +288,7 @@ ErrorAs asserts that at least one of the errors in err's chain matches target, a
 
 This is a wrapper for [errors.As](https://pkg.go.dev/errors#As).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -380,7 +380,7 @@ func (d *dummyError) Error() string {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -423,7 +423,7 @@ case E cannot be inferred and must be supplied explicitly.
 
 This assertion requires go1.26 or newer; it is unavailable on older toolchains.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -519,7 +519,7 @@ func (d *dummyError) Error() string {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -553,7 +553,7 @@ func (d *dummyError) Error() string {
 ErrorContains asserts that a function returned a non-nil error (i.e. an
 error) and that the error contains the specified substring.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -632,7 +632,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -667,7 +667,7 @@ ErrorIs asserts that at least one of the errors in err's chain matches target.
 
 This is a wrapper for [errors.Is](https://pkg.go.dev/errors#Is).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -747,7 +747,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -784,7 +784,7 @@ error) and that the error does not contain the specified substring.
 A nil error fails this assertion. Use [NoError](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#NoError) to assert that a function
 returned no error at all.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -863,7 +863,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -896,7 +896,7 @@ func main() {
 ### NoError{#noerror}
 NoError asserts that a function returned a nil error (i.e. no error).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -977,7 +977,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -1011,7 +1011,7 @@ func main() {
 NotErrorAs asserts that none of the errors in err's chain matches target,
 but if so, sets target to that error value.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -1103,7 +1103,7 @@ func (d *dummyError) Error() string {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -1143,7 +1143,7 @@ in which case E must be supplied explicitly.
 
 This assertion requires go1.26 or newer; it is unavailable on older toolchains.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -1238,7 +1238,7 @@ func (d *dummyError) Error() string {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -1273,7 +1273,7 @@ NotErrorIs asserts that none of the errors in err's chain matches target.
 
 This is a wrapper for [errors.Is](https://pkg.go.dev/errors#Is).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -1353,7 +1353,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   

@@ -30,7 +30,7 @@ This domain exposes 2 functionalities.
 ### Fail{#fail}
 Fail reports a failure through.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -43,7 +43,7 @@ Fail reports a failure through.
 ```
 {{< /tab >}}
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -76,7 +76,7 @@ Fail reports a failure through.
 ### FailNow{#failnow}
 FailNow fails test.
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -89,7 +89,7 @@ FailNow fails test.
 ```
 {{< /tab >}}
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   

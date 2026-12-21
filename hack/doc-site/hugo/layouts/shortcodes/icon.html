@@ -1,0 +1,15 @@
+{{- /*
+  icon: overrides the Relearn shortcode of the same name, without its
+  `$_hugo_config := { "version": 1 }` line. With that line, Hugo inserts the
+  output of {{% icon %}} after Markdown rendering, so a heading that calls it
+  shows a HAHAHUGOSHORTCODE placeholder in the table of contents. Without it,
+  the icon HTML goes through Markdown with the heading and the TOC shows it.
+*/ -}}
+{{- $icon := partial "shortcodes/icon.html" (dict
+  "page"    .Page
+  "icon"    (.Get "icon" | default (.Get 0))
+  "color"   (.Get "color" )
+  "style"   (.Get "style" | default (.Get 1))
+) }}
+{{- /* a newline inside a table cell would end the row */ -}}
+{{- strings.TrimSpace $icon | safeHTML -}}

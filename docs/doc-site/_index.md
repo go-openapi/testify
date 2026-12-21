@@ -5,9 +5,9 @@ description: 'The v2 our tests wanted'
 weight: 1
 ---
 
-{{% notice info %}}
+{{% callout info %}}
 This is the home of `github.com/go-openapi/testify/v2`, an active, opinionated fork of `github.com/stretchr/testify`.
-{{% /notice %}}
+{{% /callout %}}
 
 ## Testify v2 - The v2 our tests wanted
 
@@ -158,9 +158,9 @@ Also special thanks to:
 
 Feel free to submit issues, fork the repository and send pull requests!
 
-{{% notice style="primary" title="Info" icon="info" %}}
+{{% callout style="primary" title="Info" icon="info" %}}
 Code generation is used. Run `go generate ./...` to update generated files.
-{{% /notice %}}
+{{% /callout %}}
 
 See also our [CONTRIBUTING guidelines](./project/contributing/CONTRIBUTING.md).
 
@@ -184,6 +184,6 @@ See also our [CONTRIBUTING guidelines](./project/contributing/CONTRIBUTING.md).
 
 ---
 
-{{< children type="card" description="true" >}}
+{{< pages display="cards" description="true" >}}
 
 [doc-examples]: ./usage/EXAMPLES.md

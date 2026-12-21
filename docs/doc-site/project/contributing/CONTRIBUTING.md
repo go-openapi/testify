@@ -13,12 +13,12 @@ They mostly correspond to standard practices for open source repositories.
 
 We have tried to keep things as simple as possible.
 
-{{% notice primary "TL;DR" "meteor" %}}
+{{% callout primary "TL;DR" "meteor" %}}
 > If you're an experienced go developer on github, then you should just feel at home with us
 > and you may well skip the rest of this document.
 >
 > You'll essentially apply the usual guidelines for a go library project on github.
-{{% /notice %}}
+{{% /callout %}}
 
 These guidelines are common to all libraries published on github by the `go-openapi` organization,
 so you'll feel at home with any of our projects.

@@ -1,3 +1,4 @@
 public
 *.lock
 testify.yaml
+*.zip

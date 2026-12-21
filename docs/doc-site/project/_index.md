@@ -9,4 +9,4 @@ Useful guides for contributors and maintainers.
 
 ---
 
-{{< children type="card" description="true" >}}
+{{< pages display="cards" description="true" >}}

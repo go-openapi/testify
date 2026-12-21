@@ -4,11 +4,11 @@ description: Zero-dependency architecture with opt-in external features.
 weight: 4
 ---
 
-{{% notice primary "TL;DR" "meteor" %}}
+{{% callout primary "TL;DR" "meteor" %}}
 > The main module has zero external dependencies. Optional features (YAML, colorized output) are activated
 > by importing separate `enable/` modules. Internal stubs panic with helpful messages when a feature is used
 > without being enabled.
-{{% /notice %}}
+{{% /callout %}}
 
 ## The Problem
 

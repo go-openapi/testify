@@ -6,6 +6,6 @@ weight: 3
 
 How to contribute to [https://github.com/go-openapi/testify][repo-url]?
 
-{{< children type="card" description="true" >}}
+{{< pages display="cards" description="true" >}}
 
 [repo-url]: https://github.com/go-openapi/testify

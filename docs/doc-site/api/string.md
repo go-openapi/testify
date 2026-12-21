@@ -42,7 +42,7 @@ NotRegexp asserts that a specified regular expression does not match a string.
 
 See [Regexp](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Regexp).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -121,7 +121,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -156,7 +156,7 @@ NotRegexpT asserts that a specified regular expression does not match a string.
 
 See [RegexpT](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#RegexpT).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -235,7 +235,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -272,7 +272,7 @@ The regular expression may be passed as a [regexp.Regexp](https://pkg.go.dev/reg
 
 The actual argument to be matched may be a string, []byte or anything that prints as a string with [fmt.Sprint](https://pkg.go.dev/fmt#Sprint).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
@@ -351,7 +351,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   
@@ -388,7 +388,7 @@ The actual argument to be matched may be a string or []byte.
 
 See [Regexp](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Regexp).
 
-{{% expand title="Examples" %}}
+{{< details summary="Examples" >}}
 {{< tabs >}}
 	success: "^start", "starting"
 	failure: "^start", "not starting"
@@ -461,7 +461,7 @@ func main() {
 
 
 {{< /tabs >}}
-{{% /expand %}}
+{{< /details >}}
 
 {{< tabs >}}
   

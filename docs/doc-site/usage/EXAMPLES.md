@@ -4,11 +4,11 @@ description: "Practical examples for using testify v2"
 weight: 2
 ---
 
-{{% notice primary "TL;DR" "meteor" %}}
+{{% callout primary "TL;DR" "meteor" %}}
 > If you've already used `github.com/stretchr/testify`, adopting v2 will be straightforward.
 >
 > The API remains largely the same, just more systematic and clarified.
-{{% /notice %}}
+{{% /callout %}}
 
 More examples to showcase generic assertions specifically may be found [here](./GENERICS.md).
 
@@ -572,13 +572,13 @@ func TestUserCompleteness(t *testing.T) {
 
 Testify provides three assertions for testing asynchronous code: `Eventually`, `Never`, and `EventuallyWith`.
 
-{{% notice warning %}}
+{{% callout warning %}}
 > Asynchronous testing may sometimes be unavoidable. It should be avoided whenever possible.
 >
 > Async tests (with timeouts, ticks etc) may easily become flaky under heavy concurrence on small CI runners.
 >
 > When you've control over the code you test, always prefer sync tests, possibly with well-designed mocks.
-{{% /notice %}}
+{{% /callout %}}
 
 #### Eventually: Wait for a Condition to Become True
 
@@ -866,13 +866,13 @@ func TestDeterministicPolling(t *testing.T) {
 }
 ```
 
-{{% notice info %}}
+{{% callout info %}}
 **When to use synctest wrappers:** the condition is pure compute, or uses
 `time.Sleep`/timers/tickers/channels created inside the condition. These
 are ideal for deterministic tests of retry logic and polling loops.
-{{% /notice %}}
+{{% /callout %}}
 
-{{% notice warning %}}
+{{% callout warning %}}
 **When NOT to use them:**
 
 - The condition performs real I/O (network, filesystem, syscalls): those
@@ -888,7 +888,7 @@ are ideal for deterministic tests of retry logic and polling loops.
 - The caller is not a `*testing.T` (e.g. a mock): activation requires a
   concrete `*testing.T`; with other `T` implementations, the wrapper
   silently falls back to real-time polling.
-{{% /notice %}}
+{{% /callout %}}
 
 Shared state between the condition and enclosing scope (counters, atomics,
 flags) works as expected. Polling is already serialized (see **Concurrency**

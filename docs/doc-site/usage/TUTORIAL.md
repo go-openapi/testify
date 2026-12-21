@@ -4,16 +4,16 @@ description: "How to write great tests with go and testify"
 weight: 3
 ---
 
-{{% notice primary "TL;DR" "meteor" %}}
+{{% callout primary "TL;DR" "meteor" %}}
 > Master the iterator pattern for table-driven tests, understand when to use `require` vs `assert`, and learn testify best practices.
 > Essential patterns and anti-patterns for writing maintainable, effective Go tests.
-{{% /notice %}}
+{{% /callout %}}
 
 ## What makes a good test?
 
-{{% notice primary "RFC" "meteor" %}}
+{{% callout primary "RFC" "meteor" %}}
 > This page holds quite a few opinions. Feel free to share your experience and thoughts and help contribute to this page!
-{{% /notice %}}
+{{% /callout %}}
 
 A good test is:
 
@@ -41,7 +41,7 @@ func TestUserCreation(t *testing.T) {
 	assert.True(t, user.Active)
 }
 ```
-{{% notice style="tip" title="tip" icon="meteor" %}}
+{{% callout style="tip" title="tip" icon="meteor" %}}
 Adopt a test layout similar to your functionality.
 
 ```sh
@@ -58,7 +58,7 @@ boolean_test.go
 file.go
 file_test.go
 ```
-{{% /notice %}}
+{{% /callout %}}
 
 The assertions are self-documenting - you can read the test and immediately understand what behavior is being verified.
 

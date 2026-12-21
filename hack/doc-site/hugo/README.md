@@ -10,7 +10,7 @@ hugo/
 ├── testify.yaml.template       # Dynamic config template (version info)
 ├── gendoc.go                    # Local development server (go run gendoc.go)
 ├── themes/
-│   ├── hugo-relearn/          # Relearn theme (extracted from zip)
+│   ├── hugo-relearn/          # Relearn theme, downloaded by CI
 │   ├── testify-assets/        # Custom SCSS and assets
 │   │   └── _custom.scss       # Theme customization
 │   └── testify-static/        # Static files (logo, favicon)
@@ -48,6 +48,9 @@ The `gendoc.go` program:
 ## Theme
 
 Uses **Hugo Relearn** theme (dark variant) following go-swagger patterns.
+
+Use the versions pinned in `.github/workflows/update-doc.yml`: Hugo v0.172.3 and Relearn 9.6.0.
+Unpack the theme into `themes/hugo-relearn`.
 
 Theme customizations:
 - Custom SCSS in `themes/testify-assets/_custom.scss`
