@@ -316,8 +316,10 @@ func TestASyncDualPath_EventuallyTimeoutBehavior(t *testing.T) {
 
 func dualEventuallyTimeoutOnSlowCondition(t *testing.T) {
 	mock := new(errorsCapturingT)
+	var ran bool
 	// Condition returns long after the Eventually timeout.
 	cond := func() bool {
+		ran = true
 		time.Sleep(100 * time.Millisecond)
 
 		return true
@@ -326,6 +328,13 @@ func dualEventuallyTimeoutOnSlowCondition(t *testing.T) {
 	if Eventually(mock, cond, time.Millisecond, time.Microsecond) {
 		t.Error("expected Eventually to return false on timeout")
 	}
+
+	// On a busy machine, the deadline may pass before the first check starts.
+	want := "condition never satisfied: context deadline exceeded"
+	if ran {
+		want = "condition never satisfied in time: the last check succeeded after the deadline"
+	}
+	expectSingleError(t, mock, want)
 }
 
 func dualEventuallyTimeoutOnParentCancellation(t *testing.T) {
@@ -344,28 +353,20 @@ func dualEventuallyTimeoutOnParentCancellation(t *testing.T) {
 		t.Error("expected Eventually to return false when parent context is cancelled")
 	}
 
-	// Flattened from the original nested t.Run: nested subtests are forbidden
-	// inside a synctest bubble. These assertions verify that the reported
-	// errors include both the context-cancellation cause and the
-	// "never satisfied" marker.
-	if len(mock.errors) != 2 {
-		t.Errorf("expected 2 error messages (1 for context canceled, 1 for never satisfied), got %d", len(mock.errors))
+	expectSingleError(t, mock, "condition never satisfied", "context canceled")
+}
+
+// expectSingleError checks that the mock captured exactly one error, which contains all the wanted strings.
+func expectSingleError(t *testing.T, mock *errorsCapturingT, wants ...string) {
+	t.Helper()
+
+	if len(mock.errors) != 1 {
+		t.Fatalf("expected exactly 1 error, got %d: %v", len(mock.errors), mock.errors)
 	}
-	var hasContextCancelled, hasFailedCondition bool
-	for _, err := range mock.errors {
-		msg := err.Error()
-		switch {
-		case strings.Contains(msg, "context canceled"):
-			hasContextCancelled = true
-		case strings.Contains(msg, "never satisfied"):
-			hasFailedCondition = true
+	for _, want := range wants {
+		if msg := mock.errors[0].Error(); !strings.Contains(msg, want) {
+			t.Errorf("expected error to contain %q, got: %s", want, msg)
 		}
-	}
-	if !hasContextCancelled {
-		t.Error("expected a context cancelled error")
-	}
-	if !hasFailedCondition {
-		t.Error("expected a condition never satisfied error")
 	}
 }
 
@@ -442,6 +443,7 @@ func dualPollCaseBadBeforeFirstTick(c pollUntilTimeoutCase) func(*testing.T) {
 		if c.assertion(mock, func() bool { return badValue }, testTimeout, time.Second) {
 			t.Errorf("expected %s to return false", c.name)
 		}
+		expectSingleError(t, mock, "condition ")
 	}
 }
 
@@ -457,6 +459,7 @@ func dualPollCaseParentCancelled(c pollUntilTimeoutCase) func(*testing.T) {
 		if c.assertion(mock, cond, testTimeout, time.Second) {
 			t.Errorf("expected %s to return false when parent context is cancelled", c.name)
 		}
+		expectSingleError(t, mock, "polling interrupted before the timeout: context canceled")
 	}
 }
 
@@ -501,9 +504,9 @@ func dualEventuallyWithCompleteFalse(t *testing.T) {
 
 	// Real-time path has scheduler jitter; synctest path is exact.
 	// Both paths fall within this tolerance.
-	const expectedErrors = 4
+	const expectedErrors = 3
 	if len(mock.errors) < expectedErrors-1 || len(mock.errors) > expectedErrors {
-		t.Errorf("expected %d errors (2 from condition, 2 from Eventually), got %d", expectedErrors, len(mock.errors))
+		t.Errorf("expected %d errors (2 from condition, 1 from Eventually), got %d", expectedErrors, len(mock.errors))
 	}
 
 	expectedCalls := int(testTimeout / testTick)
@@ -553,9 +556,9 @@ func dualEventuallyWithFailLatest(t *testing.T) {
 	if EventuallyWith(mock, cond, testTimeout, testTick) {
 		t.Error("expected EventuallyWith to return false")
 	}
-	const expectedErrors = 3
+	const expectedErrors = 2
 	if len(mock.errors) != expectedErrors {
-		t.Errorf("expected %d errors (1 from condition, 2 from Eventually), got %d", expectedErrors, len(mock.errors))
+		t.Errorf("expected %d errors (1 from condition, 1 from Eventually), got %d", expectedErrors, len(mock.errors))
 	}
 }
 

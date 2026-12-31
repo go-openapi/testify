@@ -136,9 +136,9 @@ func TestASyncEventuallyWith(t *testing.T) {
 		if EventuallyWith(mock, cond, testTimeout, time.Nanosecond) {
 			t.Error("expected EventuallyWith to return false")
 		}
-		const expectedErrors = 3
+		const expectedErrors = 2
 		if len(mock.errors) != expectedErrors {
-			t.Errorf("expected %d errors (1 from condition, 2 from Eventually), got %d", expectedErrors, len(mock.errors))
+			t.Errorf("expected %d errors (1 from condition, 1 from Eventually), got %d", expectedErrors, len(mock.errors))
 		}
 	})
 }
