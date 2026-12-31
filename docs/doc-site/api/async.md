@@ -1003,14 +1003,14 @@ real I/O in the condition, requires [*testing.T]).
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
-	externalValue := false
+	var externalValue atomic.Bool
 	go func() {
 		time.Sleep(8*time.Second)
-		externalValue = true
+		externalValue.Store(true)
 	}()
 	assertions.EventuallyWith(t, func(c *assertions.CollectT) {
 		// add assertions as needed; any assertion failure will fail the current tick
-		assertions.True(c, externalValue, "expected 'externalValue' to be true")
+		assertions.True(c, externalValue.Load(), "expected 'externalValue' to be true")
 	},
 	10*time.Second,
 	1*time.Second,
