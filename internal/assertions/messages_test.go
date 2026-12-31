@@ -111,3 +111,58 @@ func TestMsgAndArgsExpanded(t *testing.T) {
 		})
 	}
 }
+
+// TestValueInMessage checks that a failure prints values in go syntax, whatever their type.
+//
+// The verb %q prints the integer 42 as '*', and nil as %!q(<nil>).
+func TestValueInMessage(t *testing.T) {
+	t.Parallel()
+
+	for name, tc := range map[string]struct {
+		assertion func(T) bool
+		want      string
+	}{
+		"Subset/list is an int": {
+			func(t T) bool { return Subset(t, 42, []int{1}) }, "42 has an unsupported type int",
+		},
+		"Subset/list is an int, subset is nil": {
+			func(t T) bool { return Subset(t, 42, nil) }, "42 has an unsupported type int",
+		},
+		"Subset/subset is a string": {
+			func(t T) bool { return Subset(t, []int{1}, "a") }, `"a" has an unsupported type string`,
+		},
+		"Subset/list is nil": {
+			func(t T) bool { return Subset(t, nil, []int{42}) }, "[]int{42} is not a subset of the empty set",
+		},
+		"NotSubset/subset is an int": {
+			func(t T) bool { return NotSubset(t, []int{1}, 42) }, "42 has an unsupported type int",
+		},
+		"ElementsMatch/list is an int": {
+			func(t T) bool { return ElementsMatch(t, 42, []int{1}) }, "42 has an unsupported type int, expecting array or slice",
+		},
+		"ElementsMatch/list is nil": {
+			func(t T) bool { return ElementsMatch(t, nil, []int{1}) }, "<nil> has an unsupported type <nil>, expecting array or slice",
+		},
+		"InDeltaMapValues/int key": {
+			func(t T) bool { return InDeltaMapValues(t, map[int]int{42: 1}, map[int]int{1: 1}, 0) }, "missing key 42 in actual map",
+		},
+		"InDeltaMapValues/string key": {
+			func(t T) bool { return InDeltaMapValues(t, map[string]int{"a": 1}, map[string]int{"b": 1}, 0) }, `missing key "a" in actual map`,
+		},
+		"InDeltaMapValues/any key": {
+			func(t T) bool { return InDeltaMapValues(t, map[any]int{"a": 1}, map[string]int{"b": 1}, 0) }, `missing key "a" in actual map`,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			mock := new(captureT)
+			if tc.assertion(mock) {
+				t.Error("expected the assertion to fail")
+			}
+			if !strings.Contains(mock.msg, "\t"+tc.want+"\n") {
+				t.Errorf("expected the failure to contain %q, got:%s", tc.want, mock.msg)
+			}
+		})
+	}
+}

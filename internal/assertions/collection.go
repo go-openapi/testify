@@ -325,7 +325,7 @@ func MapNotContainsT[Map ~map[K]V, K comparable, V any](t T, m Map, key K, msgAn
 	return true
 }
 
-const unsupportedCollectionType = "%q has an unsupported type %s"
+const unsupportedCollectionType = "%s has an unsupported type %s"
 
 // Subset asserts that the list (array, slice, or map) contains all elements
 // given in the subset (array, slice, or map).
@@ -363,7 +363,7 @@ func Subset(t T, list, subset any, msgAndArgs ...any) (ok bool) {
 
 		listKind := listType.Kind()
 		if listKind != reflect.Array && listKind != reflect.Slice && listKind != reflect.Map {
-			return Fail(t, fmt.Sprintf(unsupportedCollectionType, list, listKind), msgAndArgs...)
+			return Fail(t, fmt.Sprintf(unsupportedCollectionType, truncatingFormat("%#v", list), listKind), msgAndArgs...)
 		}
 
 		return true
@@ -371,7 +371,7 @@ func Subset(t T, list, subset any, msgAndArgs ...any) (ok bool) {
 
 	subsetKind := subsetType.Kind()
 	if subsetKind != reflect.Array && subsetKind != reflect.Slice && subsetKind != reflect.Map {
-		return Fail(t, fmt.Sprintf(unsupportedCollectionType, subset, subsetKind), msgAndArgs...)
+		return Fail(t, fmt.Sprintf(unsupportedCollectionType, truncatingFormat("%#v", subset), subsetKind), msgAndArgs...)
 	}
 
 	if listType == nil {
@@ -380,12 +380,12 @@ func Subset(t T, list, subset any, msgAndArgs ...any) (ok bool) {
 			return true
 		}
 
-		return Fail(t, fmt.Sprintf("%q is not a subset of the empty set", subset), msgAndArgs...)
+		return Fail(t, truncatingFormat("%#v", subset)+" is not a subset of the empty set", msgAndArgs...)
 	}
 
 	listKind := listType.Kind()
 	if listKind != reflect.Array && listKind != reflect.Slice && listKind != reflect.Map {
-		return Fail(t, fmt.Sprintf(unsupportedCollectionType, list, listKind), msgAndArgs...)
+		return Fail(t, fmt.Sprintf(unsupportedCollectionType, truncatingFormat("%#v", list), listKind), msgAndArgs...)
 	}
 
 	if subsetKind == reflect.Map && listKind == reflect.Map {
@@ -466,7 +466,7 @@ func NotSubset(t T, list, subset any, msgAndArgs ...any) (ok bool) {
 	if listType == nil {
 		subsetKind := subsetType.Kind()
 		if subsetKind != reflect.Array && subsetKind != reflect.Slice && subsetKind != reflect.Map {
-			return Fail(t, fmt.Sprintf(unsupportedCollectionType, subset, subsetKind), msgAndArgs...)
+			return Fail(t, fmt.Sprintf(unsupportedCollectionType, truncatingFormat("%#v", subset), subsetKind), msgAndArgs...)
 		}
 
 		subsetList := reflect.ValueOf(subset)
@@ -479,12 +479,12 @@ func NotSubset(t T, list, subset any, msgAndArgs ...any) (ok bool) {
 
 	listKind := listType.Kind()
 	if listKind != reflect.Array && listKind != reflect.Slice && listKind != reflect.Map {
-		return Fail(t, fmt.Sprintf(unsupportedCollectionType, list, listKind), msgAndArgs...)
+		return Fail(t, fmt.Sprintf(unsupportedCollectionType, truncatingFormat("%#v", list), listKind), msgAndArgs...)
 	}
 
 	subsetKind := subsetType.Kind()
 	if subsetKind != reflect.Array && subsetKind != reflect.Slice && subsetKind != reflect.Map {
-		return Fail(t, fmt.Sprintf(unsupportedCollectionType, subset, subsetKind), msgAndArgs...)
+		return Fail(t, fmt.Sprintf(unsupportedCollectionType, truncatingFormat("%#v", subset), subsetKind), msgAndArgs...)
 	}
 
 	if subsetKind == reflect.Map && listKind == reflect.Map {
@@ -919,12 +919,12 @@ func containsElement(list any, element any) (ok, found bool) {
 func isList(t T, list any, msgAndArgs ...any) (ok bool) {
 	listType := reflect.TypeOf(list)
 	if listType == nil {
-		return Fail(t, fmt.Sprintf("%q has an unsupported type <nil>, expecting array or slice", list),
+		return Fail(t, fmt.Sprintf("%#v has an unsupported type <nil>, expecting array or slice", list),
 			msgAndArgs...)
 	}
 	kind := listType.Kind()
 	if kind != reflect.Array && kind != reflect.Slice {
-		return Fail(t, fmt.Sprintf("%q has an unsupported type %s, expecting array or slice", list, kind),
+		return Fail(t, fmt.Sprintf("%s has an unsupported type %s, expecting array or slice", truncatingFormat("%#v", list), kind),
 			msgAndArgs...)
 	}
 	return true

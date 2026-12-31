@@ -401,7 +401,7 @@ func InDeltaMapValues(t T, expected, actual any, delta float64, msgAndArgs ...an
 		// because we know that the key has been found.
 		// On the other hand, av may not be there.
 		if !av.IsValid() {
-			return Fail(t, fmt.Sprintf("missing key %q in actual map", k), msgAndArgs...)
+			return Fail(t, fmt.Sprintf("missing key %#v in actual map", k), msgAndArgs...)
 		}
 
 		if !InDelta(
