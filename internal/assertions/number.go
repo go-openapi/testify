@@ -448,7 +448,7 @@ func InEpsilonSlice(t T, expected, actual any, epsilon float64, msgAndArgs ...an
 	}
 
 	expectedLen := expectedSlice.Len()
-	if !IsType(t, expected, actual) || !Len(t, actual, expectedLen) {
+	if !IsType(t, expected, actual, msgAndArgs...) || !Len(t, actual, expectedLen, msgAndArgs...) {
 		return false
 	}
 

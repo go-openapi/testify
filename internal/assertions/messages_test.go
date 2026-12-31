@@ -48,6 +48,8 @@ func callerMessageCases() iter.Seq2[string, func(T, ...any) bool] {
 		"NotElementsMatch/empty":  func(t T, msg ...any) bool { return NotElementsMatch(t, []int{}, []int{}, msg...) },
 		"NotElementsMatchT":       func(t T, msg ...any) bool { return NotElementsMatchT(t, ints, ints, msg...) },
 		"NotElementsMatchT/empty": func(t T, msg ...any) bool { return NotElementsMatchT(t, []int{}, []int{}, msg...) },
+		"InEpsilonSlice/type":     func(t T, msg ...any) bool { return InEpsilonSlice(t, ints, []int64{1, 2}, 0.1, msg...) },
+		"InEpsilonSlice/length":   func(t T, msg ...any) bool { return InEpsilonSlice(t, ints, []int{1}, 0.1, msg...) },
 		"SliceEqualT":             func(t T, msg ...any) bool { return SliceEqualT(t, ints, nil, msg...) },
 		"SliceNotEqualT":          func(t T, msg ...any) bool { return SliceNotEqualT(t, ints, ints, msg...) },
 		"MapEqualT":               func(t T, msg ...any) bool { return MapEqualT(t, keys, nil, msg...) },
