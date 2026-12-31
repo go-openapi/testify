@@ -123,6 +123,7 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 | [#1959], [#1997] | PR | Accept all 2xx and 3xx status codes | ✅ Adapted - `HTTPSuccess` accepts 200 to 299, `HTTPRedirect` accepts 300 to 399. |
 | [#1988], [#2031] | PR | Keep the query of the URL in HTTP assertions | ✅ Adapted - all HTTP assertions add the values to the existing query. Failures show the URL of the request. |
 | [#2011] | PR | `HTTPBodyContains` passes when the request cannot be built | ✅ Adapted - `HTTPBodyContains` and `HTTPBodyNotContains` fail with the error. |
+| [#2010] | PR | `PanicsWithValue` panics on slices and maps | ✅ Adapted - values that `==` cannot compare are compared like `Equal` does. Pointers and errors are still compared by identity. |
 | [#1878] | Issue    | diff hunk size | ✅ Implemented (forward only) - parameterized hunk size is an API challenge |
 
 [#994]: https://github.com/stretchr/testify/pull/994
@@ -174,6 +175,7 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 [#1998]: https://github.com/stretchr/testify/pull/1998
 [#1999]: https://github.com/stretchr/testify/pull/1999
 [#2004]: https://github.com/stretchr/testify/pull/2004
+[#2010]: https://github.com/stretchr/testify/pull/2010
 [#2011]: https://github.com/stretchr/testify/pull/2011
 [#2016]: https://github.com/stretchr/testify/pull/2016
 [#2024]: https://github.com/stretchr/testify/pull/2024
@@ -229,11 +231,11 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 
 | Category | Count |
 |----------|-------|
-| **Implemented/Merged** | 54 |
+| **Implemented/Merged** | 55 |
 | **Superseded** | 6 |
 | **Monitoring** | 2 |
 | **Informational** | 5 |
-| **Total Processed** | 67 |
+| **Total Processed** | 68 |
 
 **Note**: This fork maintains an active relationship with upstream, regularly reviewing new PRs and issues. The quarterly review process ensures we stay informed about upstream developments while maintaining our architectural independence.
 
