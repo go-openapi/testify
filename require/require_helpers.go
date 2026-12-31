@@ -20,6 +20,8 @@ func CallerInfo() []string {
 }
 
 // HTTPBody is a helper that returns the HTTP body of the response.
+//
+// The values are added to the query of the URL.
 // It returns the empty string if building a new request fails.
 func HTTPBody(handler http.HandlerFunc, method string, url string, values url.Values) string {
 	return assertions.HTTPBody(handler, method, url, values)

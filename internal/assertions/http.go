@@ -125,12 +125,17 @@ func HTTPStatusCode(t T, handler http.HandlerFunc, method, url string, values ur
 }
 
 // HTTPBody is a helper that returns the HTTP body of the response.
+//
+// The values are added to the query of the URL.
 // It returns the empty string if building a new request fails.
 func HTTPBody(handler http.HandlerFunc, method, url string, values url.Values) string {
 	// Domain: http
-	body, _ := httpBody(handler, method, url, values)
+	w, _, err := httpRecord(handler, method, url, values)
+	if err != nil {
+		return ""
+	}
 
-	return body
+	return w.Body.String()
 }
 
 // HTTPBodyContains asserts that a specified handler returns a body that contains a string.
@@ -151,14 +156,15 @@ func HTTPBodyContains(t T, handler http.HandlerFunc, method, url string, values 
 	if h, ok := t.(H); ok {
 		h.Helper()
 	}
-	body, err := httpBody(handler, method, url, values)
+	w, requestURL, err := httpRecord(handler, method, url, values)
 	if err != nil {
 		return Fail(t, err.Error(), msgAndArgs...)
 	}
 
+	body := w.Body.String()
 	contains := strings.Contains(body, fmt.Sprint(str))
 	if !contains {
-		Fail(t, fmt.Sprintf("Expected response body for %q to contain %q but found %q", url+"?"+values.Encode(), str, body), msgAndArgs...)
+		Fail(t, fmt.Sprintf("Expected response body for %q to contain %q but found %q", requestURL, str, body), msgAndArgs...)
 	}
 
 	return contains
@@ -182,60 +188,56 @@ func HTTPBodyNotContains(t T, handler http.HandlerFunc, method, url string, valu
 	if h, ok := t.(H); ok {
 		h.Helper()
 	}
-	body, err := httpBody(handler, method, url, values)
+	w, requestURL, err := httpRecord(handler, method, url, values)
 	if err != nil {
 		return Fail(t, err.Error(), msgAndArgs...)
 	}
 
+	body := w.Body.String()
 	contains := strings.Contains(body, fmt.Sprint(str))
 	if contains {
-		Fail(t, fmt.Sprintf("Expected response body for %q to NOT contain %q but found %q", url+"?"+values.Encode(), str, body), msgAndArgs...)
+		Fail(t, fmt.Sprintf("Expected response body for %q to NOT contain %q but found %q", requestURL, str, body), msgAndArgs...)
 	}
 
 	return !contains
 }
 
 func httpCodeInRange(handler http.HandlerFunc, minStatusCode, maxStatusCode int, expectedStatus, method, url string, values url.Values) error {
-	code, err := httpCode(handler, method, url, values)
+	w, requestURL, err := httpRecord(handler, method, url, values)
 	if err != nil {
 		return err
 	}
 
-	if (code < minStatusCode && minStatusCode != -1) || (code > maxStatusCode && maxStatusCode != -1) {
-		return fmt.Errorf("expected %s status code for %q but received %d", expectedStatus, url+"?"+values.Encode(), code)
+	if (w.Code < minStatusCode && minStatusCode != -1) || (w.Code > maxStatusCode && maxStatusCode != -1) {
+		return fmt.Errorf("expected %s status code for %q but received %d", expectedStatus, requestURL, w.Code)
 	}
 
 	return nil
 }
 
-// httpBody returns the body of the response, or an error if building a new request fails.
-func httpBody(handler http.HandlerFunc, method, url string, values url.Values) (string, error) {
-	w := httptest.NewRecorder()
-	if len(values) > 0 {
-		url += "?" + values.Encode()
-	}
-	req, err := http.NewRequestWithContext(context.Background(), method, url, http.NoBody)
-	if err != nil {
-		return "", fmt.Errorf("failed to build test request, got error: %w", err)
-	}
-	handler(w, req)
-
-	return w.Body.String(), nil
-}
-
-// httpCode is a helper that returns the HTTP code of the response.
+// httpRecord calls the handler and returns the recorded response, with the URL of the request.
 //
-// It returns -1 and an error if building a new request fails.
-func httpCode(handler http.HandlerFunc, method, url string, values url.Values) (int, error) {
+// The values are added to the query of the URL. It returns an error if building a new request fails.
+func httpRecord(
+	handler http.HandlerFunc, method, url string, values url.Values,
+) (w *httptest.ResponseRecorder, requestURL string, err error) {
 	// maintainer: should inject t.Context()
-	w := httptest.NewRecorder()
 	req, err := http.NewRequestWithContext(context.Background(), method, url, http.NoBody)
 	if err != nil {
-		return -1, fmt.Errorf("failed to build test request, got error: %w", err)
+		return nil, "", fmt.Errorf("failed to build test request, got error: %w", err)
 	}
 
-	req.URL.RawQuery = values.Encode()
+	if len(values) > 0 {
+		// append to the raw query, to keep the order and the encoding of its parameters
+		if req.URL.RawQuery != "" {
+			req.URL.RawQuery += "&"
+		}
+		req.URL.RawQuery += values.Encode()
+	}
+
+	requestURL = req.URL.String() // the handler may change the request
+	w = httptest.NewRecorder()
 	handler(w, req)
 
-	return w.Code, nil
+	return w, requestURL, nil
 }

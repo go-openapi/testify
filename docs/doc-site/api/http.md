@@ -163,7 +163,7 @@ func httpBody(w http.ResponseWriter, r *http.Request) {
 |--|--|
 | [`assertions.HTTPBodyContains(t T, handler http.HandlerFunc, method string, url string, values url.Values, str any, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#HTTPBodyContains) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#HTTPBodyContains](https://github.com/go-openapi/testify/blob/master/internal/assertions/http.go#L148)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#HTTPBodyContains](https://github.com/go-openapi/testify/blob/master/internal/assertions/http.go#L153)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -291,7 +291,7 @@ func httpBody(w http.ResponseWriter, r *http.Request) {
 |--|--|
 | [`assertions.HTTPBodyNotContains(t T, handler http.HandlerFunc, method string, url string, values url.Values, str any, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#HTTPBodyNotContains) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#HTTPBodyNotContains](https://github.com/go-openapi/testify/blob/master/internal/assertions/http.go#L180)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#HTTPBodyNotContains](https://github.com/go-openapi/testify/blob/master/internal/assertions/http.go#L186)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -793,6 +793,8 @@ func httpOK(w http.ResponseWriter, _ *http.Request) {
 
 ### HTTPBody{#httpbody}
 HTTPBody is a helper that returns the HTTP body of the response.
+
+The values are added to the query of the URL.
 It returns the empty string if building a new request fails.
 
 
@@ -814,7 +816,7 @@ It returns the empty string if building a new request fails.
 |--|--|
 | [`assertions.HTTPBody(handler http.HandlerFunc, method string, url string, values url.Values) string`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#HTTPBody) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#HTTPBody](https://github.com/go-openapi/testify/blob/master/internal/assertions/http.go#L129)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#HTTPBody](https://github.com/go-openapi/testify/blob/master/internal/assertions/http.go#L131)
 {{% /tab %}}
 {{< /tabs >}}
 
