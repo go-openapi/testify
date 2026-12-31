@@ -5,6 +5,7 @@ package assertions
 
 import (
 	"iter"
+	"math"
 	"slices"
 	"testing"
 	"time"
@@ -43,6 +44,41 @@ func TestTimeWithinDuration(t *testing.T) {
 	}
 	if WithinDuration(mock, b, a, -11*time.Second) {
 		t.Error("A 10s difference is not within a -11s time difference (reversed)")
+	}
+}
+
+// TestTimeWithinDurationSaturated compares times when their difference exceeds the largest [time.Duration].
+func TestTimeWithinDurationSaturated(t *testing.T) {
+	t.Parallel()
+
+	start := time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC)
+	largest := start.Add(math.MaxInt64)
+
+	for name, tc := range map[string]struct {
+		actual   time.Time
+		delta    time.Duration
+		isWithin bool
+	}{
+		"400 years, largest delta":       {start.AddDate(400, 0, 0), math.MaxInt64, false},
+		"zero time, largest delta":       {time.Time{}, math.MaxInt64, false},
+		"largest difference and delta":   {largest, math.MaxInt64, true},
+		"1ns more than the largest":      {largest.Add(1), math.MaxInt64, false},
+		"largest difference, less delta": {largest, math.MaxInt64 - 1, false},
+		"same time, no delta":            {start, 0, true},
+		"same instant, other location":   {start.In(time.FixedZone("", 3600)), 0, true},
+		"1ns, no delta":                  {start.Add(1), 0, false},
+		"same time, negative delta":      {start, -1, false},
+		"same time, smallest delta":      {start, math.MinInt64, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			mock := new(mockT)
+			shouldPassOrFail(t, mock, WithinDuration(mock, start, tc.actual, tc.delta), tc.isWithin)
+
+			mock = new(mockT)
+			shouldPassOrFail(t, mock, WithinDuration(mock, tc.actual, start, tc.delta), tc.isWithin)
+		})
 	}
 }
 
@@ -96,6 +132,21 @@ func timeFailCases() iter.Seq[failCase] {
 			name:         "Equal/time-formatting",
 			assertion:    func(t T) bool { return Equal(t, time.Second*2, time.Millisecond) },
 			wantContains: []string{"Not equal:", "2s", "1ms"},
+		},
+		{
+			name:         "WithinDuration/difference",
+			assertion:    func(t T) bool { return WithinDuration(t, time.Unix(0, 0), time.Unix(5, 0), time.Second) },
+			wantContains: []string{"allowed is 1s, but difference was -5s"},
+		},
+		{
+			name:         "WithinDuration/saturated-difference",
+			assertion:    func(t T) bool { return WithinDuration(t, time.Unix(0, 0), time.Time{}, math.MaxInt64) },
+			wantContains: []string{"but difference was more than 2562047h47m16.854775807s"},
+		},
+		{
+			name:         "WithinDuration/negative-delta",
+			assertion:    func(t T) bool { return WithinDuration(t, time.Unix(0, 0), time.Unix(0, 0), -time.Second) },
+			wantContains: []string{"Delta must not be negative"},
 		},
 	})
 }

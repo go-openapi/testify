@@ -3916,6 +3916,8 @@ func TrueT[B Boolean](t T, value B, msgAndArgs ...any) {
 
 // WithinDuration asserts that the two times are within duration delta of each other.
 //
+// It fails if delta is negative.
+//
 // # Usage
 //
 //	assertions.WithinDuration(t, time.Now(), 10*time.Second)
