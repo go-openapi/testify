@@ -42,6 +42,7 @@ We continue to monitor and selectively adopt changes from the upstream repositor
 - ✅ [#1819] - Handle unexpected exits (handled by per-tick goroutine wrap in v2.4)
 - ⛔ [#1824] - Spew testing (superseded by property-based fuzzing)
 
+[#1287]: https://github.com/stretchr/testify/pull/1287
 [#1830]: https://github.com/stretchr/testify/pull/1830
 [#1824]: https://github.com/stretchr/testify/pull/1824
 
@@ -115,6 +116,10 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 | [#1977] | PR | `NotElementsMatch` garbles the custom message | ✅ Adapted - also fixed in `NotElementsMatchT`, `SliceEqualT`, `SliceNotEqualT`, `MapEqualT` and `MapNotEqualT`. |
 | [#1998] | PR | `ElementsMatch` takes a zero-filled array for an empty list | ✅ Adapted - `ElementsMatch` and `NotElementsMatch` check the length, so `[2]int{}` no longer matches `[]int{}`. Unlike upstream, `nil` still matches `nil` and an empty list. |
 | [#2030] | PR | Print non-string values with `%#v` instead of `%q` | ✅ Adapted - `Subset`, `NotSubset`, `ElementsMatch`, `NotElementsMatch` and `InDeltaMapValues` print the integer 42 as `42`, not `'*'`. |
+| [#1287], [#1995], [#2024] | PR | Show the values behind pointers to scalars | ✅ Adapted - the diff shows the values, e.g. `-(*int)(5)` and `+(*int)(10)`. It is omitted when there is no difference to show. |
+| [#1946], [#1968] | PR | Cyclic values in `EqualExportedValues` | ✅ Adapted - cyclic pointers are compared by their exported fields. Slices and maps that contain themselves still fail with an error. |
+| [#1972] | PR | `EqualExportedValues` ignores nil map values | ✅ Adapted - `{"a": nil}` no longer equals `{}`. |
+| [#1994] | PR | Print unsigned integers in decimal when types differ | ✅ Adapted - `uint(1701)` instead of `uint(0x6a5)`. |
 | [#1878] | Issue    | diff hunk size | ✅ Implemented (forward only) - parameterized hunk size is an API challenge |
 
 [#994]: https://github.com/stretchr/testify/pull/994
@@ -145,20 +150,26 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 [#1937]: https://github.com/stretchr/testify/pull/1937
 [#1940]: https://github.com/stretchr/testify/pull/1940
 [#1942]: https://github.com/stretchr/testify/pull/1942
+[#1946]: https://github.com/stretchr/testify/pull/1946
 [#1955]: https://github.com/stretchr/testify/issues/1955
 [#1956]: https://github.com/stretchr/testify/pull/1956
 [#1652]: https://github.com/stretchr/testify/issues/1652
 [#1963]: https://github.com/stretchr/testify/pull/1963
+[#1968]: https://github.com/stretchr/testify/pull/1968
 [#1970]: https://github.com/stretchr/testify/issues/1970
 [#1971]: https://github.com/stretchr/testify/pull/1971
+[#1972]: https://github.com/stretchr/testify/pull/1972
 [#1976]: https://github.com/stretchr/testify/pull/1976
 [#1977]: https://github.com/stretchr/testify/pull/1977
 [#1982]: https://github.com/stretchr/testify/pull/1982
 [#1986]: https://github.com/stretchr/testify/pull/1986
+[#1994]: https://github.com/stretchr/testify/pull/1994
+[#1995]: https://github.com/stretchr/testify/pull/1995
 [#1998]: https://github.com/stretchr/testify/pull/1998
 [#1999]: https://github.com/stretchr/testify/pull/1999
 [#2004]: https://github.com/stretchr/testify/pull/2004
 [#2016]: https://github.com/stretchr/testify/pull/2016
+[#2024]: https://github.com/stretchr/testify/pull/2024
 [#2026]: https://github.com/stretchr/testify/issues/2026
 [#2027]: https://github.com/stretchr/testify/pull/2027
 
@@ -210,11 +221,11 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 
 | Category | Count |
 |----------|-------|
-| **Implemented/Merged** | 47 |
+| **Implemented/Merged** | 51 |
 | **Superseded** | 6 |
 | **Monitoring** | 2 |
 | **Informational** | 5 |
-| **Total Processed** | 60 |
+| **Total Processed** | 64 |
 
 **Note**: This fork maintains an active relationship with upstream, regularly reviewing new PRs and issues. The quarterly review process ensures we stay informed about upstream developments while maintaining our architectural independence.
 
