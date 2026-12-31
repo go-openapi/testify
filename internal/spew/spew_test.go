@@ -180,6 +180,11 @@ func spewTestCases() iter.Seq[spewTest] {
 	er := embeddedRedeclaredTime{
 		redeclaredTime: redeclaredTime(tm),
 	}
+	// The embedded field is unexported: String() can't be called without the unsafe package.
+	erMethod := "(2006-01-02 15:04:05.999999999 +0000 UTC) "
+	if spew.UnsafeDisabled {
+		erMethod = ""
+	}
 
 	return slices.Values([]spewTest{
 		// default config
@@ -268,7 +273,7 @@ func spewTestCases() iter.Seq[spewTest] {
 		{
 			scsContinue, fCSFdump, "", er,
 			"(spew_test.embeddedRedeclaredTime) {\n" +
-				" redeclaredTime: (spew_test.redeclaredTime) (2006-01-02 15:04:05.999999999 +0000 UTC) {\n" +
+				" redeclaredTime: (spew_test.redeclaredTime) " + erMethod + "{\n" +
 				"  wall: (uint64) 999999999,\n  ext: (int64) 63271811045,\n  loc: (*time.Location)(<nil>)\n }\n}\n",
 		},
 		{scsNoMethodsButTimeStringer, fCSFprint, "", tm, "2006-01-02 15:04:05.999999999 +0000 UTC"},

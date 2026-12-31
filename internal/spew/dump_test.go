@@ -1304,11 +1304,16 @@ func timeDumpTests() []dumpTest {
 		rtptr,
 		"(*time.Time)("+tsAddr+")(2006-01-02 15:04:05.999999999 +0000 UTC)\n",
 	)
+	// The embedded field is unexported: String() can't be called without the unsafe package.
+	erField := "2006-01-02 15:04:05.999999999 +0000 UTC"
+	if spew.UnsafeDisabled {
+		erField = "{\n  wall: (uint64) 999999999,\n  ext: (int64) 63271811045,\n  loc: (*time.Location)(<nil>)\n }"
+	}
 	add(
 		// embedded redeclared type convertible to time.Time
 		er,
 		"(spew_test.embeddedRedeclaredTime) {\n"+
-			" redeclaredTime: (spew_test.redeclaredTime) 2006-01-02 15:04:05.999999999 +0000 UTC\n}\n",
+			" redeclaredTime: (spew_test.redeclaredTime) "+erField+"\n}\n",
 	)
 
 	return tests
