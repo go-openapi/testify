@@ -17,3 +17,32 @@ jobs:
     with:
       extra-flags: '-tags testcgo,testcolorized' # (1) this is to trigger extra tests in spew, (2) this is to enable integration test for colorized output
     secrets: inherit
+
+  test-safe:
+    # description: |
+    #   Test spew without the unsafe package. TinyGo needs this implementation.
+    #
+    #   This is not another call to the shared workflow: both calls would upload artifacts with the same names.
+    name: Unit tests without unsafe
+    runs-on: ubuntu-latest
+    steps:
+      -
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      -
+        name: Set up go.work
+        uses: go-openapi/gh-actions/ci-jobs/setup-go-work@7668cf11fc8d478a9a91d4039cdf9d26f98981d8 # v1.5.0
+      -
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          check-latest: true
+          cache: true
+          cache-dependency-path: '**/go.sum'
+      -
+        name: Run unit tests on all modules with -tags safe
+        run: go test work -race -tags safe
+      -
+        name: Run spew tests with -tags tinygo
+        run: go test -tags tinygo ./internal/spew/...
