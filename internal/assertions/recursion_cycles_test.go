@@ -4,6 +4,7 @@
 package assertions
 
 import (
+	"strings"
 	"testing"
 )
 
@@ -71,6 +72,127 @@ func TestCopyExportedFieldsCycle(t *testing.T) {
 			t.Errorf("should not error")
 		}
 	})
+}
+
+// exportedNode reaches other nodes through a pointer, a slice and a map.
+type exportedNode struct {
+	Name     string
+	Next     *exportedNode
+	Children []*exportedNode
+	Index    map[string]*exportedNode
+	internal int
+}
+
+// ring returns the first of several nodes linked in a cycle, with one node per name.
+func ring(internal int, names ...string) *exportedNode {
+	first := &exportedNode{Name: names[0], internal: internal}
+	last := first
+	for _, name := range names[1:] {
+		last.Next = &exportedNode{Name: name, internal: internal}
+		last = last.Next
+	}
+	last.Next = first
+
+	return first
+}
+
+// TestEqualExportedValuesCycle checks that the unexported fields of a cyclic value are ignored.
+func TestEqualExportedValuesCycle(t *testing.T) {
+	t.Parallel()
+
+	throughSlice := func(internal int, name string) *exportedNode {
+		root := &exportedNode{Name: "root", internal: internal}
+		root.Children = []*exportedNode{{Name: name, Next: root, internal: internal}, root}
+
+		return root
+	}
+	throughMap := func(internal int, name string) *exportedNode {
+		root := &exportedNode{Name: "root", internal: internal}
+		root.Index = map[string]*exportedNode{"child": {Name: name, Next: root, internal: internal}, "root": root}
+
+		return root
+	}
+	shared := func(internal int, name string) []*exportedNode {
+		node := &exportedNode{Name: name, internal: internal}
+
+		return []*exportedNode{node, node}
+	}
+
+	for name, tc := range map[string]struct {
+		expected, actual any
+		isEqual          bool
+	}{
+		"one node":                 {ring(1, "a"), ring(2, "a"), true},
+		"one node, other name":     {ring(1, "a"), ring(1, "b"), false},
+		"two nodes":                {ring(1, "a", "b"), ring(2, "a", "b"), true},
+		"two nodes, other name":    {ring(1, "a", "b"), ring(1, "a", "c"), false},
+		"through a slice":          {throughSlice(1, "a"), throughSlice(2, "a"), true},
+		"through a slice, other":   {throughSlice(1, "a"), throughSlice(1, "b"), false},
+		"through a map":            {throughMap(1, "a"), throughMap(2, "a"), true},
+		"through a map, other":     {throughMap(1, "a"), throughMap(1, "b"), false},
+		"shared pointer":           {shared(1, "a"), shared(2, "a"), true},
+		"shared and equal targets": {shared(1, "a"), []*exportedNode{{Name: "a"}, {Name: "a"}}, true},
+		"shared pointer, other":    {shared(1, "a"), []*exportedNode{{Name: "a"}, {Name: "b"}}, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			mock := new(mockT)
+			shouldPassOrFail(t, mock, EqualExportedValues(mock, tc.expected, tc.actual), tc.isEqual)
+		})
+	}
+}
+
+// TestEqualExportedValuesSameAddress compares structs with a pointer to their own first field.
+//
+// Both have the same address, but this is not a cycle.
+func TestEqualExportedValuesSameAddress(t *testing.T) {
+	t.Parallel()
+
+	type inner struct {
+		A        int
+		internal int
+	}
+	type outer struct {
+		First inner
+		Ptr   *inner
+	}
+	build := func(a, internal int) *outer {
+		o := &outer{First: inner{a, internal}}
+		o.Ptr = &o.First
+
+		return o
+	}
+
+	mock := new(mockT)
+	shouldPassOrFail(t, mock, EqualExportedValues(mock, build(1, 1), build(1, 2)), true)
+
+	mock = new(mockT)
+	shouldPassOrFail(t, mock, EqualExportedValues(mock, build(1, 1), build(2, 1)), false)
+}
+
+// TestEqualExportedValuesSelfContained checks that slices and maps that contain themselves are rejected.
+//
+// Copying such a value is possible, but fmt overflows the stack when it prints one.
+func TestEqualExportedValuesSelfContained(t *testing.T) {
+	t.Parallel()
+
+	slice := []any{nil}
+	slice[0] = slice
+	object := make(map[string]any)
+	object["self"] = object
+
+	for name, value := range map[string]any{"slice": slice, "map": object} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			mock := new(mockT)
+			shouldPassOrFail(t, mock, EqualExportedValues(mock, value, value), false)
+			if want := "stopped recursing value"; !strings.Contains(mock.errorString(), want) {
+				t.Errorf("expected the failure to contain %q, got:%s", want, mock.errorString())
+			}
+		})
+	}
 }
 
 // selfPtr is a pointer type that can point to a value of its own type, allowing

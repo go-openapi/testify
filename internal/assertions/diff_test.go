@@ -491,3 +491,43 @@ func TestDiffAddedEntry(t *testing.T) {
 		})
 	}
 }
+
+// TestDiffPointerToScalar checks that a diff shows the values behind pointers.
+func TestDiffPointerToScalar(t *testing.T) {
+	t.Parallel()
+
+	type name string
+
+	for title, tc := range map[string]struct {
+		expected, actual any
+		want             []string // no diff when empty
+	}{
+		"*int":              {new(5), new(10), []string{"-(*int)(5)", "+(*int)(10)"}},
+		"*uint":             {new(uint(5)), new(uint(10)), []string{"-(*uint)(5)", "+(*uint)(10)"}},
+		"*bool":             {new(true), new(false), []string{"-(*bool)(true)", "+(*bool)(false)"}},
+		"*float64":          {new(1.5), new(2.5), []string{"-(*float64)(1.5)", "+(*float64)(2.5)"}},
+		"*string":           {new("a"), new("b"), []string{`-(*string)((len=1) "a")`, `+(*string)((len=1) "b")`}},
+		"*name":             {new(name("a")), new(name("b")), []string{`-(*assertions.name)((len=1) "a")`, `+(*assertions.name)((len=1) "b")`}},
+		"*string and nil":   {new("a"), (*string)(nil), []string{`-(*string)((len=1) "a")`, "+(*string)(<nil>)"}},
+		"*string and value": {new("a"), "a", []string{`-(*string)((len=1) "a")`, `+(string) (len=1) "a"`}},
+		"value and *int":    {5, new(5), []string{"-(int) 5", "+(*int)(5)"}},
+		"string":            {"a", "b", []string{"-a", "+b"}},
+		"int":               {5, 10, nil},
+		"*int and *uint":    {new(5), new(uint(5)), nil},
+		"same target value": {new(5), new(5), nil},
+	} {
+		t.Run(title, func(t *testing.T) {
+			t.Parallel()
+
+			got := diff(tc.expected, tc.actual, options{})
+			if len(tc.want) == 0 && got != "" {
+				t.Errorf("expected no diff, got:%s", got)
+			}
+			for _, want := range tc.want {
+				if !strings.Contains(got, "\n"+want+"\n") {
+					t.Errorf("expected the diff to contain %q, got:%s", want, got)
+				}
+			}
+		})
+	}
+}

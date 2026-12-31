@@ -839,3 +839,37 @@ func equalExportedValuesFailCases() iter.Seq[failCase] {
 		},
 	})
 }
+
+// TestEqualExportedValuesNilInMap checks that a key with a nil value differs from a missing key.
+func TestEqualExportedValuesNilInMap(t *testing.T) {
+	t.Parallel()
+
+	type holder struct {
+		Values   map[string]any
+		internal int
+	}
+
+	withNil := map[string]any{"a": nil}
+	for name, tc := range map[string]struct {
+		expected, actual any
+		isEqual          bool
+	}{
+		"nil value and missing key":   {withNil, map[string]any{}, false},
+		"nil value and other key":     {withNil, map[string]any{"b": nil}, false},
+		"nil value and typed nil":     {withNil, map[string]any{"a": (*int)(nil)}, false},
+		"nil values":                  {withNil, map[string]any{"a": nil}, true},
+		"nil error and missing key":   {map[string]error{"a": nil}, map[string]error{}, false},
+		"nil value in a struct field": {holder{Values: withNil}, holder{Values: map[string]any{}}, false},
+		"nil values in struct fields": {holder{withNil, 1}, holder{map[string]any{"a": nil}, 2}, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			mock := new(mockT)
+			shouldPassOrFail(t, mock, EqualExportedValues(mock, tc.expected, tc.actual), tc.isEqual)
+
+			mock = new(mockT)
+			shouldPassOrFail(t, mock, EqualExportedValues(mock, tc.actual, tc.expected), tc.isEqual)
+		})
+	}
+}

@@ -8,6 +8,7 @@ import (
 	"iter"
 	"slices"
 	"testing"
+	"time"
 )
 
 const shortpkg = "assertions"
@@ -87,5 +88,9 @@ func formatUnequalCases() iter.Seq[formatUnequalCase] {
 		{uint16(123), uint16(124), `123`, `124`, "uint16 should print clean"},
 		{uint32(123), uint32(124), `123`, `124`, "uint32 should print clean"},
 		{uint64(123), uint64(124), `123`, `124`, "uint64 should print clean"},
+		{uint(1701), 1701, `uint(1701)`, `int(1701)`, "uint should print in decimal with its type"},
+		{uint8(17), uint64(17), `uint8(17)`, `uint64(17)`, "uint8 and uint64 should print in decimal with their types"},
+		{uint16(17), uint32(17), `uint16(17)`, `uint32(17)`, "uint16 and uint32 should print in decimal with their types"},
+		{time.Second, int64(1), `time.Duration(1000000000)`, `int64(1)`, "duration should print as an integer with its type"},
 	})
 }
