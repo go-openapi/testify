@@ -350,14 +350,24 @@ func samePointers(first, second any) (same bool, ok bool) {
 // to a type conversion in the Go grammar.
 func formatUnequalValues(expected, actual any) (e string, a string) {
 	if reflect.TypeOf(expected) != reflect.TypeOf(actual) {
-		return fmt.Sprintf("%T(%s)", expected, truncatingFormat("%#v", expected)),
-			fmt.Sprintf("%T(%s)", actual, truncatingFormat("%#v", actual))
+		return formatWithType(expected), formatWithType(actual)
 	}
 	switch expected.(type) {
 	case time.Duration, uint, uint8, uint16, uint32, uint64:
 		return fmt.Sprint(expected), fmt.Sprint(actual)
 	default:
 		return truncatingFormat("%#v", expected), truncatingFormat("%#v", actual)
+	}
+}
+
+// formatWithType formats a value like a type conversion in the Go grammar.
+func formatWithType(value any) string {
+	switch value.(type) {
+	case uint, uint8, uint16, uint32, uint64:
+		// %#v prints unsigned integers in hexadecimal
+		return fmt.Sprintf("%T(%d)", value, value)
+	default:
+		return fmt.Sprintf("%T(%s)", value, truncatingFormat("%#v", value))
 	}
 }
 
