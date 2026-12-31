@@ -1330,3 +1330,33 @@ func collectionErrorMessageCases() iter.Seq[failCase] {
 		},
 	})
 }
+
+// TestCollectionSubsetMapKeyTypes compares maps when their key types differ.
+func TestCollectionSubsetMapKeyTypes(t *testing.T) {
+	t.Parallel()
+
+	for name, tc := range map[string]struct {
+		list, subset any
+		isSubset     bool
+	}{
+		"string and int":      {map[string]int{"a": 1}, map[int]int{1: 1}, false},
+		"int and int64":       {map[int]int{1: 1}, map[int64]int{1: 1}, false},
+		"any and string":      {map[any]int{"a": 1, 2: 2}, map[string]int{"a": 1}, true},
+		"string and any":      {map[string]int{"a": 1, "b": 2}, map[any]int{"a": 1}, true},
+		"string and any int":  {map[string]int{"a": 1}, map[any]int{1: 1}, false},
+		"string and any nil":  {map[string]int{"a": 1}, map[any]int{nil: 1}, false},
+		"any nil and any nil": {map[any]int{nil: 1, "a": 1}, map[any]int{nil: 1}, true},
+		"different value":     {map[string]int{"a": 1}, map[any]int{"a": 2}, false},
+		"empty subset":        {map[string]int{"a": 1}, map[int]int{}, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			mock := new(mockT)
+			shouldPassOrFail(t, mock, Subset(mock, tc.list, tc.subset), tc.isSubset)
+
+			mock = new(mockT)
+			shouldPassOrFail(t, mock, NotSubset(mock, tc.list, tc.subset), !tc.isSubset)
+		})
+	}
+}

@@ -775,10 +775,26 @@ func MapNotEqualT[K, V comparable](t T, listA, listB map[K]V, msgAndArgs ...any)
 	return true
 }
 
+// mapLookup returns the value of m for a key that comes from another map.
+//
+// It returns an invalid [reflect.Value] if the key is missing, or if m can't hold a key of this type,
+// for which [reflect.Value.MapIndex] panics.
+func mapLookup(m, key reflect.Value) reflect.Value {
+	if key.Kind() == reflect.Interface && !key.IsNil() {
+		key = key.Elem()
+	}
+
+	if !key.Type().AssignableTo(m.Type().Key()) {
+		return reflect.Value{}
+	}
+
+	return m.MapIndex(key)
+}
+
 func isSubsetMap(t T, list, subset any, subsetMap, actualMap reflect.Value, msgAndArgs ...any) bool {
 	for _, k := range subsetMap.MapKeys() {
 		ev := subsetMap.MapIndex(k)
-		av := actualMap.MapIndex(k)
+		av := mapLookup(actualMap, k)
 
 		if !av.IsValid() {
 			return Fail(t, fmt.Sprintf("%s does not contain %s", truncatingFormat("%#v", list), truncatingFormat("%#v", subset)), msgAndArgs...)
@@ -794,7 +810,7 @@ func isSubsetMap(t T, list, subset any, subsetMap, actualMap reflect.Value, msgA
 func isNotSubsetMap(t T, list, subset any, subsetMap, actualMap reflect.Value, msgAndArgs ...any) bool {
 	for _, k := range subsetMap.MapKeys() {
 		ev := subsetMap.MapIndex(k)
-		av := actualMap.MapIndex(k)
+		av := mapLookup(actualMap, k)
 
 		if !av.IsValid() {
 			return true

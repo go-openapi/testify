@@ -395,7 +395,7 @@ func InDeltaMapValues(t T, expected, actual any, delta float64, msgAndArgs ...an
 
 	for _, k := range expectedMap.MapKeys() {
 		ev := expectedMap.MapIndex(k)
-		av := actualMap.MapIndex(k)
+		av := mapLookup(actualMap, k)
 
 		// from [reflect.MapIndex] contract, ev is always a valid [reflect.Value] here
 		// because we know that the key has been found.

@@ -1004,3 +1004,30 @@ func numberFailCases() iter.Seq[failCase] {
 		},
 	})
 }
+
+// TestNumberInDeltaMapValuesKeyTypes compares maps when their key types differ.
+func TestNumberInDeltaMapValuesKeyTypes(t *testing.T) {
+	t.Parallel()
+
+	for name, tc := range map[string]struct {
+		expected, actual any
+		wantError        string // empty when the assertion passes
+	}{
+		"string and int": {map[string]float64{"a": 1}, map[int]float64{1: 1}, "missing key"},
+		"int and int64":  {map[int]float64{1: 1}, map[int64]float64{1: 1}, "missing key"},
+		"any and string": {map[any]float64{"a": 1}, map[string]float64{"a": 1}, ""},
+		"string and any": {map[string]float64{"a": 1}, map[any]float64{"a": 1}, ""},
+		"any nil":        {map[any]float64{nil: 1}, map[string]float64{"a": 1}, "missing key"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			mock := new(mockT)
+			result := InDeltaMapValues(mock, tc.expected, tc.actual, 0.1)
+			shouldPassOrFail(t, mock, result, tc.wantError == "")
+			if tc.wantError != "" && !strings.Contains(mock.errorString(), tc.wantError) {
+				t.Errorf("expected the failure to contain %q, got:%s", tc.wantError, mock.errorString())
+			}
+		})
+	}
+}
