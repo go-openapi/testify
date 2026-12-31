@@ -420,3 +420,31 @@ func compareDiffListCases() iter.Seq[compareDiffListCase] {
 		},
 	})
 }
+
+// TestDiffUnexportedMapKeys checks that Equal can show the difference between maps held by an unexported field.
+func TestDiffUnexportedMapKeys(t *testing.T) {
+	t.Parallel()
+
+	type key struct{ A int }
+	type byStruct struct{ m map[key]string }
+	type byAny struct{ m map[any]string }
+
+	for name, values := range map[string][2]any{
+		"struct": {byStruct{map[key]string{{1}: "old"}}, byStruct{map[key]string{{1}: "new"}}},
+		"any":    {byAny{map[any]string{1: "old"}}, byAny{map[any]string{1: "new"}}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			mock := new(captureT)
+			if Equal(mock, values[0], values[1]) {
+				t.Error("expected Equal to fail")
+			}
+			for _, want := range []string{"Diff:", `"old"`, `"new"`} {
+				if !strings.Contains(mock.msg, want) {
+					t.Errorf("expected the diff to contain %q, got: %s", want, mock.msg)
+				}
+			}
+		})
+	}
+}

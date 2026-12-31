@@ -33,6 +33,7 @@ const supportedFlags = "0-+# "
 // in standard fmt package printing calls.
 type formatState struct {
 	value          any
+	reflected      reflect.Value // when valid, formatted in place of value
 	fs             fmt.State
 	depth          int
 	pointers       map[uintptr]int
@@ -44,6 +45,11 @@ type formatState struct {
 // details.
 func (f *formatState) Format(fs fmt.State, verb rune) {
 	f.fs = fs
+
+	if f.reflected.IsValid() {
+		f.format(f.reflected)
+		return
+	}
 
 	// Use standard formatting for verbs that are not v.
 	if verb != 'v' {
@@ -377,6 +383,17 @@ func newFormatter(cs *ConfigState, v any) fmt.Formatter {
 	fs := &formatState{value: v, cs: cs}
 	fs.pointers = make(map[uintptr]int)
 	return fs
+}
+
+// spewValue formats v like Sprintf("%#v", v.Interface()).
+//
+// It also accepts a value obtained from an unexported field, for which Interface() panics.
+func spewValue(v reflect.Value) string {
+	if v.Kind() == reflect.Interface && !v.IsNil() {
+		v = v.Elem()
+	}
+
+	return fmt.Sprintf("%#v", &formatState{reflected: v, cs: &Config, pointers: make(map[uintptr]int)})
 }
 
 // NewFormatter returns a custom formatter that satisfies the [fmt.Formatter]
