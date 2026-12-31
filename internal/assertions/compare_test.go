@@ -471,6 +471,9 @@ func TestCompareIncompatibleTypes(t *testing.T) {
 		"GreaterOrEqual": GreaterOrEqual,
 		"Less":           Less,
 		"LessOrEqual":    LessOrEqual,
+		"IsIncreasing": func(t T, e1, e2 any, msgAndArgs ...any) bool {
+			return IsIncreasing(t, []any{e1, e2}, msgAndArgs...)
+		},
 	} {
 		for name, values := range map[string][2]any{
 			"time and struct":  {time.Time{}, other{}},
