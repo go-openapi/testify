@@ -495,9 +495,13 @@ func copyExportedMap(expectedType reflect.Type, expectedValue reflect.Value, vis
 		if err != nil {
 			return nil, err
 		}
-		if unexportedRemoved != nil {
-			result.SetMapIndex(k, reflect.ValueOf(unexportedRemoved))
+		if unexportedRemoved == nil {
+			// SetMapIndex deletes the key when the value is the zero reflect.Value, so pass a typed nil.
+			result.SetMapIndex(k, reflect.Zero(expectedType.Elem()))
+
+			continue
 		}
+		result.SetMapIndex(k, reflect.ValueOf(unexportedRemoved))
 	}
 
 	return result.Interface(), nil
