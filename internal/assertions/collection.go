@@ -587,7 +587,7 @@ func NotElementsMatch(t T, listA, listB any, msgAndArgs ...any) (ok bool) {
 		h.Helper()
 	}
 	if isEmpty(listA) && isEmpty(listB) {
-		return Fail(t, "listA and listB contain the same elements", msgAndArgs)
+		return Fail(t, "listA and listB contain the same elements", msgAndArgs...)
 	}
 
 	if !isList(t, listA, msgAndArgs...) {
@@ -599,7 +599,7 @@ func NotElementsMatch(t T, listA, listB any, msgAndArgs ...any) (ok bool) {
 
 	extraA, extraB := diffLists(listA, listB)
 	if len(extraA) == 0 && len(extraB) == 0 {
-		return Fail(t, "listA and listB contain the same elements", msgAndArgs)
+		return Fail(t, "listA and listB contain the same elements", msgAndArgs...)
 	}
 
 	return true
@@ -664,12 +664,12 @@ func NotElementsMatchT[E comparable](t T, listA, listB []E, msgAndArgs ...any) (
 	lB := len(listB)
 
 	if lA == 0 && lB == 0 {
-		return Fail(t, "listA and listB contain the same elements", msgAndArgs)
+		return Fail(t, "listA and listB contain the same elements", msgAndArgs...)
 	}
 
 	extraA, extraB := diffListsT(listA, listB)
 	if len(extraA) == 0 && len(extraB) == 0 {
-		return Fail(t, "listA and listB contain the same elements", msgAndArgs)
+		return Fail(t, "listA and listB contain the same elements", msgAndArgs...)
 	}
 
 	return true
@@ -695,7 +695,7 @@ func SliceEqualT[E comparable](t T, listA, listB []E, msgAndArgs ...any) (ok boo
 	// Opposite: SliceNotEqualT
 	ok = slices.Equal(listA, listB)
 	if !ok {
-		return Fail(t, "listA and listB are not equal", msgAndArgs)
+		return Fail(t, "listA and listB are not equal", msgAndArgs...)
 	}
 
 	return true
@@ -719,7 +719,7 @@ func SliceNotEqualT[E comparable](t T, listA, listB []E, msgAndArgs ...any) (ok 
 	// Domain: collection
 	ok = slices.Equal(listA, listB)
 	if ok {
-		return Fail(t, "listA and listB are equal", msgAndArgs)
+		return Fail(t, "listA and listB are equal", msgAndArgs...)
 	}
 
 	return true
@@ -745,7 +745,7 @@ func MapEqualT[K, V comparable](t T, listA, listB map[K]V, msgAndArgs ...any) (o
 	// Opposite: MapNotEqualT
 	ok = maps.Equal(listA, listB)
 	if !ok {
-		return Fail(t, "listA and listB are not equal", msgAndArgs)
+		return Fail(t, "listA and listB are not equal", msgAndArgs...)
 	}
 
 	return true
@@ -769,7 +769,7 @@ func MapNotEqualT[K, V comparable](t T, listA, listB map[K]V, msgAndArgs ...any)
 	// Domain: collection
 	ok = maps.Equal(listA, listB)
 	if ok {
-		return Fail(t, "listA and listB are equal", msgAndArgs)
+		return Fail(t, "listA and listB are equal", msgAndArgs...)
 	}
 
 	return true
