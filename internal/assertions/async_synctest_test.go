@@ -913,7 +913,7 @@ func TestASyncDualPath_RunsAtLeastOnce(t *testing.T) {
 	const attempts = 20
 
 	for name, assertion := range runsAtLeastOnceCases() {
-		for _, timeout := range []time.Duration{-1, 0, 1} {
+		for _, timeout := range []time.Duration{1, time.Microsecond} {
 			runDualPath(t, fmt.Sprintf("%s with timeout %v", name, timeout), func(t *testing.T) {
 				for range attempts {
 					if runs := assertion(new(errorsCapturingT), timeout); runs != 1 {

@@ -27,7 +27,8 @@ import (
 // For long-running conditions to be interrupted early, check [testing.T.Context]
 // which is cancelled on test failure.
 //
-// [Eventually] fails immediately if condition is nil, or if tick is not positive. So do the other async assertions.
+// [Eventually] fails immediately if condition is nil, or if timeout or tick is not positive.
+// So do the other async assertions.
 //
 // # Usage
 //
@@ -426,6 +427,10 @@ func runPoller(t T, p *conditionPoller, cond func(context.Context) error, timeou
 
 	if cond == nil {
 		return Fail(t, nilConditionMessage, msgAndArgs...)
+	}
+
+	if timeout <= 0 {
+		return Fail(t, fmt.Sprintf("timeout must be positive, got %v", timeout), msgAndArgs...)
 	}
 
 	if tick <= 0 {

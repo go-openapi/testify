@@ -438,10 +438,25 @@ func TestASyncInvalidArguments(t *testing.T) {
 
 func asyncInvalidArgumentCases(timeout time.Duration) iter.Seq[failCase] {
 	const (
-		wantTick = "tick must be positive, got "
-		wantNil  = "condition must not be nil"
+		wantTimeout = "timeout must be positive, got "
+		wantTick    = "tick must be positive, got "
+		wantNil     = "condition must not be nil"
 	)
-	cases := make([]failCase, 0, 20)
+	cases := make([]failCase, 0, 36)
+
+	for _, invalid := range []time.Duration{0, -1} {
+		want := wantTimeout + invalid.String()
+		cases = append(cases,
+			invalidTimeoutCase("Eventually/func() bool", want, Eventually, func() bool { return true }, invalid),
+			invalidTimeoutCase("Eventually/WithSynctest", want, Eventually, WithSynctest(func() bool { return true }), invalid),
+			invalidTimeoutCase("Never/func() bool", want, Never, func() bool { return false }, invalid),
+			invalidTimeoutCase("Never/WithSynctest", want, Never, WithSynctest(func() bool { return false }), invalid),
+			invalidTimeoutCase("Consistently/func() bool", want, Consistently, func() bool { return true }, invalid),
+			invalidTimeoutCase("Consistently/WithSynctest", want, Consistently, WithSynctest(func() bool { return true }), invalid),
+			invalidTimeoutCase("EventuallyWith/func(*CollectT)", want, EventuallyWith, func(*CollectT) {}, invalid),
+			invalidTimeoutCase("EventuallyWith/WithSynctestCollect", want, EventuallyWith, WithSynctestCollect(func(*CollectT) {}), invalid),
+		)
+	}
 
 	for _, tick := range []time.Duration{0, -1} {
 		want := wantTick + tick.String()
@@ -475,6 +490,18 @@ func asyncInvalidArgumentCases(timeout time.Duration) iter.Seq[failCase] {
 		nilConditionCase("EventuallyWith/nil WithSynctestCollect", wantNil, EventuallyWith[WithSynctestCollect], timeout),
 		nilConditionCase("EventuallyWith/nil WithSynctestCollectContext", wantNil, EventuallyWith[WithSynctestCollectContext], timeout),
 	))
+}
+
+// invalidTimeoutCase calls an async assertion with a condition that meets the expectation, and an invalid timeout.
+func invalidTimeoutCase[C any](
+	name, want string,
+	assertion func(T, C, time.Duration, time.Duration, ...any) bool,
+	condition C,
+	timeout time.Duration,
+) failCase {
+	return failCase{name: name + "/timeout " + timeout.String(), wantError: want, assertion: func(t T) bool {
+		return assertion(t, condition, timeout, testTick)
+	}}
 }
 
 // nilConditionCase calls an async assertion with the nil value of its condition type.
