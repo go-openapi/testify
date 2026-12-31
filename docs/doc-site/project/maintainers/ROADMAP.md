@@ -54,6 +54,7 @@ timeline
                     : go1.26+ required
     ✅ v2.9 (December 2026) :
                     : opt-in use of go-yaml instead of yaml/v3
+                    : JSONEqOrdered, YAMLEqOrdered
     section Q1 2027
     ⏳ v2.10 (March 2027): (tentative)
                     : revive test suites
@@ -98,9 +99,6 @@ We might reconsider these choices in the future, but for now, we are unsure abou
 
 We actively monitor [github.com/stretchr/testify](https://github.com/stretchr/testify) for updates, new issues, and proposals.
 
-**Review frequency**: Quarterly (next review: April 2026)
+**Review frequency**: Quarterly (last review: December 2026, next review: March 2027)
 
-**Processed items**: 38 upstream PRs and issues have been reviewed, with 28 implemented/merged, 5 superseded by our implementation, 4 informational, and 1 currently under consideration.
-
-For a complete catalog of all upstream PRs and issues we've processed (implemented, adapted, superseded, or monitoring), see the [Upstream Tracking](../../usage/TRACKING.md).
-
+The [Upstream Tracking](../../usage/TRACKING.md) page lists every upstream PR and issue we have processed, with our decision and up-to-date counts.
