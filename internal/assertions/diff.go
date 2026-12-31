@@ -36,8 +36,8 @@ func diff(expected any, actual any, o options) string {
 		e = reflect.ValueOf(expected).String()
 		a = reflect.ValueOf(actual).String()
 	default:
-		e = dumper(expected)
-		a = dumper(actual)
+		e = diffDumper(expected)
+		a = diffDumper(actual)
 	}
 
 	unified := difflib.UnifiedDiff{

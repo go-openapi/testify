@@ -1318,3 +1318,41 @@ func timeDumpTests() []dumpTest {
 
 	return tests
 }
+
+func TestDumpTrailingComma(t *testing.T) {
+	t.Parallel()
+
+	type container struct {
+		M map[string]int
+		S []int
+		A [1]string
+		E []int
+		B []byte
+	}
+	in := container{M: map[string]int{"a": 1}, S: []int{1, 2}, A: [1]string{"x"}, E: []int{}, B: []byte{1}}
+
+	const wantFormat = `(spew_test.container) {
+ M: (map[string]int) (len=1) {
+  (string) (len=1) "a": (int) 1%[1]s
+ },
+ S: ([]int) (len=2) {
+  (int) 1,
+  (int) 2%[1]s
+ },
+ A: ([1]string) (len=1) {
+  (string) (len=1) "x"%[1]s
+ },
+ E: ([]int) {
+ },
+ B: ([]uint8) (len=1) {
+  00000000  01                                                |.|
+ }
+}
+`
+	for comma, enabled := range map[string]bool{"": false, ",": true} {
+		cfg := spew.ConfigState{Indent: " ", DisableCapacities: true, TrailingComma: enabled}
+		if want, got := fmt.Sprintf(wantFormat, comma), cfg.Sdump(in); got != want {
+			t.Errorf("with TrailingComma=%t:\n got: %s\nwant: %s", enabled, got, want)
+		}
+	}
+}

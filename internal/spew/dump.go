@@ -167,7 +167,7 @@ func (d *dumpState) dumpMap(v reflect.Value) {
 			_, _ = d.w.Write(colonSpaceBytes)
 			d.ignoreNextIndent = true
 			d.dump(d.unpackValue(v.MapIndex(key)))
-			if i < (numEntries - 1) {
+			if d.cs.TrailingComma || i < numEntries-1 {
 				_, _ = d.w.Write(commaNewlineBytes)
 			} else {
 				_, _ = d.w.Write(newlineBytes)
@@ -261,7 +261,7 @@ func (d *dumpState) dumpSlice(v reflect.Value) {
 	// Recursively call dump for each item.
 	for i := range numEntries {
 		d.dump(d.unpackValue(v.Index(i)))
-		if i < (numEntries - 1) {
+		if d.cs.TrailingComma || i < numEntries-1 {
 			_, _ = d.w.Write(commaNewlineBytes)
 		} else {
 			_, _ = d.w.Write(newlineBytes)

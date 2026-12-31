@@ -104,6 +104,14 @@ type ConfigState struct {
 	// be spewed to strings and sorted by those strings.  This is only
 	// considered if SortKeys is true.
 	SpewKeys bool
+
+	// TrailingComma adds a comma after the last entry of a map, slice or array,
+	// so the dump of an unchanged entry does not depend on its position.
+	// This is useful when diffing data structures in tests.
+	//
+	// NOTE: Struct fields and hex dumps of bytes are not affected. This option
+	// only applies to Dump, Fdump and Sdump.
+	TrailingComma bool
 }
 
 // Config is the active configuration of the top-level functions.
