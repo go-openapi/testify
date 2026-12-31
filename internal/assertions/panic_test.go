@@ -103,6 +103,56 @@ func TestPanicsWithValue(t *testing.T) {
 	}
 }
 
+// TestPanicsWithValueComparison checks that values are compared with ==, or deeply when == cannot compare them.
+func TestPanicsWithValueComparison(t *testing.T) {
+	t.Parallel()
+
+	type withAny struct {
+		ID    int
+		Value any
+	}
+	type withSlice struct{ Values []int }
+	number := new(1)
+	fn := func() {}
+
+	for name, tc := range map[string]struct {
+		expected, actual any
+		isEqual          bool
+	}{
+		"slices":                      {[]int{1, 2}, []int{1, 2}, true},
+		"different slices":            {[]int{1, 2}, []int{1, 3}, false},
+		"slices of different types":   {[]int{1}, []int64{1}, false},
+		"bytes":                       {[]byte("a"), []byte("a"), true},
+		"maps":                        {map[string]int{"a": 1}, map[string]int{"a": 1}, true},
+		"different maps":              {map[string]int{"a": 1}, map[string]int{"a": 2}, false},
+		"slice fields":                {withSlice{[]int{1}}, withSlice{[]int{1}}, true},
+		"different slice fields":      {withSlice{[]int{1}}, withSlice{[]int{2}}, false},
+		"slices in any fields":        {withAny{1, []int{1}}, withAny{1, []int{1}}, true},
+		"other slices in any fields":  {withAny{1, []int{1}}, withAny{1, []int{2}}, false},
+		"slice and int in any fields": {withAny{1, []int{1}}, withAny{1, 1}, false},
+		"arrays of slices":            {[1]any{[]int{1}}, [1]any{[]int{1}}, true},
+		"functions":                   {fn, fn, false},
+		"slice and nil":               {[]int{1}, nil, false},
+		"slice and string":            {[]int{1}, "a", false},
+		"comparable structs":          {withAny{1, "a"}, withAny{1, "a"}, true},
+		"int and int64":               {1, int64(1), false},
+		"nil":                         {nil, nil, true},
+		"same pointer":                {number, number, true},
+		"pointers to equal values":    {new(1), new(1), false},
+		"errors with the same text":   {errors.New("a"), errors.New("a"), false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			mock := new(mockT)
+			shouldPassOrFail(t, mock, PanicsWithValue(mock, tc.expected, func() { panic(tc.actual) }), tc.isEqual)
+
+			mock = new(mockT)
+			shouldPassOrFail(t, mock, PanicsWithValue(mock, tc.actual, func() { panic(tc.expected) }), tc.isEqual)
+		})
+	}
+}
+
 func TestPanicsWithError(t *testing.T) {
 	t.Parallel()
 

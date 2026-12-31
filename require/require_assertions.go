@@ -3370,6 +3370,9 @@ func PanicsWithError(t T, errString string, f func(), msgAndArgs ...any) {
 // PanicsWithValue asserts that the code inside the specified function panics,
 // and that the recovered panic value equals the expected panic value.
 //
+// Values are compared with ==, so two pointers or two errors are equal only if they are identical.
+// Values that == cannot compare, such as slices and maps, are compared like [Equal] does.
+//
 // # Usage
 //
 //	assertions.PanicsWithValue(t, "crazy error", func(){ GoCrazy() })
