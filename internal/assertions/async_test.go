@@ -4,6 +4,7 @@
 package assertions
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"iter"
@@ -436,8 +437,11 @@ func TestASyncInvalidArguments(t *testing.T) {
 }
 
 func asyncInvalidArgumentCases(timeout time.Duration) iter.Seq[failCase] {
-	const wantTick = "tick must be positive, got "
-	cases := make([]failCase, 0, 8)
+	const (
+		wantTick = "tick must be positive, got "
+		wantNil  = "condition must not be nil"
+	)
+	cases := make([]failCase, 0, 20)
 
 	for _, tick := range []time.Duration{0, -1} {
 		want := wantTick + tick.String()
@@ -457,5 +461,31 @@ func asyncInvalidArgumentCases(timeout time.Duration) iter.Seq[failCase] {
 		)
 	}
 
-	return slices.Values(cases)
+	return slices.Values(append(cases,
+		nilConditionCase("Eventually/nil func() bool", wantNil, Eventually[func() bool], timeout),
+		nilConditionCase("Eventually/nil func(context.Context) error", wantNil, Eventually[func(context.Context) error], timeout),
+		nilConditionCase("Eventually/nil WithSynctest", wantNil, Eventually[WithSynctest], timeout),
+		nilConditionCase("Eventually/nil WithSynctestContext", wantNil, Eventually[WithSynctestContext], timeout),
+		nilConditionCase("Never/nil func() bool", wantNil, Never[func() bool], timeout),
+		nilConditionCase("Never/nil WithSynctest", wantNil, Never[WithSynctest], timeout),
+		nilConditionCase("Consistently/nil func() bool", wantNil, Consistently[func() bool], timeout),
+		nilConditionCase("Consistently/nil func(context.Context) error", wantNil, Consistently[func(context.Context) error], timeout),
+		nilConditionCase("EventuallyWith/nil func(*CollectT)", wantNil, EventuallyWith[func(*CollectT)], timeout),
+		nilConditionCase("EventuallyWith/nil func(context.Context, *CollectT)", wantNil, EventuallyWith[func(context.Context, *CollectT)], timeout),
+		nilConditionCase("EventuallyWith/nil WithSynctestCollect", wantNil, EventuallyWith[WithSynctestCollect], timeout),
+		nilConditionCase("EventuallyWith/nil WithSynctestCollectContext", wantNil, EventuallyWith[WithSynctestCollectContext], timeout),
+	))
+}
+
+// nilConditionCase calls an async assertion with the nil value of its condition type.
+func nilConditionCase[C any](
+	name, want string,
+	assertion func(T, C, time.Duration, time.Duration, ...any) bool,
+	timeout time.Duration,
+) failCase {
+	return failCase{name: name, wantError: want, assertion: func(t T) bool {
+		var condition C
+
+		return assertion(t, condition, timeout, testTick)
+	}}
 }

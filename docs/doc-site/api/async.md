@@ -437,7 +437,7 @@ but waits for the current condition execution to finish before returning.
 For long-running conditions to be interrupted early, check [testing.T.Context](https://pkg.go.dev/testing#T.Context)
 which is cancelled on test failure.
 
-[Eventually](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Eventually) fails immediately if tick is not positive. So do the other async assertions.
+[Eventually](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Eventually) fails immediately if condition is nil, or if tick is not positive. So do the other async assertions.
 
 #### Alternative condition signature
 

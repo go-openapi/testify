@@ -638,7 +638,7 @@ func ErrorNotContains(t T, err error, contains string, msgAndArgs ...any) {
 // For long-running conditions to be interrupted early, check [testing.T.Context]
 // which is cancelled on test failure.
 //
-// [Eventually] fails immediately if tick is not positive. So do the other async assertions.
+// [Eventually] fails immediately if condition is nil, or if tick is not positive. So do the other async assertions.
 //
 // # Usage
 //

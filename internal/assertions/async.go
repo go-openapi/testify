@@ -27,7 +27,7 @@ import (
 // For long-running conditions to be interrupted early, check [testing.T.Context]
 // which is cancelled on test failure.
 //
-// [Eventually] fails immediately if tick is not positive. So do the other async assertions.
+// [Eventually] fails immediately if condition is nil, or if tick is not positive. So do the other async assertions.
 //
 // # Usage
 //
@@ -364,6 +364,9 @@ func eventuallyWithT[C CollectibleConditioner](t T, collectCondition C, timeout 
 	var lastCollectedErrors []error
 	var cancelFunc func() // will be set by pollCondition via onSetup
 	wantsBubble, fn := makeCollectibleCondition(collectCondition)
+	if fn == nil {
+		return Fail(t, nilConditionMessage, msgAndArgs...)
+	}
 
 	condition := func(ctx context.Context) (err error) {
 		collector := new(CollectT).withCancelFunc(cancelFunc)
@@ -420,6 +423,10 @@ func runPoller(t T, p *conditionPoller, cond func(context.Context) error, timeou
 		h.Helper()
 	}
 
+	if cond == nil {
+		return Fail(t, nilConditionMessage, msgAndArgs...)
+	}
+
 	if tick <= 0 {
 		return Fail(t, fmt.Sprintf("tick must be positive, got %v", tick), msgAndArgs...)
 	}
@@ -452,6 +459,8 @@ func runPoller(t T, p *conditionPoller, cond func(context.Context) error, timeou
 //
 // [WithSynctest] and [WithSynctestContext] are recognized as their underlying
 // `func() bool` and `func(context.Context) error` forms with `wantsBubble = true`.
+//
+// It returns a nil cond if condition is a nil function.
 func makeCondition(condition any, reverse bool) (wantsBubble bool, cond func(context.Context) error) {
 	switch typed := condition.(type) {
 	case WithSynctest:
@@ -461,6 +470,10 @@ func makeCondition(condition any, reverse bool) (wantsBubble bool, cond func(con
 		_, cond = makeCondition((func(context.Context) error)(typed), reverse)
 		return true, cond
 	case func() bool:
+		if typed == nil {
+			return false, nil
+		}
+
 		if !reverse {
 			return false, func(ctx context.Context) error {
 				select {
@@ -502,6 +515,8 @@ func makeCondition(condition any, reverse bool) (wantsBubble bool, cond func(con
 // makeCollectibleCondition normalizes any [CollectibleConditioner] variant
 // into the unified `func(context.Context, *CollectT)` form, and reports
 // whether the caller opted into synctest-bubble polling.
+//
+// It returns a nil fn if condition is a nil function.
 func makeCollectibleCondition(condition any) (wantsBubble bool, fn func(context.Context, *CollectT)) {
 	switch typed := condition.(type) {
 	case WithSynctestCollect:
@@ -511,6 +526,10 @@ func makeCollectibleCondition(condition any) (wantsBubble bool, fn func(context.
 		_, fn = makeCollectibleCondition((func(context.Context, *CollectT))(typed))
 		return true, fn
 	case func(*CollectT):
+		if typed == nil {
+			return false, nil
+		}
+
 		return false, func(ctx context.Context, collector *CollectT) {
 			select {
 			case <-ctx.Done():
@@ -537,6 +556,8 @@ func recoverCondition(fn func(context.Context) error) func(context.Context) erro
 		return fn(ctx)
 	}
 }
+
+const nilConditionMessage = "condition must not be nil"
 
 type conditionPoller struct {
 	pollOptions
