@@ -409,7 +409,7 @@ func InDeltaMapValues(t T, expected, actual any, delta float64, msgAndArgs ...an
 			ev.Interface(),
 			av.Interface(),
 			delta,
-			withContext(fmt.Sprintf("at key %v", k), msgAndArgs)...,
+			elementMessage{label: "at key", position: k, msgAndArgs: msgAndArgs},
 		) {
 			return false
 		}
@@ -458,7 +458,7 @@ func InEpsilonSlice(t T, expected, actual any, epsilon float64, msgAndArgs ...an
 			expectedSlice.Index(i).Interface(),
 			actualSlice.Index(i).Interface(),
 			epsilon,
-			withContext(fmt.Sprintf("at index %d", i), msgAndArgs)...,
+			elementMessage{label: "at index", position: i, msgAndArgs: msgAndArgs},
 		) {
 			return false
 		}

@@ -1076,3 +1076,39 @@ func TestNumberElementMessages(t *testing.T) {
 		}
 	}
 }
+
+// countingStringer counts how many times it is formatted.
+type countingStringer struct{ calls int }
+
+func (s *countingStringer) String() string {
+	s.calls++
+
+	return "formatted"
+}
+
+// TestNumberElementMessagesLazy checks that a message is formatted only when the assertion fails.
+func TestNumberElementMessagesLazy(t *testing.T) {
+	t.Parallel()
+
+	for name, assertion := range map[string]func(t T, last int, msg ...any) bool{
+		"InEpsilonSlice": func(t T, last int, msg ...any) bool {
+			return InEpsilonSlice(t, []int{1, 1, 1}, []int{1, 1, last}, 0.1, msg...)
+		},
+		"InDeltaMapValues": func(t T, last int, msg ...any) bool {
+			return InDeltaMapValues(t, map[int]int{1: 1, 2: 1, 3: 1}, map[int]int{1: 1, 2: 1, 3: last}, 0.1, msg...)
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			arg := new(countingStringer)
+			if !assertion(new(mockT), 1, "%v", arg) || arg.calls != 0 {
+				t.Errorf("expected the assertion to pass without formatting its message, got %d calls", arg.calls)
+			}
+
+			if assertion(new(mockT), 5, "%v", arg) || arg.calls != 1 {
+				t.Errorf("expected the assertion to fail and format its message once, got %d calls", arg.calls)
+			}
+		})
+	}
+}

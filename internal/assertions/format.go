@@ -42,21 +42,27 @@ func truncatingValue(data any) string {
 	return truncatingFormat("%v", data)
 }
 
-// withContext prepends positional context to the caller's message, for an assertion that
-// delegates to another one element by element.
+// elementMessage adds the position of an element to the caller's message.
 //
-// InEpsilonSlice checks each element with InEpsilon, and the failure comes from InEpsilon,
-// which knows the two values but not which element they came from. Passing the context
-// through msgAndArgs keeps the index in the message without dropping what the caller asked
-// to see.
-func withContext(context string, msgAndArgs []any) []any {
-	msgAndArgs, _ = splitArgs(msgAndArgs)
+// InEpsilonSlice checks each element with InEpsilon, which prints the two values, but not their index.
+// It passes an elementMessage as the message of InEpsilon. InDeltaMapValues does the same with InDelta.
+//
+// Fail calls String, so a successful assertion does not format any message.
+type elementMessage struct {
+	label      string // e.g. "at index"
+	position   any
+	msgAndArgs []any
+}
+
+func (m elementMessage) String() string {
+	position := fmt.Sprintf("%s %v", m.label, m.position)
+	msgAndArgs, _ := splitArgs(m.msgAndArgs)
 	caller := messageFromMsgAndArgs(msgAndArgs...)
 	if caller == "" {
-		return []any{context}
+		return position
 	}
 
-	return []any{context + ": " + caller}
+	return position + ": " + caller
 }
 
 // Aligns the provided message so that all lines after the first line start at the same location as the first line.
