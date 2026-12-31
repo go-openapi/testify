@@ -592,7 +592,8 @@ func ErrorNotContains(t T, err error, contains string, msgAndArgs ...any) bool {
 //
 // # Concurrency
 //
-// The condition function is always executed serially by a single goroutine. It is always executed at least once.
+// The condition function is always executed serially by a single goroutine. It is always executed at least once,
+// even if the timeout expires before the first check.
 //
 // It may thus write to variables outside its scope without triggering race conditions.
 //
