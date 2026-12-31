@@ -4,9 +4,11 @@
 package assertions
 
 import (
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
+	"syscall"
 )
 
 // FileExists checks whether a file exists in the given path. It also fails if
@@ -40,7 +42,8 @@ func FileExists(t T, path string, msgAndArgs ...any) bool {
 }
 
 // FileNotExists checks whether a file does not exist in a given path. It fails
-// if the path points to an existing _file_ only.
+// if the path points to an existing _file_ or there is an error when trying to check the file,
+// such as a denied permission.
 //
 // # Usage
 //
@@ -56,9 +59,13 @@ func FileNotExists(t T, path string, msgAndArgs ...any) bool {
 		h.Helper()
 	}
 
-	info, err := os.Lstat(path)
+	info, err := lstat(path, "file")
 	if err != nil {
-		return true
+		if isNotExist(err) {
+			return true
+		}
+
+		return Fail(t, err.Error(), msgAndArgs...)
 	}
 
 	if info.IsDir() {
@@ -99,7 +106,8 @@ func DirExists(t T, path string, msgAndArgs ...any) bool {
 }
 
 // DirNotExists checks whether a directory does not exist in the given path.
-// It fails if the path points to an existing _directory_ only.
+// It fails if the path points to an existing _directory_ or there is an error checking whether it exists,
+// such as a denied permission.
 //
 // # Usage
 //
@@ -115,9 +123,13 @@ func DirNotExists(t T, path string, msgAndArgs ...any) bool {
 		h.Helper()
 	}
 
-	info, err := os.Lstat(path)
+	info, err := lstat(path, "directory")
 	if err != nil {
-		return true
+		if isNotExist(err) {
+			return true
+		}
+
+		return Fail(t, err.Error(), msgAndArgs...)
 	}
 
 	if !info.IsDir() {
@@ -237,6 +249,13 @@ func lstat(path, kind string) (info os.FileInfo, err error) {
 	}
 
 	return info, nil
+}
+
+// isNotExist reports whether the error returned by lstat proves that nothing exists at this path.
+//
+// ENOTDIR is such a proof: a parent of the path is not a directory.
+func isNotExist(err error) bool {
+	return errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENOTDIR)
 }
 
 func isSymlink(path string, info os.FileInfo) (target string, isSymlink bool, err error) {
