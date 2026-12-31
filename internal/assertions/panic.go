@@ -5,6 +5,7 @@ package assertions
 
 import (
 	"fmt"
+	"reflect"
 	"runtime"
 	"runtime/debug"
 )
@@ -40,6 +41,9 @@ func Panics(t T, f func(), msgAndArgs ...any) bool {
 // PanicsWithValue asserts that the code inside the specified function panics,
 // and that the recovered panic value equals the expected panic value.
 //
+// Values are compared with ==, so two pointers or two errors are equal only if they are identical.
+// Values that == cannot compare, such as slices and maps, are compared like [Equal] does.
+//
 // # Usage
 //
 //	assertions.PanicsWithValue(t, "crazy error", func(){ GoCrazy() })
@@ -58,7 +62,7 @@ func PanicsWithValue(t T, expected any, f func(), msgAndArgs ...any) bool {
 	if !funcDidPanic {
 		return Fail(t, fmt.Sprintf("func should panic\n\tPanic value:\t%#v", panicValue), msgAndArgs...)
 	}
-	if panicValue != expected {
+	if !panicValuesAreEqual(expected, panicValue) {
 		return Fail(t, fmt.Sprintf("func should panic with value:\t%#v\n\tPanic value:\t%#v\n\tPanic stack:\t%s", expected, panicValue, panickedStack), msgAndArgs...)
 	}
 
@@ -121,6 +125,16 @@ func NotPanics(t T, f func(), msgAndArgs ...any) bool {
 	}
 
 	return true
+}
+
+// panicValuesAreEqual compares values with ==, or with ObjectsAreEqual when == would panic.
+func panicValuesAreEqual(expected, actual any) bool {
+	// This checks the values, not only their types: a struct may hold a slice in a field of type any.
+	if reflect.ValueOf(expected).Comparable() && reflect.ValueOf(actual).Comparable() {
+		return expected == actual
+	}
+
+	return ObjectsAreEqual(expected, actual)
 }
 
 // didPanic returns true if the function passed to it panics. Otherwise, it returns false.
