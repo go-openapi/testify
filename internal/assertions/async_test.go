@@ -411,3 +411,51 @@ func TestASyncPanicRecovery(t *testing.T) {
 		}
 	})
 }
+
+// TestASyncInvalidArguments checks that invalid arguments fail right away, without polling.
+//
+// The timeout is much longer than the time allowed for the assertion to return.
+func TestASyncInvalidArguments(t *testing.T) {
+	t.Parallel()
+
+	const longTimeout = 4 * time.Second
+
+	for tc := range asyncInvalidArgumentCases(longTimeout) {
+		assertion := tc.assertion
+		tc.assertion = func(mock T) bool {
+			start := time.Now()
+			result := assertion(mock)
+			if elapsed := time.Since(start); elapsed > longTimeout/2 {
+				t.Errorf("%s: expected an immediate failure, but it took %s", tc.name, elapsed)
+			}
+
+			return result
+		}
+		t.Run(tc.name, runFailCase(tc))
+	}
+}
+
+func asyncInvalidArgumentCases(timeout time.Duration) iter.Seq[failCase] {
+	const wantTick = "tick must be positive, got "
+	cases := make([]failCase, 0, 8)
+
+	for _, tick := range []time.Duration{0, -1} {
+		want := wantTick + tick.String()
+		cases = append(cases,
+			failCase{name: "Eventually/tick " + tick.String(), wantError: want, assertion: func(t T) bool {
+				return Eventually(t, func() bool { return true }, timeout, tick)
+			}},
+			failCase{name: "Never/tick " + tick.String(), wantError: want, assertion: func(t T) bool {
+				return Never(t, func() bool { return false }, timeout, tick)
+			}},
+			failCase{name: "Consistently/tick " + tick.String(), wantError: want, assertion: func(t T) bool {
+				return Consistently(t, func() bool { return true }, timeout, tick)
+			}},
+			failCase{name: "EventuallyWith/tick " + tick.String(), wantError: want, assertion: func(t T) bool {
+				return EventuallyWith(t, func(*CollectT) {}, timeout, tick)
+			}},
+		)
+	}
+
+	return slices.Values(cases)
+}

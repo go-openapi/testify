@@ -27,6 +27,8 @@ import (
 // For long-running conditions to be interrupted early, check [testing.T.Context]
 // which is cancelled on test failure.
 //
+// [Eventually] fails immediately if tick is not positive. So do the other async assertions.
+//
 // # Usage
 //
 //	assertions.Eventually(t, func() bool { return true }, time.Second, 10*time.Millisecond)
@@ -416,6 +418,10 @@ func eventuallyWithT[C CollectibleConditioner](t T, collectCondition C, timeout 
 func runPoller(t T, p *conditionPoller, cond func(context.Context) error, timeout, tick time.Duration, wantsBubble bool, msgAndArgs ...any) bool {
 	if h, ok := t.(H); ok {
 		h.Helper()
+	}
+
+	if tick <= 0 {
+		return Fail(t, fmt.Sprintf("tick must be positive, got %v", tick), msgAndArgs...)
 	}
 
 	var success bool

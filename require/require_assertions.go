@@ -638,6 +638,8 @@ func ErrorNotContains(t T, err error, contains string, msgAndArgs ...any) {
 // For long-running conditions to be interrupted early, check [testing.T.Context]
 // which is cancelled on test failure.
 //
+// [Eventually] fails immediately if tick is not positive. So do the other async assertions.
+//
 // # Usage
 //
 //	assertions.Eventually(t, func() bool { return true }, time.Second, 10*time.Millisecond)
