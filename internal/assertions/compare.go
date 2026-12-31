@@ -381,6 +381,10 @@ func compareTwoValues(t T, e1 any, e2 any, allowedComparesResults []compareResul
 
 	result, isComparable := compare(e1, e2, e1Kind)
 	if !isComparable {
+		if reflect.TypeOf(e1) != reflect.TypeOf(e2) {
+			return Fail(t, fmt.Sprintf(`Can not compare type "%T" with type "%T"`, e1, e2), msgAndArgs...)
+		}
+
 		return Fail(t, fmt.Sprintf(`Can not compare type "%T"`, e1), msgAndArgs...)
 	}
 
@@ -483,7 +487,8 @@ func compare(obj1, obj2 any, kind reflect.Kind) (compareResult, bool) {
 
 func compareStruct(obj1, obj2 any, obj1Value, obj2Value reflect.Value) (compareResult, bool) {
 	// all structs enter here. We're not interested in most types.
-	if !obj1Value.CanConvert(reflect.TypeFor[time.Time]()) {
+	timeType := reflect.TypeFor[time.Time]()
+	if !obj1Value.CanConvert(timeType) || !obj2Value.CanConvert(timeType) {
 		return compareEqual, false
 	}
 
@@ -496,7 +501,8 @@ func compareStruct(obj1, obj2 any, obj1Value, obj2Value reflect.Value) (compareR
 
 func compareSlice(obj1, obj2 any, obj1Value, obj2Value reflect.Value) (compareResult, bool) {
 	// we only care about the []byte type.
-	if !obj1Value.CanConvert(reflect.TypeFor[[]byte]()) {
+	bytesType := reflect.TypeFor[[]byte]()
+	if !obj1Value.CanConvert(bytesType) || !obj2Value.CanConvert(bytesType) {
 		return compareEqual, false
 	}
 
