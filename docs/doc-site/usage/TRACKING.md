@@ -34,6 +34,11 @@ We continue to monitor and selectively adopt changes from the upstream repositor
 - ✅ [#2004] - deterministic diffs for maps with array keys in unexported fields
 - ✅ [#2016] - unchanged entries of a map, slice or array stay out of the diff
 - ✅ [#2026], [#2027] - TinyGo support in spew
+- ✅ [#1972], [#1998], [#2011], [#1978] - no more false passes in `EqualExportedValues`, `ElementsMatch`, `HTTPBodyContains` and `WithinDuration`
+- ✅ [#1963], [#1976], [#1982], [#2010] - no more panics in `Greater`, `Less`, `Subset`, `InDeltaMapValues` and `PanicsWithValue`
+- ✅ [#1946], [#1968] - cyclic pointers in `EqualExportedValues`
+- ✅ [#1959], [#1988], [#1997], [#2031] - status ranges and URL queries in HTTP assertions
+- ✅ [#1287], [#1977], [#1994], [#1995], [#2002], [#2024], [#2030] - clearer failure messages
 
 ### Superseded by Our Implementation
 - ✅ [#1801] - Error message on large collections for `Len`
@@ -46,7 +51,7 @@ We continue to monitor and selectively adopt changes from the upstream repositor
 [#1830]: https://github.com/stretchr/testify/pull/1830
 [#1824]: https://github.com/stretchr/testify/pull/1824
 
-**Review frequency**: Quarterly (last review: August 2026, next review: November 2026)
+**Review frequency**: Quarterly (last review: December 2026, next review: March 2027)
 
 ---
 [#1223]: https://github.com/stretchr/testify/pull/1223
@@ -204,9 +209,35 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 | Reference | Type | Summary | Status |
 |-----------|------|---------|--------|
 | [#1576] | Issue/PR | `EqualValues` assertion | 🔍 Monitoring [#1863]- Wrong equality when comparing float32 and float64|
-| [#1945] | PR | `Must` helper | 🔍 Monitoring [#1945]- Syntactic sugar to hand a value directly when no error |
+| [#1215] | Issue | Use `String()` in failure messages | 🔍 Monitoring - would change the output for every type that implements `fmt.Stringer` |
+| [#1353] | PR | `PanicsWithErrorIs` assertion | 🔍 Monitoring - `PanicsWithError` compares the text of the error only |
+| [#1563] | PR | Declare the `*AssertionFunc` types as aliases | 🔍 Monitoring - merged upstream. Ours are defined types |
+| [#1654] | Issue | `Never` passes when no check completes before the timeout | 🔍 Monitoring - reproduced. The fix would make passing tests fail |
+| [#1759] | Issue | Document that `Zero` ignores the `IsZero` method | 🔍 Monitoring - documentation only |
+| [#1910] | PR | Continuous fuzzing with OSS-Fuzz | 🔍 Monitoring - our CI already runs fuzz tests |
+| [#1928] | PR | Compare nested slices in any order | 🔍 Monitoring - closed upstream |
+| [#1929] | PR | `Comparer` interface to customize `Equal` | 🔍 Monitoring - closed upstream |
+| [#1930] | PR | Make `file:line` a link in more IDEs | 🔍 Monitoring - adds a space before the file name in error traces |
+| [#1960] | PR | Show a diff when `ElementsMatch` has one unmatched pair of structs | 🔍 Monitoring |
+| [#1969] | PR | Compare JSON numbers without rounding | 🔍 Monitoring - reproduced: `JSONEq` passes on `9007199254740992` and `9007199254740993`. `JSONEqOrdered` is not affected |
+| [#2005] | PR | Upgrade to `go.yaml.in/yaml/v4` | 🔍 Monitoring - `enable/yaml` uses `yaml/v3` |
+| [#2028] | PR | Document custom helpers in `EventuallyWithT` | 🔍 Monitoring - documentation only |
+| [#2033] | PR | Document how `Equal`, `EqualValues` and `Exactly` compare types | 🔍 Monitoring - documentation only |
 
-[#1945]: https://github.com/stretchr/testify/pull/1945
+[#1215]: https://github.com/stretchr/testify/issues/1215
+[#1353]: https://github.com/stretchr/testify/pull/1353
+[#1563]: https://github.com/stretchr/testify/pull/1563
+[#1654]: https://github.com/stretchr/testify/issues/1654
+[#1759]: https://github.com/stretchr/testify/issues/1759
+[#1910]: https://github.com/stretchr/testify/pull/1910
+[#1928]: https://github.com/stretchr/testify/pull/1928
+[#1929]: https://github.com/stretchr/testify/pull/1929
+[#1930]: https://github.com/stretchr/testify/pull/1930
+[#1960]: https://github.com/stretchr/testify/pull/1960
+[#1969]: https://github.com/stretchr/testify/pull/1969
+[#2005]: https://github.com/stretchr/testify/pull/2005
+[#2028]: https://github.com/stretchr/testify/pull/2028
+[#2033]: https://github.com/stretchr/testify/pull/2033
 
 ### Informational (Not Implemented)
 
@@ -216,8 +247,14 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 | [#1308] | PR | Comprehensive refactor with generic type parameters | ℹ️ Draft for v2.0.0 upstream - We took a different approach with the same objective |
 | [#1591], [#1601] | PR + Issue | `NoFieldIsZero` recursive zero-value assertion | ⛔ **Won't do** - Considered and prototyped (2026-04-26). Same conclusion as upstream maintainers: semantics is too ambiguous (map keys, []byte, pointer targets, unexported fields, cycles, time.Time-style smart-zero types) and overlaps too heavily with [Equal](...) for legitimate use cases. Each pitfall fix adds a knob; full version is a struct validator, not an assertion. |
 | [#1776] | Issue | `require` doc-comment examples call functions that return no value | ℹ️ Same defect in our generated API pages, found and fixed independently: the signature tables listed a `bool` return for every `require` row. Nothing to adopt. |
+| [#1934] | PR | Compare equivalent YAML numbers | ℹ️ Closed upstream. Not adopted: an integer and a float, such as `1` and `1.0`, are different values. |
+| [#1945] | PR | `Must` helper | ⛔ **Won't do** - Prototyped (2026-09-07). After a failure, `assert.Must` would return a zero value and the test would continue with it, so only `require` could offer it. The gain is too small to justify this asymmetry. |
+| [#1989] | PR | Compare the targets of two `atomic.Pointer` in `Equal` | ⛔ **Won't do** - A special case for a single type of the standard library. |
 | [#1862] | Issue | `CollectT` redesign / `testing.TB` interop | ⛔ **Won't do (for now)** - Studied in depth (2026-04-17). All four design options (interface widening, embedding `*testing.T`, opt-in `CollectTB` wrapper, `CollectT`-as-interface) carry visible costs; Go's `testing.TB.private()` blocks any clean proxy. Workaround for affected users is a 3-line per-helper adapter. Revisit if traction warrants the breaking churn. |
 
+[#1934]: https://github.com/stretchr/testify/pull/1934
+[#1945]: https://github.com/stretchr/testify/pull/1945
+[#1989]: https://github.com/stretchr/testify/pull/1989
 [#1147]: https://github.com/stretchr/testify/issues/1147
 [#1776]: https://github.com/stretchr/testify/issues/1776
 [#1308]: https://github.com/stretchr/testify/pull/1308
@@ -231,15 +268,57 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 [#1863]: https://github.com/stretchr/testify/pull/1863
 [#2030]: https://github.com/stretchr/testify/pull/2030
 
+### Checked, Not Affected
+
+We checked these against our code, and found nothing to fix.
+
+| Reference | Type | Summary | Our Behavior |
+|-----------|------|---------|--------------|
+| [#810] | Issue | `HTTPSuccess` sends a nil body | `HTTPSuccess` sends `http.NoBody` |
+| [#1832] | Issue | `New` is not documented | `New` is documented, with its options |
+| [#1892] | Issue | Retract the module `github.com/stretchrcom/testify` | We don't use this path |
+| [#1893], [#1919] | PR | Document goroutines and `FailNow` in `EventuallyWithT` | `EventuallyWith` documents both |
+| [#1961], [#2000] | PR | `InDeltaSlice` ignores a length mismatch | `InDeltaSlice` fails and shows both lengths |
+| [#1962] | PR | `Positive` and `Negative` on nil | Both fail without a panic |
+| [#1967] | PR | `InDelta` accepts a NaN delta | `InDelta` and `InDeltaT` reject NaN |
+| [#1973], [#2021] | PR | `Empty` on a pointer to an interface | Fixed with [#1955] |
+| [#1974] | PR | `Regexp` panics on a typed nil | `Regexp` and `NotRegexp` fail with "regexp must not be nil" |
+| [#1975] | PR | `EqualValues` wraps negative integers | `int64(-1)` differs from `uint64(math.MaxUint64)` |
+| [#1980] | PR | Nil condition in `Eventually` and `Never` | Fixed with [#1970] |
+| [#1987] | PR | Order assertions on a nil collection | They fail with "object &lt;nil&gt; is not an ordered collection" |
+| [#2008] | PR | Format of the generated examples | Our format variants carry no usage example |
+| [#2013] | PR | Repeated words in the comments of spew | Our comments don't repeat them |
+| [#2032] | PR | Nil interfaces in `EqualExportedValues` | Nil interfaces compare correctly |
+
+[#810]: https://github.com/stretchr/testify/issues/810
+[#1832]: https://github.com/stretchr/testify/issues/1832
+[#1892]: https://github.com/stretchr/testify/issues/1892
+[#1893]: https://github.com/stretchr/testify/pull/1893
+[#1919]: https://github.com/stretchr/testify/pull/1919
+[#1961]: https://github.com/stretchr/testify/pull/1961
+[#1962]: https://github.com/stretchr/testify/pull/1962
+[#1967]: https://github.com/stretchr/testify/pull/1967
+[#1973]: https://github.com/stretchr/testify/pull/1973
+[#1974]: https://github.com/stretchr/testify/pull/1974
+[#1975]: https://github.com/stretchr/testify/pull/1975
+[#1980]: https://github.com/stretchr/testify/pull/1980
+[#1987]: https://github.com/stretchr/testify/pull/1987
+[#2000]: https://github.com/stretchr/testify/pull/2000
+[#2008]: https://github.com/stretchr/testify/pull/2008
+[#2013]: https://github.com/stretchr/testify/pull/2013
+[#2021]: https://github.com/stretchr/testify/pull/2021
+[#2032]: https://github.com/stretchr/testify/pull/2032
+
 ### Summary Statistics
 
 | Category | Count |
 |----------|-------|
 | **Implemented/Merged** | 57 |
 | **Superseded** | 6 |
-| **Monitoring** | 2 |
-| **Informational** | 5 |
-| **Total Processed** | 70 |
+| **Monitoring** | 15 |
+| **Informational** | 8 |
+| **Not Affected** | 15 |
+| **Total Processed** | 101 |
 
 **Note**: This fork maintains an active relationship with upstream, regularly reviewing new PRs and issues. The quarterly review process ensures we stay informed about upstream developments while maintaining our architectural independence.
 
