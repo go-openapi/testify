@@ -4,6 +4,7 @@
 package assertions
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"iter"
@@ -136,9 +137,9 @@ func TestASyncEventuallyWith(t *testing.T) {
 		if EventuallyWith(mock, cond, testTimeout, time.Nanosecond) {
 			t.Error("expected EventuallyWith to return false")
 		}
-		const expectedErrors = 3
+		const expectedErrors = 2
 		if len(mock.errors) != expectedErrors {
-			t.Errorf("expected %d errors (1 from condition, 2 from Eventually), got %d", expectedErrors, len(mock.errors))
+			t.Errorf("expected %d errors (1 from condition, 1 from Eventually), got %d", expectedErrors, len(mock.errors))
 		}
 	})
 }
@@ -410,4 +411,108 @@ func TestASyncPanicRecovery(t *testing.T) {
 			t.Error("expected errors.Is to detect errConditionPanicked sentinel")
 		}
 	})
+}
+
+// TestASyncInvalidArguments checks that invalid arguments fail right away, without polling.
+//
+// The timeout is much longer than the time allowed for the assertion to return.
+func TestASyncInvalidArguments(t *testing.T) {
+	t.Parallel()
+
+	const longTimeout = 4 * time.Second
+
+	for tc := range asyncInvalidArgumentCases(longTimeout) {
+		assertion := tc.assertion
+		tc.assertion = func(mock T) bool {
+			start := time.Now()
+			result := assertion(mock)
+			if elapsed := time.Since(start); elapsed > longTimeout/2 {
+				t.Errorf("%s: expected an immediate failure, but it took %s", tc.name, elapsed)
+			}
+
+			return result
+		}
+		t.Run(tc.name, runFailCase(tc))
+	}
+}
+
+func asyncInvalidArgumentCases(timeout time.Duration) iter.Seq[failCase] {
+	const (
+		wantTimeout = "timeout must be positive, got "
+		wantTick    = "tick must be positive, got "
+		wantNil     = "condition must not be nil"
+	)
+	cases := make([]failCase, 0, 36)
+
+	for _, invalid := range []time.Duration{0, -1} {
+		want := wantTimeout + invalid.String()
+		cases = append(cases,
+			invalidTimeoutCase("Eventually/func() bool", want, Eventually, func() bool { return true }, invalid),
+			invalidTimeoutCase("Eventually/WithSynctest", want, Eventually, WithSynctest(func() bool { return true }), invalid),
+			invalidTimeoutCase("Never/func() bool", want, Never, func() bool { return false }, invalid),
+			invalidTimeoutCase("Never/WithSynctest", want, Never, WithSynctest(func() bool { return false }), invalid),
+			invalidTimeoutCase("Consistently/func() bool", want, Consistently, func() bool { return true }, invalid),
+			invalidTimeoutCase("Consistently/WithSynctest", want, Consistently, WithSynctest(func() bool { return true }), invalid),
+			invalidTimeoutCase("EventuallyWith/func(*CollectT)", want, EventuallyWith, func(*CollectT) {}, invalid),
+			invalidTimeoutCase("EventuallyWith/WithSynctestCollect", want, EventuallyWith, WithSynctestCollect(func(*CollectT) {}), invalid),
+		)
+	}
+
+	for _, tick := range []time.Duration{0, -1} {
+		want := wantTick + tick.String()
+		cases = append(cases,
+			failCase{name: "Eventually/tick " + tick.String(), wantError: want, assertion: func(t T) bool {
+				return Eventually(t, func() bool { return true }, timeout, tick)
+			}},
+			failCase{name: "Never/tick " + tick.String(), wantError: want, assertion: func(t T) bool {
+				return Never(t, func() bool { return false }, timeout, tick)
+			}},
+			failCase{name: "Consistently/tick " + tick.String(), wantError: want, assertion: func(t T) bool {
+				return Consistently(t, func() bool { return true }, timeout, tick)
+			}},
+			failCase{name: "EventuallyWith/tick " + tick.String(), wantError: want, assertion: func(t T) bool {
+				return EventuallyWith(t, func(*CollectT) {}, timeout, tick)
+			}},
+		)
+	}
+
+	return slices.Values(append(cases,
+		nilConditionCase("Eventually/nil func() bool", wantNil, Eventually[func() bool], timeout),
+		nilConditionCase("Eventually/nil func(context.Context) error", wantNil, Eventually[func(context.Context) error], timeout),
+		nilConditionCase("Eventually/nil WithSynctest", wantNil, Eventually[WithSynctest], timeout),
+		nilConditionCase("Eventually/nil WithSynctestContext", wantNil, Eventually[WithSynctestContext], timeout),
+		nilConditionCase("Never/nil func() bool", wantNil, Never[func() bool], timeout),
+		nilConditionCase("Never/nil WithSynctest", wantNil, Never[WithSynctest], timeout),
+		nilConditionCase("Consistently/nil func() bool", wantNil, Consistently[func() bool], timeout),
+		nilConditionCase("Consistently/nil func(context.Context) error", wantNil, Consistently[func(context.Context) error], timeout),
+		nilConditionCase("EventuallyWith/nil func(*CollectT)", wantNil, EventuallyWith[func(*CollectT)], timeout),
+		nilConditionCase("EventuallyWith/nil func(context.Context, *CollectT)", wantNil, EventuallyWith[func(context.Context, *CollectT)], timeout),
+		nilConditionCase("EventuallyWith/nil WithSynctestCollect", wantNil, EventuallyWith[WithSynctestCollect], timeout),
+		nilConditionCase("EventuallyWith/nil WithSynctestCollectContext", wantNil, EventuallyWith[WithSynctestCollectContext], timeout),
+	))
+}
+
+// invalidTimeoutCase calls an async assertion with a condition that meets the expectation, and an invalid timeout.
+func invalidTimeoutCase[C any](
+	name, want string,
+	assertion func(T, C, time.Duration, time.Duration, ...any) bool,
+	condition C,
+	timeout time.Duration,
+) failCase {
+	return failCase{name: name + "/timeout " + timeout.String(), wantError: want, assertion: func(t T) bool {
+		return assertion(t, condition, timeout, testTick)
+	}}
+}
+
+// nilConditionCase calls an async assertion with the nil value of its condition type.
+func nilConditionCase[C any](
+	name, want string,
+	assertion func(T, C, time.Duration, time.Duration, ...any) bool,
+	timeout time.Duration,
+) failCase {
+	return failCase{name: name, wantError: want, assertion: func(t T) bool {
+		var condition C
+
+		return assertion(t, condition, timeout, testTick)
+	}}
 }

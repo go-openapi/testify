@@ -420,7 +420,7 @@ func main() {
 |--|--|
 | [`assertions.Consistently[C Conditioner](t T, condition C, timeout time.Duration, tick time.Duration, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#Consistently) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#Consistently](https://github.com/go-openapi/testify/blob/master/internal/assertions/async.go#L229)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#Consistently](https://github.com/go-openapi/testify/blob/master/internal/assertions/async.go#L233)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -436,6 +436,9 @@ but waits for the current condition execution to finish before returning.
 
 For long-running conditions to be interrupted early, check [testing.T.Context](https://pkg.go.dev/testing#T.Context)
 which is cancelled on test failure.
+
+[Eventually](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Eventually) fails immediately if condition is nil, or if timeout or tick is not positive.
+So do the other async assertions.
 
 #### Alternative condition signature
 
@@ -469,7 +472,8 @@ The semantics of the three available async assertions read as follows.
 
 #### Concurrency
 
-The condition function is always executed serially by a single goroutine. It is always executed at least once.
+The condition function is always executed serially by a single goroutine. It is always executed at least once,
+even if the timeout expires before the first check.
 
 It may thus write to variables outside its scope without triggering race conditions.
 
@@ -946,7 +950,7 @@ func main() {
 |--|--|
 | [`assertions.Eventually[C Conditioner](t T, condition C, timeout time.Duration, tick time.Duration, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#Eventually) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#Eventually](https://github.com/go-openapi/testify/blob/master/internal/assertions/async.go#L105)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#Eventually](https://github.com/go-openapi/testify/blob/master/internal/assertions/async.go#L109)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -1001,14 +1005,14 @@ real I/O in the condition, requires [*testing.T]).
 {{< tabs >}}
 {{% tab title="Usage" %}}
 ```go
-	externalValue := false
+	var externalValue atomic.Bool
 	go func() {
 		time.Sleep(8*time.Second)
-		externalValue = true
+		externalValue.Store(true)
 	}()
 	assertions.EventuallyWith(t, func(c *assertions.CollectT) {
 		// add assertions as needed; any assertion failure will fail the current tick
-		assertions.True(c, externalValue, "expected 'externalValue' to be true")
+		assertions.True(c, externalValue.Load(), "expected 'externalValue' to be true")
 	},
 	10*time.Second,
 	1*time.Second,
@@ -1197,7 +1201,7 @@ func main() {
 |--|--|
 | [`assertions.EventuallyWith[C CollectibleConditioner](t T, condition C, timeout time.Duration, tick time.Duration, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#EventuallyWith) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#EventuallyWith](https://github.com/go-openapi/testify/blob/master/internal/assertions/async.go#L306)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#EventuallyWith](https://github.com/go-openapi/testify/blob/master/internal/assertions/async.go#L310)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -1501,7 +1505,7 @@ func main() {
 |--|--|
 | [`assertions.Never[C NeverConditioner](t T, condition C, timeout time.Duration, tick time.Duration, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#Never) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#Never](https://github.com/go-openapi/testify/blob/master/internal/assertions/async.go#L163)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#Never](https://github.com/go-openapi/testify/blob/master/internal/assertions/async.go#L167)
 {{% /tab %}}
 {{< /tabs >}}
 

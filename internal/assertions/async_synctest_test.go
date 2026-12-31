@@ -326,6 +326,7 @@ func dualEventuallyTimeoutOnSlowCondition(t *testing.T) {
 	if Eventually(mock, cond, time.Millisecond, time.Microsecond) {
 		t.Error("expected Eventually to return false on timeout")
 	}
+	expectSingleError(t, mock, "condition never satisfied in time: the last check succeeded after the deadline")
 }
 
 func dualEventuallyTimeoutOnParentCancellation(t *testing.T) {
@@ -344,28 +345,20 @@ func dualEventuallyTimeoutOnParentCancellation(t *testing.T) {
 		t.Error("expected Eventually to return false when parent context is cancelled")
 	}
 
-	// Flattened from the original nested t.Run: nested subtests are forbidden
-	// inside a synctest bubble. These assertions verify that the reported
-	// errors include both the context-cancellation cause and the
-	// "never satisfied" marker.
-	if len(mock.errors) != 2 {
-		t.Errorf("expected 2 error messages (1 for context canceled, 1 for never satisfied), got %d", len(mock.errors))
+	expectSingleError(t, mock, "condition never satisfied", "context canceled")
+}
+
+// expectSingleError checks that the mock captured exactly one error, which contains all the wanted strings.
+func expectSingleError(t *testing.T, mock *errorsCapturingT, wants ...string) {
+	t.Helper()
+
+	if len(mock.errors) != 1 {
+		t.Fatalf("expected exactly 1 error, got %d: %v", len(mock.errors), mock.errors)
 	}
-	var hasContextCancelled, hasFailedCondition bool
-	for _, err := range mock.errors {
-		msg := err.Error()
-		switch {
-		case strings.Contains(msg, "context canceled"):
-			hasContextCancelled = true
-		case strings.Contains(msg, "never satisfied"):
-			hasFailedCondition = true
+	for _, want := range wants {
+		if msg := mock.errors[0].Error(); !strings.Contains(msg, want) {
+			t.Errorf("expected error to contain %q, got: %s", want, msg)
 		}
-	}
-	if !hasContextCancelled {
-		t.Error("expected a context cancelled error")
-	}
-	if !hasFailedCondition {
-		t.Error("expected a condition never satisfied error")
 	}
 }
 
@@ -442,6 +435,7 @@ func dualPollCaseBadBeforeFirstTick(c pollUntilTimeoutCase) func(*testing.T) {
 		if c.assertion(mock, func() bool { return badValue }, testTimeout, time.Second) {
 			t.Errorf("expected %s to return false", c.name)
 		}
+		expectSingleError(t, mock, "condition ")
 	}
 }
 
@@ -457,6 +451,7 @@ func dualPollCaseParentCancelled(c pollUntilTimeoutCase) func(*testing.T) {
 		if c.assertion(mock, cond, testTimeout, time.Second) {
 			t.Errorf("expected %s to return false when parent context is cancelled", c.name)
 		}
+		expectSingleError(t, mock, "polling interrupted before the timeout: context canceled")
 	}
 }
 
@@ -499,13 +494,13 @@ func dualEventuallyWithCompleteFalse(t *testing.T) {
 		t.Error("expected EventuallyWith to return false")
 	}
 
-	// Real-time path has scheduler jitter; synctest path is exact.
-	// Both paths fall within this tolerance.
-	const expectedErrors = 4
-	if len(mock.errors) < expectedErrors-1 || len(mock.errors) > expectedErrors {
-		t.Errorf("expected %d errors (2 from condition, 2 from Eventually), got %d", expectedErrors, len(mock.errors))
+	const expectedErrors = 3
+	if len(mock.errors) != expectedErrors {
+		t.Errorf("expected %d errors (2 from condition, 1 from Eventually), got %d", expectedErrors, len(mock.errors))
 	}
 
+	// Real-time path has scheduler jitter; synctest path is exact.
+	// Both paths fall within this tolerance.
 	expectedCalls := int(testTimeout / testTick)
 	if counter < expectedCalls-2 || counter > expectedCalls+1 {
 		t.Errorf("expected %d calls, got %d", expectedCalls, counter)
@@ -553,9 +548,9 @@ func dualEventuallyWithFailLatest(t *testing.T) {
 	if EventuallyWith(mock, cond, testTimeout, testTick) {
 		t.Error("expected EventuallyWith to return false")
 	}
-	const expectedErrors = 3
+	const expectedErrors = 2
 	if len(mock.errors) != expectedErrors {
-		t.Errorf("expected %d errors (1 from condition, 2 from Eventually), got %d", expectedErrors, len(mock.errors))
+		t.Errorf("expected %d errors (1 from condition, 1 from Eventually), got %d", expectedErrors, len(mock.errors))
 	}
 }
 
@@ -906,5 +901,77 @@ func TestSynctest_SlowConditionNoLeak(t *testing.T) {
 	}
 	if elapsed := time.Since(start); elapsed > 1*time.Second {
 		t.Errorf("expected fake-time sleeps to cost no real time, took %s", elapsed)
+	}
+}
+
+// TestASyncDualPath_RunsAtLeastOnce checks that the condition runs once,
+// even when the timeout has expired or the parent context is cancelled before the first check.
+func TestASyncDualPath_RunsAtLeastOnce(t *testing.T) {
+	t.Parallel()
+
+	// Several attempts, because the outcome of a race between the first check and the deadline is random.
+	const attempts = 20
+
+	for name, assertion := range runsAtLeastOnceCases() {
+		for _, timeout := range []time.Duration{1, time.Microsecond} {
+			runDualPath(t, fmt.Sprintf("%s with timeout %v", name, timeout), func(t *testing.T) {
+				for range attempts {
+					if runs := assertion(new(errorsCapturingT), timeout); runs != 1 {
+						t.Fatalf("expected the condition to run once, got %d", runs)
+					}
+				}
+			})
+		}
+
+		runDualPath(t, name+" with a cancelled parent", func(t *testing.T) {
+			parentCtx, cancel := context.WithCancel(context.WithoutCancel(t.Context()))
+			cancel()
+
+			for range attempts {
+				mock := new(errorsCapturingT).WithContext(parentCtx)
+				if runs := assertion(mock, testTimeout); runs != 1 {
+					t.Fatalf("expected the condition to run once, got %d", runs)
+				}
+				if len(mock.errors) == 0 {
+					t.Fatal("expected a failure when the parent context is cancelled")
+				}
+			}
+		})
+	}
+}
+
+// runsAtLeastOnceCases returns functions that call an assertion, then return how many times its condition ran.
+//
+// No condition stops the polling, so only the timeout or the parent context does.
+func runsAtLeastOnceCases() map[string]func(T, time.Duration) int {
+	return map[string]func(T, time.Duration) int{
+		"Eventually(func() bool)": func(t T, timeout time.Duration) (runs int) {
+			Eventually(t, func() bool { runs++; return false }, timeout, time.Hour)
+			return runs
+		},
+		"Eventually(func(context.Context) error)": func(t T, timeout time.Duration) (runs int) {
+			Eventually(t, func(context.Context) error { runs++; return errors.New("not yet") }, timeout, time.Hour)
+			return runs
+		},
+		"Never(func() bool)": func(t T, timeout time.Duration) (runs int) {
+			Never(t, func() bool { runs++; return false }, timeout, time.Hour)
+			return runs
+		},
+		"Consistently(func() bool)": func(t T, timeout time.Duration) (runs int) {
+			Consistently(t, func() bool { runs++; return true }, timeout, time.Hour)
+			return runs
+		},
+		"Consistently(func(context.Context) error)": func(t T, timeout time.Duration) (runs int) {
+			Consistently(t, func(context.Context) error { runs++; return nil }, timeout, time.Hour)
+			return runs
+		},
+		"EventuallyWith(func(*CollectT))": func(t T, timeout time.Duration) (runs int) {
+			EventuallyWith(t, func(c *CollectT) { runs++; c.Errorf("not yet") }, timeout, time.Hour)
+			return runs
+		},
+		"EventuallyWith(func(context.Context, *CollectT))": func(t T, timeout time.Duration) (runs int) {
+			EventuallyWith(t, func(_ context.Context, c *CollectT) { runs++; c.Errorf("not yet") }, timeout, time.Hour)
+			return runs
+		},
 	}
 }

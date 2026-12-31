@@ -638,6 +638,9 @@ func ErrorNotContains(t T, err error, contains string, msgAndArgs ...any) {
 // For long-running conditions to be interrupted early, check [testing.T.Context]
 // which is cancelled on test failure.
 //
+// [Eventually] fails immediately if condition is nil, or if timeout or tick is not positive.
+// So do the other async assertions.
+//
 // # Usage
 //
 //	assertions.Eventually(t, func() bool { return true }, time.Second, 10*time.Millisecond)
@@ -674,7 +677,8 @@ func ErrorNotContains(t T, err error, contains string, msgAndArgs ...any) {
 //
 // # Concurrency
 //
-// The condition function is always executed serially by a single goroutine. It is always executed at least once.
+// The condition function is always executed serially by a single goroutine. It is always executed at least once,
+// even if the timeout expires before the first check.
 //
 // It may thus write to variables outside its scope without triggering race conditions.
 //
@@ -748,15 +752,15 @@ func Eventually[C Conditioner](t T, condition C, timeout time.Duration, tick tim
 //
 // # Usage
 //
-//	externalValue := false
+//	var externalValue atomic.Bool
 //	go func() {
 //		time.Sleep(8*time.Second)
-//		externalValue = true
+//		externalValue.Store(true)
 //	}()
 //
 //	assertions.EventuallyWith(t, func(c *assertions.CollectT) {
 //		// add assertions as needed; any assertion failure will fail the current tick
-//		assertions.True(c, externalValue, "expected 'externalValue' to be true")
+//		assertions.True(c, externalValue.Load(), "expected 'externalValue' to be true")
 //	},
 //	10*time.Second,
 //	1*time.Second,

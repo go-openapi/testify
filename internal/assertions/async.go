@@ -27,6 +27,9 @@ import (
 // For long-running conditions to be interrupted early, check [testing.T.Context]
 // which is cancelled on test failure.
 //
+// [Eventually] fails immediately if condition is nil, or if timeout or tick is not positive.
+// So do the other async assertions.
+//
 // # Usage
 //
 //	assertions.Eventually(t, func() bool { return true }, time.Second, 10*time.Millisecond)
@@ -63,7 +66,8 @@ import (
 //
 // # Concurrency
 //
-// The condition function is always executed serially by a single goroutine. It is always executed at least once.
+// The condition function is always executed serially by a single goroutine. It is always executed at least once,
+// even if the timeout expires before the first check.
 //
 // It may thus write to variables outside its scope without triggering race conditions.
 //
@@ -257,15 +261,15 @@ func Consistently[C Conditioner](t T, condition C, timeout time.Duration, tick t
 //
 // # Usage
 //
-//	externalValue := false
+//	var externalValue atomic.Bool
 //	go func() {
 //		time.Sleep(8*time.Second)
-//		externalValue = true
+//		externalValue.Store(true)
 //	}()
 //
 //	assertions.EventuallyWith(t, func(c *assertions.CollectT) {
 //		// add assertions as needed; any assertion failure will fail the current tick
-//		assertions.True(c, externalValue, "expected 'externalValue' to be true")
+//		assertions.True(c, externalValue.Load(), "expected 'externalValue' to be true")
 //	},
 //	10*time.Second,
 //	1*time.Second,
@@ -362,6 +366,9 @@ func eventuallyWithT[C CollectibleConditioner](t T, collectCondition C, timeout 
 	var lastCollectedErrors []error
 	var cancelFunc func() // will be set by pollCondition via onSetup
 	wantsBubble, fn := makeCollectibleCondition(collectCondition)
+	if fn == nil {
+		return Fail(t, nilConditionMessage, msgAndArgs...)
+	}
 
 	condition := func(ctx context.Context) (err error) {
 		collector := new(CollectT).withCancelFunc(cancelFunc)
@@ -383,6 +390,10 @@ func eventuallyWithT[C CollectibleConditioner](t T, collectCondition C, timeout 
 	}
 
 	copyCollected := func(tt T) {
+		if h, ok := tt.(H); ok {
+			h.Helper()
+		}
+
 		for _, err := range lastCollectedErrors {
 			tt.Errorf("%v", err)
 		}
@@ -405,22 +416,47 @@ func eventuallyWithT[C CollectibleConditioner](t T, collectCondition C, timeout 
 // When `wantsBubble` is true but `t` is not a `*testing.T` (e.g. a mock or
 // [CollectT]), the call silently falls back to real-time polling. The
 // synctest bubble requires a real `*testing.T`.
+//
+// Failures are always reported on t, by the goroutine that called the assertion.
+// Reporting on the inner [*testing.T] of a bubble would lose the location of the caller,
+// and [synctest.Test] would then stop the test with FailNow, even for a non-fatal assertion.
 func runPoller(t T, p *conditionPoller, cond func(context.Context) error, timeout, tick time.Duration, wantsBubble bool, msgAndArgs ...any) bool {
 	if h, ok := t.(H); ok {
 		h.Helper()
 	}
 
-	testingT, canBubble := t.(*testing.T)
-	if !wantsBubble || !canBubble {
-		return p.pollCondition(t, cond, timeout, tick, msgAndArgs...)
+	if cond == nil {
+		return Fail(t, nilConditionMessage, msgAndArgs...)
 	}
 
-	var result bool
-	synctest.Test(testingT, func(inner *testing.T) {
-		result = p.pollCondition(inner, cond, timeout, tick, msgAndArgs...)
-	})
+	if timeout <= 0 {
+		return Fail(t, fmt.Sprintf("timeout must be positive, got %v", timeout), msgAndArgs...)
+	}
 
-	return result
+	if tick <= 0 {
+		return Fail(t, fmt.Sprintf("tick must be positive, got %v", tick), msgAndArgs...)
+	}
+
+	var success bool
+	testingT, canBubble := t.(*testing.T)
+	if wantsBubble && canBubble {
+		synctest.Test(testingT, func(inner *testing.T) {
+			success = p.pollCondition(inner, cond, timeout, tick)
+		})
+	} else {
+		success = p.pollCondition(t, cond, timeout, tick)
+	}
+
+	if success {
+		return true
+	}
+
+	Fail(t, p.failure, msgAndArgs...)
+	if p.onFailure != nil {
+		p.onFailure(t)
+	}
+
+	return false
 }
 
 // makeCondition normalizes any variant from [Conditioner] or [NeverConditioner]
@@ -429,6 +465,8 @@ func runPoller(t T, p *conditionPoller, cond func(context.Context) error, timeou
 //
 // [WithSynctest] and [WithSynctestContext] are recognized as their underlying
 // `func() bool` and `func(context.Context) error` forms with `wantsBubble = true`.
+//
+// It returns a nil cond if condition is a nil function.
 func makeCondition(condition any, reverse bool) (wantsBubble bool, cond func(context.Context) error) {
 	switch typed := condition.(type) {
 	case WithSynctest:
@@ -438,33 +476,27 @@ func makeCondition(condition any, reverse bool) (wantsBubble bool, cond func(con
 		_, cond = makeCondition((func(context.Context) error)(typed), reverse)
 		return true, cond
 	case func() bool:
-		if !reverse {
-			return false, func(ctx context.Context) error {
-				select {
-				case <-ctx.Done():
-					return ctx.Err()
-				default:
-					if res := typed(); !res {
-						return errors.New("condition returned false")
-					}
+		if typed == nil {
+			return false, nil
+		}
 
-					return nil
+		if !reverse {
+			return false, func(context.Context) error {
+				if res := typed(); !res {
+					return errors.New("condition returned false")
 				}
+
+				return nil
 			}
 		}
 
 		// inverse bool <-> error logic for Never
-		return false, func(ctx context.Context) error {
-			select {
-			case <-ctx.Done():
-				return nil
-			default:
-				if res := typed(); res {
-					return errors.New("condition returned true")
-				}
-
-				return nil
+		return false, func(context.Context) error {
+			if res := typed(); res {
+				return errors.New("condition returned true")
 			}
+
+			return nil
 		}
 	case func(context.Context) error:
 		// No reversal needed: the poller already uses err != nil as "condition happened".
@@ -479,6 +511,8 @@ func makeCondition(condition any, reverse bool) (wantsBubble bool, cond func(con
 // makeCollectibleCondition normalizes any [CollectibleConditioner] variant
 // into the unified `func(context.Context, *CollectT)` form, and reports
 // whether the caller opted into synctest-bubble polling.
+//
+// It returns a nil fn if condition is a nil function.
 func makeCollectibleCondition(condition any) (wantsBubble bool, fn func(context.Context, *CollectT)) {
 	switch typed := condition.(type) {
 	case WithSynctestCollect:
@@ -488,13 +522,12 @@ func makeCollectibleCondition(condition any) (wantsBubble bool, fn func(context.
 		_, fn = makeCollectibleCondition((func(context.Context, *CollectT))(typed))
 		return true, fn
 	case func(*CollectT):
-		return false, func(ctx context.Context, collector *CollectT) {
-			select {
-			case <-ctx.Done():
-				collector.Errorf("%v", ctx.Err())
-			default:
-				typed(collector)
-			}
+		if typed == nil {
+			return false, nil
+		}
+
+		return false, func(_ context.Context, collector *CollectT) {
+			typed(collector)
 		}
 	case func(context.Context, *CollectT):
 		return false, typed
@@ -515,11 +548,14 @@ func recoverCondition(fn func(context.Context) error) func(context.Context) erro
 	}
 }
 
+const nilConditionMessage = "condition must not be nil"
+
 type conditionPoller struct {
 	pollOptions
 
 	ticker        *time.Ticker
-	reported      atomic.Bool
+	failure       string      // failure message, set by pollCondition when it returns false
+	interrupted   atomic.Bool // the parent context was cancelled before the timeout (Never and Consistently)
 	conditionChan chan func(context.Context) error
 	doneChan      chan struct{}
 }
@@ -552,24 +588,20 @@ const (
 // pollOptions configures the condition polling behavior.
 type pollOptions struct {
 	mode        pollMode
-	failMessage string              // error message added at the end of the stack
-	onFailure   func(t T)           // called on failure (e.g., to copy collected errors)
+	failMessage string              // failure message when the condition did not meet the expectation
+	onFailure   func(t T)           // called after the failure is reported (e.g., to copy collected errors)
 	onSetup     func(cancel func()) // called after context setup to expose cancel function
 }
 
 // pollCondition is the common implementation for eventually, never, and eventuallyWithT.
 //
 // It polls a condition function at regular intervals until success or timeout.
-func (p *conditionPoller) pollCondition(t T, condition func(context.Context) error, timeout, tick time.Duration, msgAndArgs ...any) bool {
-	if h, ok := t.(H); ok {
-		h.Helper()
-	}
-
+//
+// It does not report anything on t: when it returns false, p.failure holds the message to report.
+func (p *conditionPoller) pollCondition(t T, condition func(context.Context) error, timeout, tick time.Duration) bool {
 	parentCtx := p.parentContextFromT(t)
 	ctx, cancel := p.cancellableContext(parentCtx, timeout)
 	defer cancel()
-
-	failFunc := p.failFunc(t, msgAndArgs...)
 
 	// Allow caller to capture the cancel function (for eventuallyWithT's CollectT)
 	if p.onSetup != nil {
@@ -594,30 +626,19 @@ func (p *conditionPoller) pollCondition(t T, condition func(context.Context) err
 
 	// Goroutine 1: Poll for the condition at every tick
 	wg.Add(1)
-	go p.pollAtTickFunc(parentCtx, ctx, condition, failFunc, &wg)()
+	go p.pollAtTickFunc(parentCtx, ctx, condition, &wg)()
 
 	// Goroutine 2: Execute the condition and check results
 	wg.Add(1)
-	go p.executeCondition(parentCtx, ctx, failFunc, &wg)()
+	go p.executeCondition(parentCtx, ctx, &wg)()
 
 	wg.Wait()
 
 	// Determine success based on mode
-	return p.determineOutcome(parentCtx, ctx, failFunc, t)()
+	return p.determineOutcome(parentCtx, ctx)
 }
 
-func (p *conditionPoller) failFunc(t T, msgAndArgs ...any) func(string) {
-	return func(reason string) {
-		if p.reported.CompareAndSwap(false, true) {
-			if reason != "" {
-				t.Errorf("%s", reason)
-			}
-			Fail(t, p.failMessage, msgAndArgs...)
-		}
-	}
-}
-
-func (p *conditionPoller) pollAtTickFunc(parentCtx, ctx context.Context, condition func(context.Context) error, failFunc func(string), wg *sync.WaitGroup) func() {
+func (p *conditionPoller) pollAtTickFunc(parentCtx, ctx context.Context, condition func(context.Context) error, wg *sync.WaitGroup) func() {
 	if p.mode == pollUntilTimeout {
 		// For Never: check parent context separately
 		return func() {
@@ -626,7 +647,7 @@ func (p *conditionPoller) pollAtTickFunc(parentCtx, ctx context.Context, conditi
 			for {
 				select {
 				case <-parentCtx.Done():
-					failFunc(parentCtx.Err().Error())
+					p.interrupted.Store(true)
 					return
 				case <-ctx.Done():
 					return // timeout reached = success for Never
@@ -637,7 +658,7 @@ func (p *conditionPoller) pollAtTickFunc(parentCtx, ctx context.Context, conditi
 					// between receiving the tick and attempting to send the condition.
 					select {
 					case <-parentCtx.Done():
-						failFunc(parentCtx.Err().Error())
+						p.interrupted.Store(true)
 						return
 					case <-ctx.Done():
 						return
@@ -657,7 +678,6 @@ func (p *conditionPoller) pollAtTickFunc(parentCtx, ctx context.Context, conditi
 		for {
 			select {
 			case <-ctx.Done():
-				failFunc(ctx.Err().Error())
 				return
 			case <-p.doneChan:
 				return
@@ -666,7 +686,6 @@ func (p *conditionPoller) pollAtTickFunc(parentCtx, ctx context.Context, conditi
 				// between receiving the tick and attempting to send the condition.
 				select {
 				case <-ctx.Done():
-					failFunc(ctx.Err().Error())
 					return
 				case <-p.doneChan:
 					return
@@ -677,114 +696,105 @@ func (p *conditionPoller) pollAtTickFunc(parentCtx, ctx context.Context, conditi
 	}
 }
 
-func (p *conditionPoller) executeCondition(parentCtx, ctx context.Context, failFunc func(string), wg *sync.WaitGroup) func() {
+// executeCondition checks the condition once, then again whenever pollAtTickFunc asks for it.
+//
+// The first check always runs, even if the timeout has already expired or the parent context is cancelled.
+func (p *conditionPoller) executeCondition(parentCtx, ctx context.Context, wg *sync.WaitGroup) func() {
+	// For Never and Consistently, ctx is detached from the parent context, which has to be watched separately.
+	// For Eventually, the cancellation of the parent flows through ctx, and parentDone remains nil.
+	var parentDone <-chan struct{}
 	if p.mode == pollUntilTimeout {
-		// For Never and Consistently
-		return func() {
-			defer wg.Done()
-
-			for {
-				select {
-				case <-parentCtx.Done():
-					failFunc(parentCtx.Err().Error())
-					return
-				case <-ctx.Done():
-					return // timeout = success
-				case fn := <-p.conditionChan:
-					var conditionWg sync.WaitGroup
-					conditionWg.Go(func() { // guards against the condition issue an early GoExit
-
-						if err := fn(ctx); err != nil {
-							close(p.doneChan) // (condition true <=> returns error) = failure for Never and Consistently
-						}
-					})
-					conditionWg.Wait()
-
-					select {
-					case <-p.doneChan: // done: early exit
-						return
-					default:
-					}
-				}
-			}
-		}
+		parentDone = parentCtx.Done()
 	}
 
-	// For Eventually
 	return func() {
 		defer wg.Done()
 
+		if p.check(ctx, <-p.conditionChan) {
+			return
+		}
+
 		for {
 			select {
+			case <-parentDone:
+				p.interrupted.Store(true)
+				return
 			case <-ctx.Done():
-				failFunc(ctx.Err().Error())
 				return
 			case fn := <-p.conditionChan:
-				var conditionWg sync.WaitGroup
-				conditionWg.Go(func() { // guards against the condition issue an early GoExit
+				// select picks a ready case at random: do not start another check when a context is done.
+				if ctx.Err() != nil || parentCtx.Err() != nil {
+					continue
+				}
 
-					if err := fn(ctx); err == nil {
-						close(p.doneChan) // (condition true <=> err == nil) = success for Eventually
-					}
-				})
-				conditionWg.Wait()
-
-				select {
-				case <-p.doneChan: // done: early exit
+				if p.check(ctx, fn) {
 					return
-				default:
 				}
 			}
 		}
 	}
 }
 
-func (p *conditionPoller) determineOutcome(parentCtx, ctx context.Context, failFunc func(string), t T) func() bool {
+// check executes the condition once and returns true if this settles the assertion.
+//
+// In that case, it closes p.doneChan.
+func (p *conditionPoller) check(ctx context.Context, fn func(context.Context) error) bool {
+	var settled bool
+	var wg sync.WaitGroup
+	wg.Go(func() { // guards against the condition issuing an early GoExit
+		err := fn(ctx)
+		if p.mode == pollUntilTrue {
+			settled = err == nil // success for Eventually
+		} else {
+			settled = err != nil // failure for Never and Consistently
+		}
+	})
+	wg.Wait()
+
+	if settled {
+		close(p.doneChan)
+	}
+
+	return settled
+}
+
+// determineOutcome returns true if the assertion succeeds. Otherwise, it sets p.failure.
+//
+// It must be called after the polling goroutines are done.
+func (p *conditionPoller) determineOutcome(parentCtx, ctx context.Context) bool {
+	var done bool
+	select {
+	case <-p.doneChan:
+		done = true
+	default:
+	}
+
 	if p.mode == pollUntilTimeout {
-		return func() bool {
-			select {
-			case <-p.doneChan:
-				// For Never: doneChan closed means condition became true
-				// But if timeout was reached first (ctx.Err != nil), it's still a success.
-				// This handles the race between timeout and condition becoming true.
-				if ctx.Err() != nil {
-					return true
-				}
-				// Condition became true before timeout = failure
-				failFunc("")
-				return false
-			default:
-				// doneChan not closed
-				// For Never: timeout reached without condition being true = success
-				// We should return a success, unless the parent context has failed.
-				return parentCtx.Err() == nil
-			}
-		}
-	}
-
-	return func() bool {
-		select {
-		case <-p.doneChan:
-			// For Eventually: doneChan closed means condition became true
-			if ctx.Err() != nil {
-				// Timeout occurred before or during success
-				if p.onFailure != nil {
-					p.onFailure(t)
-				}
-				return false
-			}
-			return true
-		default:
-			// doneChan not closed
-			// opts.mode = pollUntilTrue
-			// For Eventually: should not reach here (failFunc already called)
-			if p.onFailure != nil {
-				p.onFailure(t)
-			}
-
+		switch {
+		case p.interrupted.Load(), !done && parentCtx.Err() != nil:
+			p.failure = fmt.Sprintf("polling interrupted before the timeout: %v", parentCtx.Err())
 			return false
+		case done && ctx.Err() == nil:
+			// For Never: the condition became true before the timeout.
+			p.failure = p.failMessage
+			return false
+		default:
+			// Either the timeout was reached, or the condition became true after the timeout.
+			return true
 		}
 	}
+
+	// For Eventually: the condition must become true before the timeout or the cancellation of the parent.
+	switch err := ctx.Err(); {
+	case err == nil:
+		return true // the polling goroutines only stop when the condition is met or ctx is done
+	case done && errors.Is(err, context.DeadlineExceeded):
+		p.failure = fmt.Sprintf("%s in time: the last check succeeded after the deadline (%v)", p.failMessage, err)
+	default:
+		p.failure = fmt.Sprintf("%s: %v", p.failMessage, err)
+	}
+
+	return false
 }
 
 func (p *conditionPoller) parentContextFromT(t T) context.Context {
