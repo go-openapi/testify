@@ -384,7 +384,7 @@ type valuesSorter struct {
 func newValuesSorter(values []reflect.Value, cs *ConfigState) sort.Interface {
 	vs := &valuesSorter{values: values, cs: cs}
 	v0 := vs.values[0]
-	if canSortSimply(v0.Kind()) || isTime(v0, 0) {
+	if canSortSimply(v0) {
 		return vs
 	}
 
@@ -410,12 +410,14 @@ func newValuesSorter(values []reflect.Value, cs *ConfigState) sort.Interface {
 	return vs
 }
 
-// canSortSimply tests whether a reflect.Kind is a primitive that can be sorted
+// canSortSimply tests whether a value is a primitive or a time that can be sorted
 // directly, or whether it should be considered for sorting by surrogate keys
 // (if the ConfigState allows it).
-func canSortSimply(kind reflect.Kind) bool {
+//
+// An array can be sorted directly if its elements can.
+func canSortSimply(v reflect.Value) bool {
 	// This switch parallels valueSortLess, except for the default case.
-	switch kind {
+	switch v.Kind() {
 	case reflect.Bool:
 		return true
 	case reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64, reflect.Int:
@@ -429,9 +431,9 @@ func canSortSimply(kind reflect.Kind) bool {
 	case reflect.Uintptr:
 		return true
 	case reflect.Array:
-		return true
+		return v.Len() == 0 || canSortSimply(v.Index(0))
 	default:
-		return false
+		return isTime(v, 0)
 	}
 }
 
@@ -477,23 +479,20 @@ func valueSortLess(a, b reflect.Value) bool {
 	case reflect.Uintptr:
 		return a.Uint() < b.Uint()
 	case reflect.Array:
-		// Compare the contents of both arrays.
-		l := a.Len()
-		for i := range l {
+		// Compare the contents of both arrays: the first pair of different elements settles the order.
+		for i := range a.Len() {
 			av := a.Index(i)
 			bv := b.Index(i)
 
-			if !av.CanInterface() || !bv.CanInterface() {
-				// Unexported fields would panic on Interface() call.
-				continue
+			if valueSortLess(av, bv) {
+				return true
 			}
-
-			if av.Interface() == bv.Interface() {
-				continue
+			if valueSortLess(bv, av) {
+				return false
 			}
-			return valueSortLess(av, bv)
 		}
-		fallthrough
+
+		return false
 	default:
 		isTimeA := isTime(a, 0)
 		isTimeB := isTime(b, 0)
@@ -513,11 +512,7 @@ func timeLess(a, b reflect.Value) bool {
 	convertedB, okForB := isConvertibleToTime(b)
 	if !okForA || !okForB {
 		// types can convert, but not values: this means we have at least one nil
-		if !okForA { // a =< b because nil =< (any value)
-			return true
-		}
-
-		return false // b > a
+		return !okForA && okForB // nil < (any value)
 	}
 
 	// time comparison: we need to retrieve the time.Time values from a chain of pointers
@@ -530,18 +525,21 @@ func timeLess(a, b reflect.Value) bool {
 
 	// handle the case when some values are nil, after resolving pointers
 	switch {
-	case !convertedA.IsValid(): // nil <= (any value)
-		return true
+	case !convertedA.IsValid(): // nil < (any value)
+		return convertedB.IsValid()
 	case !convertedB.IsValid(): // (valid) > nil
 		return false
 	}
 
-	okIfaceA := convertedA.CanInterface()
-	okIfaceB := convertedB.CanInterface()
+	// values obtained from an unexported field are read-only
+	if !UnsafeDisabled {
+		convertedA = unsafeReflectValue(convertedA)
+		convertedB = unsafeReflectValue(convertedB)
+	}
 
-	if !okIfaceA || !okIfaceB {
-		// defensive safeguard (should never get there, since we have successfully converted)
-		return a.String() < b.String()
+	if !convertedA.CanInterface() || !convertedB.CanInterface() {
+		// without the unsafe package, we can't compare times: use a stable order, but not a chronological one
+		return spewValue(convertedA) < spewValue(convertedB)
 	}
 
 	tA, okTimeA := reflect.TypeAssert[time.Time](convertedA)
