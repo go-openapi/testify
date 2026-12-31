@@ -1304,12 +1304,55 @@ func timeDumpTests() []dumpTest {
 		rtptr,
 		"(*time.Time)("+tsAddr+")(2006-01-02 15:04:05.999999999 +0000 UTC)\n",
 	)
+	// The embedded field is unexported: String() can't be called without the unsafe package.
+	erField := "2006-01-02 15:04:05.999999999 +0000 UTC"
+	if spew.UnsafeDisabled {
+		erField = "{\n  wall: (uint64) 999999999,\n  ext: (int64) 63271811045,\n  loc: (*time.Location)(<nil>)\n }"
+	}
 	add(
 		// embedded redeclared type convertible to time.Time
 		er,
 		"(spew_test.embeddedRedeclaredTime) {\n"+
-			" redeclaredTime: (spew_test.redeclaredTime) 2006-01-02 15:04:05.999999999 +0000 UTC\n}\n",
+			" redeclaredTime: (spew_test.redeclaredTime) "+erField+"\n}\n",
 	)
 
 	return tests
+}
+
+func TestDumpTrailingComma(t *testing.T) {
+	t.Parallel()
+
+	type container struct {
+		M map[string]int
+		S []int
+		A [1]string
+		E []int
+		B []byte
+	}
+	in := container{M: map[string]int{"a": 1}, S: []int{1, 2}, A: [1]string{"x"}, E: []int{}, B: []byte{1}}
+
+	const wantFormat = `(spew_test.container) {
+ M: (map[string]int) (len=1) {
+  (string) (len=1) "a": (int) 1%[1]s
+ },
+ S: ([]int) (len=2) {
+  (int) 1,
+  (int) 2%[1]s
+ },
+ A: ([1]string) (len=1) {
+  (string) (len=1) "x"%[1]s
+ },
+ E: ([]int) {
+ },
+ B: ([]uint8) (len=1) {
+  00000000  01                                                |.|
+ }
+}
+`
+	for comma, enabled := range map[string]bool{"": false, ",": true} {
+		cfg := spew.ConfigState{Indent: " ", DisableCapacities: true, TrailingComma: enabled}
+		if want, got := fmt.Sprintf(wantFormat, comma), cfg.Sdump(in); got != want {
+			t.Errorf("with TrailingComma=%t:\n got: %s\nwant: %s", enabled, got, want)
+		}
+	}
 }

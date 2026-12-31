@@ -271,10 +271,9 @@ Diff:
 - (string) (len=4) "four": (int) 4,
 + (string) (len=4) "five": (int) 5,
   (string) (len=3) "one": (int) 1,
-- (string) (len=5) "three": (int) 3,
-- (string) (len=3) "two": (int) 2
 + (string) (len=5) "seven": (int) 7,
-+ (string) (len=5) "three": (int) 3
+  (string) (len=5) "three": (int) 3,
+- (string) (len=3) "two": (int) 2,
  }
 `,
 		},
@@ -306,8 +305,8 @@ Diff:
 +++ Actual
 @@ -12,3 +12,3 @@
    x: (int) 4
-- }: (int) 4
-+ }: (int) 999
+- }: (int) 4,
++ }: (int) 999,
  }
 `,
 		},
@@ -419,4 +418,76 @@ func compareDiffListCases() iter.Seq[compareDiffListCase] {
 			extraB: []any{2},
 		},
 	})
+}
+
+// TestDiffUnexportedMapKeys checks that Equal can show the difference between maps held by an unexported field.
+func TestDiffUnexportedMapKeys(t *testing.T) {
+	t.Parallel()
+
+	type key struct{ A int }
+	type byStruct struct{ m map[key]string }
+	type byAny struct{ m map[any]string }
+
+	for name, values := range map[string][2]any{
+		"struct": {byStruct{map[key]string{{1}: "old"}}, byStruct{map[key]string{{1}: "new"}}},
+		"any":    {byAny{map[any]string{1: "old"}}, byAny{map[any]string{1: "new"}}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			mock := new(captureT)
+			if Equal(mock, values[0], values[1]) {
+				t.Error("expected Equal to fail")
+			}
+			for _, want := range []string{"Diff:", `"old"`, `"new"`} {
+				if !strings.Contains(mock.msg, want) {
+					t.Errorf("expected the diff to contain %q, got: %s", want, mock.msg)
+				}
+			}
+		})
+	}
+}
+
+// TestDiffAddedEntry checks that adding an entry to a collection does not mark the previous last entry as changed.
+func TestDiffAddedEntry(t *testing.T) {
+	t.Parallel()
+
+	for name, tc := range map[string]struct {
+		expected, actual any
+		unchanged, added string
+	}{
+		"map": {
+			expected:  map[string]int{"one": 1, "three": 3},
+			actual:    map[string]int{"one": 1, "three": 3, "two": 2},
+			unchanged: `  (string) (len=5) "three": (int) 3,`,
+			added:     `+ (string) (len=3) "two": (int) 2,`,
+		},
+		"slice": {
+			expected:  []string{"one", "two"},
+			actual:    []string{"one", "two", "three"},
+			unchanged: `  (string) (len=3) "two",`,
+			added:     `+ (string) (len=5) "three",`,
+		},
+		"nested": {
+			expected:  struct{ s []int }{[]int{1, 2}},
+			actual:    struct{ s []int }{[]int{1, 2, 3}},
+			unchanged: `   (int) 2,`,
+			added:     `+  (int) 3,`,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			for direction, lines := range map[string]string{
+				"added":   diff(tc.expected, tc.actual, options{}),
+				"removed": strings.ReplaceAll(diff(tc.actual, tc.expected, options{}), "\n-", "\n+"),
+			} {
+				for _, want := range []string{tc.unchanged, tc.added} {
+					if !strings.Contains(lines, "\n"+want+"\n") {
+						t.Errorf("%s: expected the diff to contain the line %q, got:%s", direction, want, lines)
+					}
+				}
+			}
+		})
+	}
 }

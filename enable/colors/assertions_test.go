@@ -92,8 +92,8 @@ const (
 	            	+++ Actual
 	            	@@ -2,3 +2,3 @@
 	            	[0;92m  (string) (len=3) "foo": (string) (len=3) "bar",
-	            	[0m[0;91m- (string) (len=5) "hello": (string) (len=5) "world"
-	            	[0m[0;93m+ (string) (len=5) "hello": (string) (len=9) "worldwide"
+	            	[0m[0;91m- (string) (len=5) "hello": (string) (len=5) "world",
+	            	[0m[0;93m+ (string) (len=5) "hello": (string) (len=9) "worldwide",
 	            	[0m[0;92m }
 	            	[0m
 `
