@@ -128,16 +128,9 @@ func HTTPStatusCode(t T, handler http.HandlerFunc, method, url string, values ur
 // It returns the empty string if building a new request fails.
 func HTTPBody(handler http.HandlerFunc, method, url string, values url.Values) string {
 	// Domain: http
-	w := httptest.NewRecorder()
-	if len(values) > 0 {
-		url += "?" + values.Encode()
-	}
-	req, err := http.NewRequestWithContext(context.Background(), method, url, http.NoBody)
-	if err != nil {
-		return ""
-	}
-	handler(w, req)
-	return w.Body.String()
+	body, _ := httpBody(handler, method, url, values)
+
+	return body
 }
 
 // HTTPBodyContains asserts that a specified handler returns a body that contains a string.
@@ -158,7 +151,10 @@ func HTTPBodyContains(t T, handler http.HandlerFunc, method, url string, values 
 	if h, ok := t.(H); ok {
 		h.Helper()
 	}
-	body := HTTPBody(handler, method, url, values)
+	body, err := httpBody(handler, method, url, values)
+	if err != nil {
+		return Fail(t, err.Error(), msgAndArgs...)
+	}
 
 	contains := strings.Contains(body, fmt.Sprint(str))
 	if !contains {
@@ -186,7 +182,10 @@ func HTTPBodyNotContains(t T, handler http.HandlerFunc, method, url string, valu
 	if h, ok := t.(H); ok {
 		h.Helper()
 	}
-	body := HTTPBody(handler, method, url, values)
+	body, err := httpBody(handler, method, url, values)
+	if err != nil {
+		return Fail(t, err.Error(), msgAndArgs...)
+	}
 
 	contains := strings.Contains(body, fmt.Sprint(str))
 	if contains {
@@ -199,7 +198,7 @@ func HTTPBodyNotContains(t T, handler http.HandlerFunc, method, url string, valu
 func httpCodeInRange(handler http.HandlerFunc, minStatusCode, maxStatusCode int, expectedStatus, method, url string, values url.Values) error {
 	code, err := httpCode(handler, method, url, values)
 	if err != nil {
-		return fmt.Errorf("failed to build test request, got error: %w", err)
+		return err
 	}
 
 	if (code < minStatusCode && minStatusCode != -1) || (code > maxStatusCode && maxStatusCode != -1) {
@@ -207,6 +206,21 @@ func httpCodeInRange(handler http.HandlerFunc, minStatusCode, maxStatusCode int,
 	}
 
 	return nil
+}
+
+// httpBody returns the body of the response, or an error if building a new request fails.
+func httpBody(handler http.HandlerFunc, method, url string, values url.Values) (string, error) {
+	w := httptest.NewRecorder()
+	if len(values) > 0 {
+		url += "?" + values.Encode()
+	}
+	req, err := http.NewRequestWithContext(context.Background(), method, url, http.NoBody)
+	if err != nil {
+		return "", fmt.Errorf("failed to build test request, got error: %w", err)
+	}
+	handler(w, req)
+
+	return w.Body.String(), nil
 }
 
 // httpCode is a helper that returns the HTTP code of the response.
@@ -217,7 +231,7 @@ func httpCode(handler http.HandlerFunc, method, url string, values url.Values) (
 	w := httptest.NewRecorder()
 	req, err := http.NewRequestWithContext(context.Background(), method, url, http.NoBody)
 	if err != nil {
-		return -1, err
+		return -1, fmt.Errorf("failed to build test request, got error: %w", err)
 	}
 
 	req.URL.RawQuery = values.Encode()

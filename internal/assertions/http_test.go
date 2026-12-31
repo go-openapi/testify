@@ -146,8 +146,9 @@ func testAllHTTPStatusAssertions(tc httpStatusTestCase) func(*testing.T) {
 type bodyMatchKind int
 
 const (
-	bodyMatches bodyMatchKind = iota // string is found in response body
-	bodyMisses                       // string is not found in response body
+	bodyMatches    bodyMatchKind = iota // string is found in response body
+	bodyMisses                          // string is not found in response body
+	badRequestBody                      // request construction fails (e.g. invalid method)
 )
 
 type httpBodyAssertionKind int
@@ -237,7 +238,8 @@ func httpBodyCases() iter.Seq[httpBodyTestCase] {
 		{"partial-match", httpHelloName, "GET", p, "World", bodyMatches},
 		{"case-sensitive-miss", httpHelloName, "GET", p, "world", bodyMisses},
 		{"read-body-handler", httpReadBody, "GET", nil, "hello", bodyMatches},
-		{"bad-method", httpHelloName, "BAD METHOD", nil, "Hello", bodyMisses},
+		{"bad-method", httpHelloName, "BAD METHOD", nil, "Hello", badRequestBody},
+		{"bad-method/empty-string", httpHelloName, "BAD METHOD", nil, "", badRequestBody},
 	})
 }
 
@@ -258,7 +260,19 @@ func expectedHTTPBody(assertion httpBodyAssertionKind, kind bodyMatchKind) bool 
 // ============================================================================
 
 func httpFailCases() iter.Seq[failCase] {
+	const badRequest = "failed to build test request, got error: "
+
 	return slices.Values([]failCase{
+		{
+			name:         "HTTPBodyContains/bad-url",
+			assertion:    func(t T) bool { return HTTPBodyContains(t, httpHelloName, "GET", "http://[::1", nil, "") },
+			wantContains: []string{badRequest, "http://[::1"},
+		},
+		{
+			name:         "HTTPBodyNotContains/bad-url",
+			assertion:    func(t T) bool { return HTTPBodyNotContains(t, httpHelloName, "GET", "http://[::1", nil, "x") },
+			wantContains: []string{badRequest, "http://[::1"},
+		},
 		{
 			name:         "HTTPSuccess/error-handler",
 			assertion:    func(t T) bool { return HTTPSuccess(t, httpError, "GET", "/", nil) },
