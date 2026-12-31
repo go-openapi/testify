@@ -124,6 +124,8 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 | [#1988], [#2031] | PR | Keep the query of the URL in HTTP assertions | ✅ Adapted - all HTTP assertions add the values to the existing query. Failures show the URL of the request. |
 | [#2011] | PR | `HTTPBodyContains` passes when the request cannot be built | ✅ Adapted - `HTTPBodyContains` and `HTTPBodyNotContains` fail with the error. |
 | [#2010] | PR | `PanicsWithValue` panics on slices and maps | ✅ Adapted - values that `==` cannot compare are compared like `Equal` does. Pointers and errors are still compared by identity. |
+| [#1978] | PR | `WithinDuration` passes on differences above 292 years | ✅ Adapted - the times are compared directly, because `time.Time.Sub` caps the difference. A negative delta has its own message. |
+| [#2002] | PR | Keep the message of `InEpsilonSlice` without formatting it eagerly | ✅ Adapted - the message is kept when types or lengths differ, and formatted only on failure. Also applies to `InDeltaMapValues`. |
 | [#1878] | Issue    | diff hunk size | ✅ Implemented (forward only) - parameterized hunk size is an API challenge |
 
 [#994]: https://github.com/stretchr/testify/pull/994
@@ -166,6 +168,7 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 [#1972]: https://github.com/stretchr/testify/pull/1972
 [#1976]: https://github.com/stretchr/testify/pull/1976
 [#1977]: https://github.com/stretchr/testify/pull/1977
+[#1978]: https://github.com/stretchr/testify/pull/1978
 [#1982]: https://github.com/stretchr/testify/pull/1982
 [#1986]: https://github.com/stretchr/testify/pull/1986
 [#1988]: https://github.com/stretchr/testify/pull/1988
@@ -174,6 +177,7 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 [#1997]: https://github.com/stretchr/testify/pull/1997
 [#1998]: https://github.com/stretchr/testify/pull/1998
 [#1999]: https://github.com/stretchr/testify/pull/1999
+[#2002]: https://github.com/stretchr/testify/pull/2002
 [#2004]: https://github.com/stretchr/testify/pull/2004
 [#2010]: https://github.com/stretchr/testify/pull/2010
 [#2011]: https://github.com/stretchr/testify/pull/2011
@@ -231,11 +235,11 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 
 | Category | Count |
 |----------|-------|
-| **Implemented/Merged** | 55 |
+| **Implemented/Merged** | 57 |
 | **Superseded** | 6 |
 | **Monitoring** | 2 |
 | **Informational** | 5 |
-| **Total Processed** | 68 |
+| **Total Processed** | 70 |
 
 **Note**: This fork maintains an active relationship with upstream, regularly reviewing new PRs and issues. The quarterly review process ensures we stay informed about upstream developments while maintaining our architectural independence.
 

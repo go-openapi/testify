@@ -5,10 +5,13 @@ package assertions
 
 import (
 	"fmt"
+	"math"
 	"time"
 )
 
 // WithinDuration asserts that the two times are within duration delta of each other.
+//
+// It fails if delta is negative.
 //
 // # Usage
 //
@@ -24,9 +27,19 @@ func WithinDuration(t T, expected, actual time.Time, delta time.Duration, msgAnd
 		h.Helper()
 	}
 
-	dt := expected.Sub(actual)
-	if dt < -delta || dt > delta {
-		return Fail(t, fmt.Sprintf("Max difference between %v and %v allowed is %v, but difference was %v", expected, actual, delta, dt), msgAndArgs...)
+	if delta < 0 {
+		return Fail(t, "Delta must not be negative", msgAndArgs...)
+	}
+
+	// Sub caps the difference to the largest or smallest Duration, so compare the times instead.
+	if actual.Before(expected.Add(-delta)) || actual.After(expected.Add(delta)) {
+		dt := expected.Sub(actual)
+		difference := dt.String()
+		if !actual.Add(dt).Equal(expected) {
+			difference = "more than " + time.Duration(math.MaxInt64).String()
+		}
+
+		return Fail(t, fmt.Sprintf("Max difference between %v and %v allowed is %v, but difference was %s", expected, actual, delta, difference), msgAndArgs...)
 	}
 
 	return true
