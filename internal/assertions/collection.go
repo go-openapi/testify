@@ -549,7 +549,7 @@ func ElementsMatch(t T, listA, listB any, msgAndArgs ...any) (ok bool) {
 	if h, ok := t.(H); ok {
 		h.Helper()
 	}
-	if isEmpty(listA) && isEmpty(listB) {
+	if isEmptyList(listA) && isEmptyList(listB) {
 		return true
 	}
 
@@ -586,7 +586,7 @@ func NotElementsMatch(t T, listA, listB any, msgAndArgs ...any) (ok bool) {
 	if h, ok := t.(H); ok {
 		h.Helper()
 	}
-	if isEmpty(listA) && isEmpty(listB) {
+	if isEmptyList(listA) && isEmptyList(listB) {
 		return Fail(t, "listA and listB contain the same elements", msgAndArgs...)
 	}
 
@@ -913,6 +913,18 @@ func containsElement(list any, element any) (ok, found bool) {
 		}
 	}
 	return true, false
+}
+
+// isEmptyList checks that the provided value is nil or has length 0.
+//
+// Unlike isEmpty, it does not consider a zero-filled array as empty.
+func isEmptyList(list any) bool {
+	if list == nil {
+		return true
+	}
+	length, ok := getLen(list)
+
+	return ok && length == 0
 }
 
 // isList checks that the provided value is array or slice.
