@@ -62,7 +62,11 @@ The internalized copy maintains API compatibility with the original while incorp
 - **time.Time rendering:** Enhanced handling of `time.Time` values in nested structures (applied from `stretchr/testify#1829`)
 - **panic/hang** Reinforced input checking to avoid edge cases
   - [x] Proper fix for panic on unexported struct keys in maps (`stretchr/testify#1816`)
+  - [x] Struct, interface and pointer keys are sorted without `Interface()`, which panics on unexported fields
   - [x] Fix for circular map references (runtime stack overflow)
+- **Array map keys:** Sorted element by element, also when they come from an unexported field (`stretchr/testify#2004`)
+- **TrailingComma:** Optional comma after the last entry of a map, slice or array, for stable diffs (adapted from `stretchr/testify#2016`)
+- **TinyGo:** The `tinygo` build tag selects the implementation without `unsafe` (`stretchr/testify#2026`)
 
 ## Future Enhancements
 

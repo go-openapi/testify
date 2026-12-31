@@ -31,6 +31,9 @@ We continue to monitor and selectively adopt changes from the upstream repositor
 - ✅ [#1970], [#1971], [#1986] - async assertions fail on a nil condition or a non-positive tick
 - ✅ [#1999] - `EventuallyWith` usage snippet without a data race
 - ✅ [#1652] - async assertions always run the condition at least once
+- ✅ [#2004] - deterministic diffs for maps with array keys in unexported fields
+- ✅ [#2016] - unchanged entries of a map, slice or array stay out of the diff
+- ✅ [#2026], [#2027] - TinyGo support in spew
 
 ### Superseded by Our Implementation
 - ✅ [#1801] - Error message on large collections for `Len`
@@ -104,6 +107,9 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 | [#1970], [#1971], [#1986] | Issue/PR | `Eventually` and `Never` panic on a nil condition or a non-positive tick | ✅ Adapted - `Eventually`, `Never`, `Consistently` and `EventuallyWith` fail before polling, with "condition must not be nil" or "tick must be positive". A nil condition did not panic here, but `Eventually` failed only after the full timeout. |
 | [#1999] | PR | Data race in the `EventuallyWithT` doc example | ✅ Adapted - the usage snippet of `EventuallyWith` shares its state with an `atomic.Bool`. |
 | [#1652] | Issue | `Eventually` can fail having never run the condition | ✅ Fixed - all async assertions run the condition at least once, even if the timeout expires before the first check. When a check succeeds after the deadline, `Eventually` still fails, with a message that explains it. |
+| [#2004] | PR | Sort array map keys obtained from unexported fields | ✅ Adapted - no panic here since #1828, but the order was random. Arrays are compared element by element. Struct, interface and pointer keys from unexported fields did panic: fixed as well. |
+| [#2016] | PR | False changes to map entries in equality diffs | ✅ Adapted - extended to slices and arrays. Every entry ends with a comma, so adding one no longer marks the previous last entry as changed. |
+| [#2026], [#2027] | Issue/PR | spew panics at init under TinyGo | ✅ Adapted - the `tinygo` build tag selects the implementation without `unsafe`. CI runs it with `-tags safe` and `-tags tinygo`, not with the TinyGo compiler. |
 | [#1878] | Issue    | diff hunk size | ✅ Implemented (forward only) - parameterized hunk size is an API challenge |
 
 [#994]: https://github.com/stretchr/testify/pull/994
@@ -141,6 +147,10 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 [#1971]: https://github.com/stretchr/testify/pull/1971
 [#1986]: https://github.com/stretchr/testify/pull/1986
 [#1999]: https://github.com/stretchr/testify/pull/1999
+[#2004]: https://github.com/stretchr/testify/pull/2004
+[#2016]: https://github.com/stretchr/testify/pull/2016
+[#2026]: https://github.com/stretchr/testify/issues/2026
+[#2027]: https://github.com/stretchr/testify/pull/2027
 
 ### Superseded by Our Implementation
 
@@ -189,11 +199,11 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 
 | Category | Count |
 |----------|-------|
-| **Implemented/Merged** | 39 |
+| **Implemented/Merged** | 42 |
 | **Superseded** | 6 |
 | **Monitoring** | 2 |
 | **Informational** | 5 |
-| **Total Processed** | 52 |
+| **Total Processed** | 55 |
 
 **Note**: This fork maintains an active relationship with upstream, regularly reviewing new PRs and issues. The quarterly review process ensures we stay informed about upstream developments while maintaining our architectural independence.
 
