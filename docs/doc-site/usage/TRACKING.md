@@ -28,6 +28,9 @@ We continue to monitor and selectively adopt changes from the upstream repositor
 - ✅ [#1931], [#1899] - `InEpsilonSlice` keeps the caller's message
 - ✅ [#1898] - `InDeltaMapValues` names the failing key
 - ✅ [#1955], [#1956] - `Empty` looks through a pointer to an interface
+- ✅ [#1970], [#1971], [#1986] - async assertions fail on a nil condition or a non-positive tick
+- ✅ [#1999] - `EventuallyWith` usage snippet without a data race
+- ✅ [#1652] - async assertions always run the condition at least once
 
 ### Superseded by Our Implementation
 - ✅ [#1801] - Error message on large collections for `Len`
@@ -98,6 +101,9 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 | [#1908] | PR | `Contains` is not rune-safe on Unicode strings | ✅ Adapted - `Contains(t, "héllo", 'é')` compared against the literal `"<int32 Value>"`. Dispatch is now on the element kind (string, rune, byte, defined string type). The invalid-UTF-8 half of the upstream report is deliberately left as byte semantics. |
 | [#1940], [#1942] | Issue/PR | `ErrorNotContains` assertion | ✅ Adapted - implemented as `ErrorNotContains` in the error domain, the opposite of `ErrorContains`: a nil error fails, and so does an error whose message contains the substring. |
 | [#1955], [#1956] | Issue/PR | `Empty` on a pointer to an interface | ✅ Fixed - `Empty(&x)` now agrees with `Empty(x)` when `x` is an interface. Before, `Empty` failed and `NotEmpty` passed on any pointer to a non-nil interface. |
+| [#1970], [#1971], [#1986] | Issue/PR | `Eventually` and `Never` panic on a nil condition or a non-positive tick | ✅ Adapted - `Eventually`, `Never`, `Consistently` and `EventuallyWith` fail before polling, with "condition must not be nil" or "tick must be positive". A nil condition did not panic here, but `Eventually` failed only after the full timeout. |
+| [#1999] | PR | Data race in the `EventuallyWithT` doc example | ✅ Adapted - the usage snippet of `EventuallyWith` shares its state with an `atomic.Bool`. |
+| [#1652] | Issue | `Eventually` can fail having never run the condition | ✅ Fixed - all async assertions run the condition at least once, even if the timeout expires before the first check. When a check succeeds after the deadline, `Eventually` still fails, with a message that explains it. |
 | [#1878] | Issue    | diff hunk size | ✅ Implemented (forward only) - parameterized hunk size is an API challenge |
 
 [#994]: https://github.com/stretchr/testify/pull/994
@@ -130,6 +136,11 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 [#1942]: https://github.com/stretchr/testify/pull/1942
 [#1955]: https://github.com/stretchr/testify/issues/1955
 [#1956]: https://github.com/stretchr/testify/pull/1956
+[#1652]: https://github.com/stretchr/testify/issues/1652
+[#1970]: https://github.com/stretchr/testify/issues/1970
+[#1971]: https://github.com/stretchr/testify/pull/1971
+[#1986]: https://github.com/stretchr/testify/pull/1986
+[#1999]: https://github.com/stretchr/testify/pull/1999
 
 ### Superseded by Our Implementation
 
@@ -178,11 +189,11 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 
 | Category | Count |
 |----------|-------|
-| **Implemented/Merged** | 36 |
+| **Implemented/Merged** | 39 |
 | **Superseded** | 6 |
 | **Monitoring** | 2 |
 | **Informational** | 5 |
-| **Total Processed** | 49 |
+| **Total Processed** | 52 |
 
 **Note**: This fork maintains an active relationship with upstream, regularly reviewing new PRs and issues. The quarterly review process ensures we stay informed about upstream developments while maintaining our architectural independence.
 
