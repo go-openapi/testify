@@ -50,6 +50,7 @@ func truncatingValue(data any) string {
 // through msgAndArgs keeps the index in the message without dropping what the caller asked
 // to see.
 func withContext(context string, msgAndArgs []any) []any {
+	msgAndArgs, _ = splitArgs(msgAndArgs)
 	caller := messageFromMsgAndArgs(msgAndArgs...)
 	if caller == "" {
 		return []any{context}

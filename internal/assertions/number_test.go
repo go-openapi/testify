@@ -1031,3 +1031,48 @@ func TestNumberInDeltaMapValuesKeyTypes(t *testing.T) {
 		})
 	}
 }
+
+// TestNumberElementMessages checks the message of the assertions that compare elements one by one.
+func TestNumberElementMessages(t *testing.T) {
+	t.Parallel()
+
+	option := buildOptions(WithHunkSize(3)) // the methods of [Assertions] append their options to the arguments
+
+	for name, tc := range map[string]struct {
+		assertion func(T, ...any) bool
+		context   string
+	}{
+		"InEpsilonSlice": {
+			func(t T, msg ...any) bool { return InEpsilonSlice(t, []int{1, 1}, []int{1, 5}, 0.1, msg...) }, "at index 1",
+		},
+		"InDeltaMapValues": {
+			func(t T, msg ...any) bool {
+				return InDeltaMapValues(t, map[string]int{"a": 1}, map[string]int{"a": 5}, 0.1, msg...)
+			}, "at key a",
+		},
+	} {
+		for title, args := range map[string]struct {
+			msgAndArgs []any
+			want       string
+		}{
+			"no message":              {nil, ""},
+			"options":                 {[]any{option}, ""},
+			"message":                 {[]any{"100%"}, ": 100%"},
+			"format and args":         {[]any{"case %d", 42}, ": case 42"},
+			"format, args and option": {[]any{"case %d", 42, option}, ": case 42"},
+			"value":                   {[]any{42}, ": 42"},
+		} {
+			t.Run(name+"/"+title, func(t *testing.T) {
+				t.Parallel()
+
+				mock := new(captureT)
+				if tc.assertion(mock, args.msgAndArgs...) {
+					t.Error("expected the assertion to fail")
+				}
+				if want := "Messages:   \t" + tc.context + args.want + "\n"; !strings.Contains(mock.msg, want) {
+					t.Errorf("expected the failure to contain %q, got:%s", want, mock.msg)
+				}
+			})
+		}
+	}
+}
