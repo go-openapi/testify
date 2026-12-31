@@ -377,13 +377,25 @@ func formatWithType(value any) string {
 // Exploration down the rabbit hole is limited to a depth of 1000.
 // An error is returned if the introspection goes wrong.
 func copyExportedFields(expected any) (any, error) {
-	return copyExportedFieldsRec(expected, make(map[uintptr]struct{}), 0)
+	return copyExportedFieldsRec(expected, make(pointerCopies), 0)
 }
 
-// copyExportedFieldsRec carries a set of pointers currently being visited on the
-// recursion path, so that cyclic pointer references break the recursion instead
-// of overflowing the goroutine stack.
-func copyExportedFieldsRec(expected any, visited map[uintptr]struct{}, depth int) (any, error) {
+// pointerCopies maps every pointer already met to its copy.
+//
+// The key includes the type, because a struct and its first field have the same address.
+type pointerCopies map[pointerKey]reflect.Value
+
+type pointerKey struct {
+	pointerType reflect.Type
+	address     uintptr
+}
+
+// copyExportedFieldsRec carries the copies of the pointers already met, so that a cyclic value
+// yields a cyclic copy instead of overflowing the goroutine stack.
+//
+// Slices and maps that contain themselves are not tracked: they reach maxDepth and return an error.
+// Accepting them is not safe, because fmt overflows the stack when it prints one in a failure message.
+func copyExportedFieldsRec(expected any, copies pointerCopies, depth int) (any, error) {
 	if depth > maxDepth {
 		return nil, fmt.Errorf("stopped recursing value after %d nested levels", maxDepth)
 	}
@@ -397,19 +409,19 @@ func copyExportedFieldsRec(expected any, visited map[uintptr]struct{}, depth int
 
 	switch expectedType.Kind() {
 	case reflect.Struct:
-		return copyExportedStruct(expectedType, expectedValue, visited, depth+1)
+		return copyExportedStruct(expectedType, expectedValue, copies, depth+1)
 	case reflect.Pointer:
-		return copyExportedPointer(expected, expectedType, expectedValue, visited, depth+1)
+		return copyExportedPointer(expectedType, expectedValue, copies, depth+1)
 	case reflect.Array, reflect.Slice:
-		return copyExportedSequence(expectedType, expectedValue, visited, depth+1)
+		return copyExportedSequence(expectedType, expectedValue, copies, depth+1)
 	case reflect.Map:
-		return copyExportedMap(expectedType, expectedValue, visited, depth+1)
+		return copyExportedMap(expectedType, expectedValue, copies, depth+1)
 	default:
 		return expected, nil
 	}
 }
 
-func copyExportedStruct(expectedType reflect.Type, expectedValue reflect.Value, visited map[uintptr]struct{}, depth int) (any, error) {
+func copyExportedStruct(expectedType reflect.Type, expectedValue reflect.Value, copies pointerCopies, depth int) (any, error) {
 	if depth > maxDepth {
 		return nil, fmt.Errorf("stopped recursing value after %d nested levels", maxDepth)
 	}
@@ -423,7 +435,7 @@ func copyExportedStruct(expectedType reflect.Type, expectedValue reflect.Value, 
 		if isNil(fieldValue) || isNil(fieldValue.Interface()) {
 			continue
 		}
-		newValue, err := copyExportedFieldsRec(fieldValue.Interface(), visited, depth+1)
+		newValue, err := copyExportedFieldsRec(fieldValue.Interface(), copies, depth+1)
 		if err != nil {
 			return nil, err
 		}
@@ -433,22 +445,21 @@ func copyExportedStruct(expectedType reflect.Type, expectedValue reflect.Value, 
 	return result.Interface(), nil
 }
 
-func copyExportedPointer(expected any, expectedType reflect.Type, expectedValue reflect.Value, visited map[uintptr]struct{}, depth int) (any, error) {
+func copyExportedPointer(expectedType reflect.Type, expectedValue reflect.Value, copies pointerCopies, depth int) (any, error) {
 	if depth > maxDepth {
 		return nil, fmt.Errorf("stopped recursing value after %d nested levels", maxDepth)
 	}
 
-	// Guard against cyclic pointer references: if this pointer is already
-	// on the current recursion path, return it as-is to break the cycle.
-	ptr := expectedValue.Pointer()
-	if _, ok := visited[ptr]; ok {
-		return expected, nil
+	key := pointerKey{pointerType: expectedType, address: expectedValue.Pointer()}
+	if known, ok := copies[key]; ok {
+		return known.Interface(), nil
 	}
-	visited[ptr] = struct{}{}
-	defer delete(visited, ptr)
 
+	// Register the copy before exploring the target, which may refer to this same pointer.
 	result := reflect.New(expectedType.Elem())
-	unexportedRemoved, err := copyExportedFieldsRec(expectedValue.Elem().Interface(), visited, depth+1)
+	copies[key] = result
+
+	unexportedRemoved, err := copyExportedFieldsRec(expectedValue.Elem().Interface(), copies, depth+1)
 	if err != nil {
 		return nil, err
 	}
@@ -459,7 +470,7 @@ func copyExportedPointer(expected any, expectedType reflect.Type, expectedValue 
 	return result.Interface(), nil
 }
 
-func copyExportedSequence(expectedType reflect.Type, expectedValue reflect.Value, visited map[uintptr]struct{}, depth int) (any, error) {
+func copyExportedSequence(expectedType reflect.Type, expectedValue reflect.Value, copies pointerCopies, depth int) (any, error) {
 	if depth > maxDepth {
 		return nil, fmt.Errorf("stopped recursing value after %d nested levels", maxDepth)
 	}
@@ -477,7 +488,7 @@ func copyExportedSequence(expectedType reflect.Type, expectedValue reflect.Value
 			// this should not be possible with current reflect, since values are retrieved from an array or slice, not a struct
 			panic(fmt.Errorf("internal error: can't resolve Interface() for value %v", index))
 		}
-		unexportedRemoved, err := copyExportedFieldsRec(index.Interface(), visited, depth+1)
+		unexportedRemoved, err := copyExportedFieldsRec(index.Interface(), copies, depth+1)
 		if err != nil {
 			return nil, err
 		}
@@ -489,7 +500,7 @@ func copyExportedSequence(expectedType reflect.Type, expectedValue reflect.Value
 	return result.Interface(), nil
 }
 
-func copyExportedMap(expectedType reflect.Type, expectedValue reflect.Value, visited map[uintptr]struct{}, depth int) (any, error) {
+func copyExportedMap(expectedType reflect.Type, expectedValue reflect.Value, copies pointerCopies, depth int) (any, error) {
 	if depth > maxDepth {
 		return nil, fmt.Errorf("stopped recursing value after %d nested levels", maxDepth)
 	}
@@ -501,7 +512,7 @@ func copyExportedMap(expectedType reflect.Type, expectedValue reflect.Value, vis
 			// this should not be possible with current reflect, since values are retrieved from a map, not a struct
 			panic(fmt.Errorf("internal error: can't resolve Interface() for value %v", index))
 		}
-		unexportedRemoved, err := copyExportedFieldsRec(index.Interface(), visited, depth+1)
+		unexportedRemoved, err := copyExportedFieldsRec(index.Interface(), copies, depth+1)
 		if err != nil {
 			return nil, err
 		}
