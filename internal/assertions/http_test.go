@@ -10,6 +10,8 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
+	"strconv"
+	"strings"
 	"testing"
 )
 
@@ -32,6 +34,93 @@ func TestHTTPBody(t *testing.T) {
 
 	for tc := range httpBodyCases() {
 		t.Run(tc.name, testAllHTTPBodyAssertions(tc))
+	}
+}
+
+// TestHTTPStatusRanges checks the bounds of the ranges of status codes.
+func TestHTTPStatusRanges(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		code int
+		kind handlerKind
+	}{
+		{199, otherHandler},
+		{http.StatusOK, successHandler},
+		{http.StatusPartialContent, successHandler},
+		{http.StatusMultiStatus, successHandler},
+		{http.StatusAlreadyReported, successHandler},
+		{http.StatusIMUsed, successHandler},
+		{299, successHandler},
+		{http.StatusMultipleChoices, redirectHandler},
+		{http.StatusPermanentRedirect, redirectHandler},
+		{399, redirectHandler},
+		{http.StatusBadRequest, errorHandler},
+		{599, errorHandler},
+	} {
+		handler := func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(tc.code) }
+
+		t.Run(strconv.Itoa(tc.code), testAllHTTPStatusAssertions(httpStatusTestCase{
+			handler: handler, kind: tc.kind, code: tc.code, method: http.MethodGet,
+		}))
+	}
+}
+
+// TestHTTPQuery checks that the values are added to the query of the URL.
+func TestHTTPQuery(t *testing.T) {
+	t.Parallel()
+
+	name := url.Values{"name": {"World"}}
+	for title, tc := range map[string]struct {
+		url    string
+		values url.Values
+		want   string // the URL received by the handler, and shown in failures
+	}{
+		"no query":                {"/hello", nil, "/hello"},
+		"no query, empty values":  {"/hello", url.Values{}, "/hello"},
+		"values only":             {"/hello", name, "/hello?name=World"},
+		"query only":              {"/hello?lang=en", nil, "/hello?lang=en"},
+		"query and values":        {"/hello?lang=en", name, "/hello?lang=en&name=World"},
+		"query order is kept":     {"/hello?z=1&a=2", name, "/hello?z=1&a=2&name=World"},
+		"same key":                {"/hello?name=Bob", name, "/hello?name=Bob&name=World"},
+		"empty query and values":  {"/hello?", name, "/hello?name=World"},
+		"fragment":                {"/hello#sec", name, "/hello?name=World#sec"},
+		"query, fragment, values": {"/hello?lang=en#sec", name, "/hello?lang=en&name=World#sec"},
+		"absolute URL":            {"http://localhost/a?lang=en", name, "http://localhost/a?lang=en&name=World"},
+	} {
+		t.Run(title, func(t *testing.T) {
+			t.Parallel()
+
+			echo := func(w http.ResponseWriter, r *http.Request) { _, _ = io.WriteString(w, r.URL.String()) } //nolint:gosec // G705: XSS via taint analysis but okay in tests
+			if got := HTTPBody(echo, http.MethodGet, tc.url, tc.values); got != tc.want {
+				t.Errorf("HTTPBody: expected the handler to receive %q, got %q", tc.want, got)
+			}
+
+			var got string
+			record := func(_ http.ResponseWriter, r *http.Request) { got = r.URL.String() }
+			HTTPSuccess(new(mockT), record, http.MethodGet, tc.url, tc.values)
+			if got != tc.want {
+				t.Errorf("HTTPSuccess: expected the handler to receive %q, got %q", tc.want, got)
+			}
+
+			for assertionName, assertion := range map[string]func(T) bool{
+				"HTTPError": func(t T) bool { return HTTPError(t, echo, http.MethodGet, tc.url, tc.values) },
+				"HTTPBodyContains": func(t T) bool {
+					return HTTPBodyContains(t, httpOK, http.MethodGet, tc.url, tc.values, "missing")
+				},
+				"HTTPBodyNotContains": func(t T) bool {
+					return HTTPBodyNotContains(t, httpReadBody, http.MethodGet, tc.url, tc.values, "hello")
+				},
+			} {
+				mock := new(captureT)
+				if assertion(mock) {
+					t.Errorf("%s: expected the assertion to fail", assertionName)
+				}
+				if want := strconv.Quote(tc.want); !strings.Contains(mock.msg, want) {
+					t.Errorf("%s: expected the failure to contain %s, got:%s", assertionName, want, mock.msg)
+				}
+			}
+		})
 	}
 }
 
@@ -116,8 +205,9 @@ func testAllHTTPStatusAssertions(tc httpStatusTestCase) func(*testing.T) {
 type bodyMatchKind int
 
 const (
-	bodyMatches bodyMatchKind = iota // string is found in response body
-	bodyMisses                       // string is not found in response body
+	bodyMatches    bodyMatchKind = iota // string is found in response body
+	bodyMisses                          // string is not found in response body
+	badRequestBody                      // request construction fails (e.g. invalid method)
 )
 
 type httpBodyAssertionKind int
@@ -207,7 +297,8 @@ func httpBodyCases() iter.Seq[httpBodyTestCase] {
 		{"partial-match", httpHelloName, "GET", p, "World", bodyMatches},
 		{"case-sensitive-miss", httpHelloName, "GET", p, "world", bodyMisses},
 		{"read-body-handler", httpReadBody, "GET", nil, "hello", bodyMatches},
-		{"bad-method", httpHelloName, "BAD METHOD", nil, "Hello", bodyMisses},
+		{"bad-method", httpHelloName, "BAD METHOD", nil, "Hello", badRequestBody},
+		{"bad-method/empty-string", httpHelloName, "BAD METHOD", nil, "", badRequestBody},
 	})
 }
 
@@ -228,7 +319,19 @@ func expectedHTTPBody(assertion httpBodyAssertionKind, kind bodyMatchKind) bool 
 // ============================================================================
 
 func httpFailCases() iter.Seq[failCase] {
+	const badRequest = "failed to build test request, got error: "
+
 	return slices.Values([]failCase{
+		{
+			name:         "HTTPBodyContains/bad-url",
+			assertion:    func(t T) bool { return HTTPBodyContains(t, httpHelloName, "GET", "http://[::1", nil, "") },
+			wantContains: []string{badRequest, "http://[::1"},
+		},
+		{
+			name:         "HTTPBodyNotContains/bad-url",
+			assertion:    func(t T) bool { return HTTPBodyNotContains(t, httpHelloName, "GET", "http://[::1", nil, "x") },
+			wantContains: []string{badRequest, "http://[::1"},
+		},
 		{
 			name:         "HTTPSuccess/error-handler",
 			assertion:    func(t T) bool { return HTTPSuccess(t, httpError, "GET", "/", nil) },

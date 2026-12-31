@@ -1053,7 +1053,7 @@ func HTTPBodyNotContains(t T, handler http.HandlerFunc, method string, url strin
 	return assertions.HTTPBodyNotContains(t, handler, method, url, values, str, msgAndArgs...)
 }
 
-// HTTPError asserts that a specified handler returns an error status code.
+// HTTPError asserts that a specified handler returns an error status code (4xx or 5xx).
 //
 // Returns whether the assertion was successful (true) or not (false).
 //
@@ -1074,7 +1074,7 @@ func HTTPError(t T, handler http.HandlerFunc, method string, url string, values 
 	return assertions.HTTPError(t, handler, method, url, values, msgAndArgs...)
 }
 
-// HTTPRedirect asserts that a specified handler returns a redirect status code.
+// HTTPRedirect asserts that a specified handler returns a redirect status code (3xx).
 //
 // Returns whether the assertion was successful (true) or not (false).
 //
@@ -1116,7 +1116,7 @@ func HTTPStatusCode(t T, handler http.HandlerFunc, method string, url string, va
 	return assertions.HTTPStatusCode(t, handler, method, url, values, statuscode, msgAndArgs...)
 }
 
-// HTTPSuccess asserts that a specified handler returns a success status code.
+// HTTPSuccess asserts that a specified handler returns a success status code (2xx).
 //
 // Returns whether the assertion was successful (true) or not (false).
 //

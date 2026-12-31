@@ -120,6 +120,9 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 | [#1946], [#1968] | PR | Cyclic values in `EqualExportedValues` | ✅ Adapted - cyclic pointers are compared by their exported fields. Slices and maps that contain themselves still fail with an error. |
 | [#1972] | PR | `EqualExportedValues` ignores nil map values | ✅ Adapted - `{"a": nil}` no longer equals `{}`. |
 | [#1994] | PR | Print unsigned integers in decimal when types differ | ✅ Adapted - `uint(1701)` instead of `uint(0x6a5)`. |
+| [#1959], [#1997] | PR | Accept all 2xx and 3xx status codes | ✅ Adapted - `HTTPSuccess` accepts 200 to 299, `HTTPRedirect` accepts 300 to 399. |
+| [#1988], [#2031] | PR | Keep the query of the URL in HTTP assertions | ✅ Adapted - all HTTP assertions add the values to the existing query. Failures show the URL of the request. |
+| [#2011] | PR | `HTTPBodyContains` passes when the request cannot be built | ✅ Adapted - `HTTPBodyContains` and `HTTPBodyNotContains` fail with the error. |
 | [#1878] | Issue    | diff hunk size | ✅ Implemented (forward only) - parameterized hunk size is an API challenge |
 
 [#994]: https://github.com/stretchr/testify/pull/994
@@ -154,6 +157,7 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 [#1955]: https://github.com/stretchr/testify/issues/1955
 [#1956]: https://github.com/stretchr/testify/pull/1956
 [#1652]: https://github.com/stretchr/testify/issues/1652
+[#1959]: https://github.com/stretchr/testify/pull/1959
 [#1963]: https://github.com/stretchr/testify/pull/1963
 [#1968]: https://github.com/stretchr/testify/pull/1968
 [#1970]: https://github.com/stretchr/testify/issues/1970
@@ -163,15 +167,19 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 [#1977]: https://github.com/stretchr/testify/pull/1977
 [#1982]: https://github.com/stretchr/testify/pull/1982
 [#1986]: https://github.com/stretchr/testify/pull/1986
+[#1988]: https://github.com/stretchr/testify/pull/1988
 [#1994]: https://github.com/stretchr/testify/pull/1994
 [#1995]: https://github.com/stretchr/testify/pull/1995
+[#1997]: https://github.com/stretchr/testify/pull/1997
 [#1998]: https://github.com/stretchr/testify/pull/1998
 [#1999]: https://github.com/stretchr/testify/pull/1999
 [#2004]: https://github.com/stretchr/testify/pull/2004
+[#2011]: https://github.com/stretchr/testify/pull/2011
 [#2016]: https://github.com/stretchr/testify/pull/2016
 [#2024]: https://github.com/stretchr/testify/pull/2024
 [#2026]: https://github.com/stretchr/testify/issues/2026
 [#2027]: https://github.com/stretchr/testify/pull/2027
+[#2031]: https://github.com/stretchr/testify/pull/2031
 
 ### Superseded by Our Implementation
 
@@ -221,11 +229,11 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 
 | Category | Count |
 |----------|-------|
-| **Implemented/Merged** | 51 |
+| **Implemented/Merged** | 54 |
 | **Superseded** | 6 |
 | **Monitoring** | 2 |
 | **Informational** | 5 |
-| **Total Processed** | 64 |
+| **Total Processed** | 67 |
 
 **Note**: This fork maintains an active relationship with upstream, regularly reviewing new PRs and issues. The quarterly review process ensures we stay informed about upstream developments while maintaining our architectural independence.
 
