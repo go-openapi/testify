@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
+	"strconv"
 	"testing"
 )
 
@@ -32,6 +33,35 @@ func TestHTTPBody(t *testing.T) {
 
 	for tc := range httpBodyCases() {
 		t.Run(tc.name, testAllHTTPBodyAssertions(tc))
+	}
+}
+
+// TestHTTPStatusRanges checks the bounds of the ranges of status codes.
+func TestHTTPStatusRanges(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		code int
+		kind handlerKind
+	}{
+		{199, otherHandler},
+		{http.StatusOK, successHandler},
+		{http.StatusPartialContent, successHandler},
+		{http.StatusMultiStatus, successHandler},
+		{http.StatusAlreadyReported, successHandler},
+		{http.StatusIMUsed, successHandler},
+		{299, successHandler},
+		{http.StatusMultipleChoices, redirectHandler},
+		{http.StatusPermanentRedirect, redirectHandler},
+		{399, redirectHandler},
+		{http.StatusBadRequest, errorHandler},
+		{599, errorHandler},
+	} {
+		handler := func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(tc.code) }
+
+		t.Run(strconv.Itoa(tc.code), testAllHTTPStatusAssertions(httpStatusTestCase{
+			handler: handler, kind: tc.kind, code: tc.code, method: http.MethodGet,
+		}))
 	}
 }
 

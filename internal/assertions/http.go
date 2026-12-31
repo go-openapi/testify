@@ -12,7 +12,15 @@ import (
 	"strings"
 )
 
-// HTTPSuccess asserts that a specified handler returns a success status code.
+// Ranges of HTTP status codes.
+const (
+	minSuccess  = 200
+	maxSuccess  = 299
+	minRedirect = 300
+	maxRedirect = 399
+)
+
+// HTTPSuccess asserts that a specified handler returns a success status code (2xx).
 //
 // Returns whether the assertion was successful (true) or not (false).
 //
@@ -30,7 +38,7 @@ func HTTPSuccess(t T, handler http.HandlerFunc, method, url string, values url.V
 		h.Helper()
 	}
 
-	err := httpCodeInRange(handler, http.StatusOK, http.StatusPartialContent, "HTTP success", method, url, values)
+	err := httpCodeInRange(handler, minSuccess, maxSuccess, "HTTP success", method, url, values)
 	if err != nil {
 		return Fail(t, err.Error(), msgAndArgs...)
 	}
@@ -38,7 +46,7 @@ func HTTPSuccess(t T, handler http.HandlerFunc, method, url string, values url.V
 	return true
 }
 
-// HTTPRedirect asserts that a specified handler returns a redirect status code.
+// HTTPRedirect asserts that a specified handler returns a redirect status code (3xx).
 //
 // Returns whether the assertion was successful (true) or not (false).
 //
@@ -56,7 +64,7 @@ func HTTPRedirect(t T, handler http.HandlerFunc, method, url string, values url.
 		h.Helper()
 	}
 
-	err := httpCodeInRange(handler, http.StatusMultipleChoices, http.StatusTemporaryRedirect, "HTTP redirect", method, url, values)
+	err := httpCodeInRange(handler, minRedirect, maxRedirect, "HTTP redirect", method, url, values)
 	if err != nil {
 		return Fail(t, err.Error(), msgAndArgs...)
 	}
@@ -64,7 +72,7 @@ func HTTPRedirect(t T, handler http.HandlerFunc, method, url string, values url.
 	return true
 }
 
-// HTTPError asserts that a specified handler returns an error status code.
+// HTTPError asserts that a specified handler returns an error status code (4xx or 5xx).
 //
 // Returns whether the assertion was successful (true) or not (false).
 //
