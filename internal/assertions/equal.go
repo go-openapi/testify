@@ -134,6 +134,8 @@ func NotEqualT[V comparable](t T, expected, actual V, msgAndArgs ...any) bool {
 // EqualValues asserts that two objects are equal or convertible to the larger
 // type and equal.
 //
+// A number never equals a string: 97 and "a" are different.
+//
 // Function equality cannot be determined and will always fail.
 //
 // # Usage
