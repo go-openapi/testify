@@ -347,7 +347,6 @@ func isStrictlyOrdered(object any, reverseOrder bool) ([]any, bool, error) {
 	firstValueKind := value.Kind()
 
 	for i := 1; i < objLen; i++ {
-		prevValue := value
 		prevValueInterface := valueInterface
 
 		value = objValue.Index(i)
@@ -359,7 +358,7 @@ func isStrictlyOrdered(object any, reverseOrder bool) ([]any, bool, error) {
 		compareResult, isComparable := compare(prevValueInterface, valueInterface, firstValueKind)
 
 		if !isComparable {
-			return nil, false, fmt.Errorf(`cannot compare type "%T" and "%T"`, value, prevValue)
+			return nil, false, fmt.Errorf(`cannot compare type "%T" and "%T"`, prevValueInterface, valueInterface)
 		}
 
 		if (!reverseOrder && compareResult != -1) || (reverseOrder && compareResult != 1) {

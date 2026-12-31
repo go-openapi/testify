@@ -325,7 +325,7 @@ func MapNotContainsT[Map ~map[K]V, K comparable, V any](t T, m Map, key K, msgAn
 	return true
 }
 
-const unsupportedCollectionType = "%q has an unsupported type %s"
+const unsupportedCollectionType = "%s has an unsupported type %s"
 
 // Subset asserts that the list (array, slice, or map) contains all elements
 // given in the subset (array, slice, or map).
@@ -363,7 +363,7 @@ func Subset(t T, list, subset any, msgAndArgs ...any) (ok bool) {
 
 		listKind := listType.Kind()
 		if listKind != reflect.Array && listKind != reflect.Slice && listKind != reflect.Map {
-			return Fail(t, fmt.Sprintf(unsupportedCollectionType, list, listKind), msgAndArgs...)
+			return Fail(t, fmt.Sprintf(unsupportedCollectionType, truncatingFormat("%#v", list), listKind), msgAndArgs...)
 		}
 
 		return true
@@ -371,7 +371,7 @@ func Subset(t T, list, subset any, msgAndArgs ...any) (ok bool) {
 
 	subsetKind := subsetType.Kind()
 	if subsetKind != reflect.Array && subsetKind != reflect.Slice && subsetKind != reflect.Map {
-		return Fail(t, fmt.Sprintf(unsupportedCollectionType, subset, subsetKind), msgAndArgs...)
+		return Fail(t, fmt.Sprintf(unsupportedCollectionType, truncatingFormat("%#v", subset), subsetKind), msgAndArgs...)
 	}
 
 	if listType == nil {
@@ -380,12 +380,12 @@ func Subset(t T, list, subset any, msgAndArgs ...any) (ok bool) {
 			return true
 		}
 
-		return Fail(t, fmt.Sprintf("%q is not a subset of the empty set", subset), msgAndArgs...)
+		return Fail(t, truncatingFormat("%#v", subset)+" is not a subset of the empty set", msgAndArgs...)
 	}
 
 	listKind := listType.Kind()
 	if listKind != reflect.Array && listKind != reflect.Slice && listKind != reflect.Map {
-		return Fail(t, fmt.Sprintf(unsupportedCollectionType, list, listKind), msgAndArgs...)
+		return Fail(t, fmt.Sprintf(unsupportedCollectionType, truncatingFormat("%#v", list), listKind), msgAndArgs...)
 	}
 
 	if subsetKind == reflect.Map && listKind == reflect.Map {
@@ -466,7 +466,7 @@ func NotSubset(t T, list, subset any, msgAndArgs ...any) (ok bool) {
 	if listType == nil {
 		subsetKind := subsetType.Kind()
 		if subsetKind != reflect.Array && subsetKind != reflect.Slice && subsetKind != reflect.Map {
-			return Fail(t, fmt.Sprintf(unsupportedCollectionType, subset, subsetKind), msgAndArgs...)
+			return Fail(t, fmt.Sprintf(unsupportedCollectionType, truncatingFormat("%#v", subset), subsetKind), msgAndArgs...)
 		}
 
 		subsetList := reflect.ValueOf(subset)
@@ -479,12 +479,12 @@ func NotSubset(t T, list, subset any, msgAndArgs ...any) (ok bool) {
 
 	listKind := listType.Kind()
 	if listKind != reflect.Array && listKind != reflect.Slice && listKind != reflect.Map {
-		return Fail(t, fmt.Sprintf(unsupportedCollectionType, list, listKind), msgAndArgs...)
+		return Fail(t, fmt.Sprintf(unsupportedCollectionType, truncatingFormat("%#v", list), listKind), msgAndArgs...)
 	}
 
 	subsetKind := subsetType.Kind()
 	if subsetKind != reflect.Array && subsetKind != reflect.Slice && subsetKind != reflect.Map {
-		return Fail(t, fmt.Sprintf(unsupportedCollectionType, subset, subsetKind), msgAndArgs...)
+		return Fail(t, fmt.Sprintf(unsupportedCollectionType, truncatingFormat("%#v", subset), subsetKind), msgAndArgs...)
 	}
 
 	if subsetKind == reflect.Map && listKind == reflect.Map {
@@ -549,7 +549,7 @@ func ElementsMatch(t T, listA, listB any, msgAndArgs ...any) (ok bool) {
 	if h, ok := t.(H); ok {
 		h.Helper()
 	}
-	if isEmpty(listA) && isEmpty(listB) {
+	if isEmptyList(listA) && isEmptyList(listB) {
 		return true
 	}
 
@@ -586,8 +586,8 @@ func NotElementsMatch(t T, listA, listB any, msgAndArgs ...any) (ok bool) {
 	if h, ok := t.(H); ok {
 		h.Helper()
 	}
-	if isEmpty(listA) && isEmpty(listB) {
-		return Fail(t, "listA and listB contain the same elements", msgAndArgs)
+	if isEmptyList(listA) && isEmptyList(listB) {
+		return Fail(t, "listA and listB contain the same elements", msgAndArgs...)
 	}
 
 	if !isList(t, listA, msgAndArgs...) {
@@ -599,7 +599,7 @@ func NotElementsMatch(t T, listA, listB any, msgAndArgs ...any) (ok bool) {
 
 	extraA, extraB := diffLists(listA, listB)
 	if len(extraA) == 0 && len(extraB) == 0 {
-		return Fail(t, "listA and listB contain the same elements", msgAndArgs)
+		return Fail(t, "listA and listB contain the same elements", msgAndArgs...)
 	}
 
 	return true
@@ -664,12 +664,12 @@ func NotElementsMatchT[E comparable](t T, listA, listB []E, msgAndArgs ...any) (
 	lB := len(listB)
 
 	if lA == 0 && lB == 0 {
-		return Fail(t, "listA and listB contain the same elements", msgAndArgs)
+		return Fail(t, "listA and listB contain the same elements", msgAndArgs...)
 	}
 
 	extraA, extraB := diffListsT(listA, listB)
 	if len(extraA) == 0 && len(extraB) == 0 {
-		return Fail(t, "listA and listB contain the same elements", msgAndArgs)
+		return Fail(t, "listA and listB contain the same elements", msgAndArgs...)
 	}
 
 	return true
@@ -695,7 +695,7 @@ func SliceEqualT[E comparable](t T, listA, listB []E, msgAndArgs ...any) (ok boo
 	// Opposite: SliceNotEqualT
 	ok = slices.Equal(listA, listB)
 	if !ok {
-		return Fail(t, "listA and listB are not equal", msgAndArgs)
+		return Fail(t, "listA and listB are not equal", msgAndArgs...)
 	}
 
 	return true
@@ -719,7 +719,7 @@ func SliceNotEqualT[E comparable](t T, listA, listB []E, msgAndArgs ...any) (ok 
 	// Domain: collection
 	ok = slices.Equal(listA, listB)
 	if ok {
-		return Fail(t, "listA and listB are equal", msgAndArgs)
+		return Fail(t, "listA and listB are equal", msgAndArgs...)
 	}
 
 	return true
@@ -745,7 +745,7 @@ func MapEqualT[K, V comparable](t T, listA, listB map[K]V, msgAndArgs ...any) (o
 	// Opposite: MapNotEqualT
 	ok = maps.Equal(listA, listB)
 	if !ok {
-		return Fail(t, "listA and listB are not equal", msgAndArgs)
+		return Fail(t, "listA and listB are not equal", msgAndArgs...)
 	}
 
 	return true
@@ -769,16 +769,32 @@ func MapNotEqualT[K, V comparable](t T, listA, listB map[K]V, msgAndArgs ...any)
 	// Domain: collection
 	ok = maps.Equal(listA, listB)
 	if ok {
-		return Fail(t, "listA and listB are equal", msgAndArgs)
+		return Fail(t, "listA and listB are equal", msgAndArgs...)
 	}
 
 	return true
 }
 
+// mapLookup returns the value of m for a key that comes from another map.
+//
+// It returns an invalid [reflect.Value] if the key is missing, or if m can't hold a key of this type,
+// for which [reflect.Value.MapIndex] panics.
+func mapLookup(m, key reflect.Value) reflect.Value {
+	if key.Kind() == reflect.Interface && !key.IsNil() {
+		key = key.Elem()
+	}
+
+	if !key.Type().AssignableTo(m.Type().Key()) {
+		return reflect.Value{}
+	}
+
+	return m.MapIndex(key)
+}
+
 func isSubsetMap(t T, list, subset any, subsetMap, actualMap reflect.Value, msgAndArgs ...any) bool {
 	for _, k := range subsetMap.MapKeys() {
 		ev := subsetMap.MapIndex(k)
-		av := actualMap.MapIndex(k)
+		av := mapLookup(actualMap, k)
 
 		if !av.IsValid() {
 			return Fail(t, fmt.Sprintf("%s does not contain %s", truncatingFormat("%#v", list), truncatingFormat("%#v", subset)), msgAndArgs...)
@@ -794,7 +810,7 @@ func isSubsetMap(t T, list, subset any, subsetMap, actualMap reflect.Value, msgA
 func isNotSubsetMap(t T, list, subset any, subsetMap, actualMap reflect.Value, msgAndArgs ...any) bool {
 	for _, k := range subsetMap.MapKeys() {
 		ev := subsetMap.MapIndex(k)
-		av := actualMap.MapIndex(k)
+		av := mapLookup(actualMap, k)
 
 		if !av.IsValid() {
 			return true
@@ -899,16 +915,28 @@ func containsElement(list any, element any) (ok, found bool) {
 	return true, false
 }
 
+// isEmptyList checks that the provided value is nil or has length 0.
+//
+// Unlike isEmpty, it does not consider a zero-filled array as empty.
+func isEmptyList(list any) bool {
+	if list == nil {
+		return true
+	}
+	length, ok := getLen(list)
+
+	return ok && length == 0
+}
+
 // isList checks that the provided value is array or slice.
 func isList(t T, list any, msgAndArgs ...any) (ok bool) {
 	listType := reflect.TypeOf(list)
 	if listType == nil {
-		return Fail(t, fmt.Sprintf("%q has an unsupported type <nil>, expecting array or slice", list),
+		return Fail(t, fmt.Sprintf("%#v has an unsupported type <nil>, expecting array or slice", list),
 			msgAndArgs...)
 	}
 	kind := listType.Kind()
 	if kind != reflect.Array && kind != reflect.Slice {
-		return Fail(t, fmt.Sprintf("%q has an unsupported type %s, expecting array or slice", list, kind),
+		return Fail(t, fmt.Sprintf("%s has an unsupported type %s, expecting array or slice", truncatingFormat("%#v", list), kind),
 			msgAndArgs...)
 	}
 	return true

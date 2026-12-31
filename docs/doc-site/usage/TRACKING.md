@@ -110,6 +110,11 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 | [#2004] | PR | Sort array map keys obtained from unexported fields | ✅ Adapted - no panic here since #1828, but the order was random. Arrays are compared element by element. Struct, interface and pointer keys from unexported fields did panic: fixed as well. |
 | [#2016] | PR | False changes to map entries in equality diffs | ✅ Adapted - extended to slices and arrays. Every entry ends with a comma, so adding one no longer marks the previous last entry as changed. |
 | [#2026], [#2027] | Issue/PR | spew panics at init under TinyGo | ✅ Adapted - the `tinygo` build tag selects the implementation without `unsafe`. CI runs it with `-tags safe` and `-tags tinygo`, not with the TinyGo compiler. |
+| [#1963] | PR | Panic when comparing mismatched types in `Greater` and `Less` | ✅ Adapted - `Greater`, `GreaterOrEqual`, `Less` and `LessOrEqual` fail and name both types. |
+| [#1976], [#1982] | PR | Panic on maps with different key types | ✅ Adapted - `Subset`, `NotSubset` and `InDeltaMapValues` treat a key of another type as missing. The keys of a `map[any]V` are compared by their dynamic type. |
+| [#1977] | PR | `NotElementsMatch` garbles the custom message | ✅ Adapted - also fixed in `NotElementsMatchT`, `SliceEqualT`, `SliceNotEqualT`, `MapEqualT` and `MapNotEqualT`. |
+| [#1998] | PR | `ElementsMatch` takes a zero-filled array for an empty list | ✅ Adapted - `ElementsMatch` and `NotElementsMatch` check the length, so `[2]int{}` no longer matches `[]int{}`. Unlike upstream, `nil` still matches `nil` and an empty list. |
+| [#2030] | PR | Print non-string values with `%#v` instead of `%q` | ✅ Adapted - `Subset`, `NotSubset`, `ElementsMatch`, `NotElementsMatch` and `InDeltaMapValues` print the integer 42 as `42`, not `'*'`. |
 | [#1878] | Issue    | diff hunk size | ✅ Implemented (forward only) - parameterized hunk size is an API challenge |
 
 [#994]: https://github.com/stretchr/testify/pull/994
@@ -143,9 +148,14 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 [#1955]: https://github.com/stretchr/testify/issues/1955
 [#1956]: https://github.com/stretchr/testify/pull/1956
 [#1652]: https://github.com/stretchr/testify/issues/1652
+[#1963]: https://github.com/stretchr/testify/pull/1963
 [#1970]: https://github.com/stretchr/testify/issues/1970
 [#1971]: https://github.com/stretchr/testify/pull/1971
+[#1976]: https://github.com/stretchr/testify/pull/1976
+[#1977]: https://github.com/stretchr/testify/pull/1977
+[#1982]: https://github.com/stretchr/testify/pull/1982
 [#1986]: https://github.com/stretchr/testify/pull/1986
+[#1998]: https://github.com/stretchr/testify/pull/1998
 [#1999]: https://github.com/stretchr/testify/pull/1999
 [#2004]: https://github.com/stretchr/testify/pull/2004
 [#2016]: https://github.com/stretchr/testify/pull/2016
@@ -194,16 +204,17 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 [#1861]: https://github.com/stretchr/testify/pull/1861
 [#1862]: https://github.com/stretchr/testify/pull/1862
 [#1863]: https://github.com/stretchr/testify/pull/1863
+[#2030]: https://github.com/stretchr/testify/pull/2030
 
 ### Summary Statistics
 
 | Category | Count |
 |----------|-------|
-| **Implemented/Merged** | 42 |
+| **Implemented/Merged** | 47 |
 | **Superseded** | 6 |
 | **Monitoring** | 2 |
 | **Informational** | 5 |
-| **Total Processed** | 55 |
+| **Total Processed** | 60 |
 
 **Note**: This fork maintains an active relationship with upstream, regularly reviewing new PRs and issues. The quarterly review process ensures we stay informed about upstream developments while maintaining our architectural independence.
 

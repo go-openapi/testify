@@ -4,8 +4,10 @@
 package assertions
 
 import (
+	"fmt"
 	"iter"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 )
@@ -455,4 +457,44 @@ func compareFailCases() iter.Seq[failCase] {
 			wantContains: []string{`"1" is not negative`},
 		},
 	})
+}
+
+// TestCompareIncompatibleTypes compares values of the same kind, when only one of them can be compared.
+func TestCompareIncompatibleTypes(t *testing.T) {
+	t.Parallel()
+
+	type other struct{ A int }
+	type assertion = func(T, any, any, ...any) bool
+
+	for assertionName, assert := range map[string]assertion{
+		"Greater":        Greater,
+		"GreaterOrEqual": GreaterOrEqual,
+		"Less":           Less,
+		"LessOrEqual":    LessOrEqual,
+		"IsIncreasing": func(t T, e1, e2 any, msgAndArgs ...any) bool {
+			return IsIncreasing(t, []any{e1, e2}, msgAndArgs...)
+		},
+	} {
+		for name, values := range map[string][2]any{
+			"time and struct":  {time.Time{}, other{}},
+			"struct and time":  {other{}, time.Time{}},
+			"bytes and ints":   {[]byte{}, []int{}},
+			"ints and bytes":   {[]int{}, []byte{}},
+			"bytes and string": {[]byte("a"), []string{"a"}},
+		} {
+			t.Run(assertionName+"/"+name, func(t *testing.T) {
+				t.Parallel()
+
+				mock := new(captureT)
+				if assert(mock, values[0], values[1]) || !mock.failed {
+					t.Error("expected the assertion to fail")
+				}
+				for _, value := range values {
+					if typeName := fmt.Sprintf("%T", value); !strings.Contains(mock.msg, typeName) {
+						t.Errorf("expected the failure to mention type %s, got:%s", typeName, mock.msg)
+					}
+				}
+			})
+		}
+	}
 }

@@ -1330,3 +1330,73 @@ func collectionErrorMessageCases() iter.Seq[failCase] {
 		},
 	})
 }
+
+// TestCollectionSubsetMapKeyTypes compares maps when their key types differ.
+func TestCollectionSubsetMapKeyTypes(t *testing.T) {
+	t.Parallel()
+
+	for name, tc := range map[string]struct {
+		list, subset any
+		isSubset     bool
+	}{
+		"string and int":      {map[string]int{"a": 1}, map[int]int{1: 1}, false},
+		"int and int64":       {map[int]int{1: 1}, map[int64]int{1: 1}, false},
+		"any and string":      {map[any]int{"a": 1, 2: 2}, map[string]int{"a": 1}, true},
+		"string and any":      {map[string]int{"a": 1, "b": 2}, map[any]int{"a": 1}, true},
+		"string and any int":  {map[string]int{"a": 1}, map[any]int{1: 1}, false},
+		"string and any nil":  {map[string]int{"a": 1}, map[any]int{nil: 1}, false},
+		"any nil and any nil": {map[any]int{nil: 1, "a": 1}, map[any]int{nil: 1}, true},
+		"different value":     {map[string]int{"a": 1}, map[any]int{"a": 2}, false},
+		"empty subset":        {map[string]int{"a": 1}, map[int]int{}, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			mock := new(mockT)
+			shouldPassOrFail(t, mock, Subset(mock, tc.list, tc.subset), tc.isSubset)
+
+			mock = new(mockT)
+			shouldPassOrFail(t, mock, NotSubset(mock, tc.list, tc.subset), !tc.isSubset)
+		})
+	}
+}
+
+// TestCollectionElementsMatchEmpty checks that only nil and collections of length 0 are empty.
+//
+// A zero-filled array is empty for [Empty], but not for [ElementsMatch] and [NotElementsMatch].
+func TestCollectionElementsMatchEmpty(t *testing.T) {
+	t.Parallel()
+
+	for name, tc := range map[string]struct {
+		listA, listB        any
+		wantMatch, wantDiff bool // both are false when an argument is not a list
+	}{
+		"zero array and empty slice":        {[2]int{}, []int{}, false, true},
+		"zero arrays of different lengths":  {[2]int{}, [3]int{}, false, true},
+		"zero arrays of different types":    {[2]int{}, [2]string{}, false, true},
+		"zero array and slice of zeros":     {[2]int{}, []int{0, 0}, true, false},
+		"zero arrays":                       {[2]int{}, [2]int{}, true, false},
+		"zero array and nil":                {[2]int{}, nil, false, false},
+		"slice and nil":                     {[]int{1}, nil, false, false},
+		"values that are not lists":         {0, false, false, false},
+		"nil and nil":                       {nil, nil, true, false},
+		"nil and empty slice":               {nil, []int{}, true, false},
+		"nil slice and empty slice":         {[]int(nil), []int{}, true, false},
+		"empty slices of different types":   {[]int{}, []string{}, true, false},
+		"array of length 0 and empty slice": {[0]int{}, []int{}, true, false},
+		"empty strings":                     {"", "", true, false},
+		"empty maps":                        {map[int]int{}, map[int]int{}, true, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			for _, lists := range [][2]any{{tc.listA, tc.listB}, {tc.listB, tc.listA}} {
+				mock := new(mockT)
+				shouldPassOrFail(t, mock, ElementsMatch(mock, lists[0], lists[1]), tc.wantMatch)
+
+				mock = new(mockT)
+				shouldPassOrFail(t, mock, NotElementsMatch(mock, lists[0], lists[1]), tc.wantDiff)
+			}
+		})
+	}
+}
