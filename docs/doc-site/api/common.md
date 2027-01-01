@@ -128,6 +128,8 @@ The diff appears in the failure message of [Equal](https://pkg.go.dev/github.com
 or string. The default is 1. A value below 1 is clamped to 1, and a value larger than the
 rendered value prints it whole.
 
+[ElementsMatch](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#ElementsMatch) also shows this diff when it leaves a single element unmatched in each list.
+
 Pass it to [New](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#New), which is the only place options are read:
 
 	a := assert.New(t, assert.WithHunkSize(4))
@@ -152,7 +154,7 @@ Pass it to [New](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#New)
 |--|--|
 | [`assertions.WithHunkSize(n int) Option`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#WithHunkSize) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithHunkSize](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L51)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithHunkSize](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L53)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -190,7 +192,7 @@ Pass it to [New](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#New)
 |--|--|
 | [`assertions.WithYAML11(enabled bool) Option`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#WithYAML11) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithYAML11](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L72)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithYAML11](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L74)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -227,7 +229,7 @@ Pass it to [New](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#New)
 |--|--|
 | [`assertions.WithYAMLDuplicateKeys(allowed bool) Option`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#WithYAMLDuplicateKeys) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithYAMLDuplicateKeys](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L92)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithYAMLDuplicateKeys](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L94)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -267,7 +269,7 @@ Pass it to [New](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#New)
 |--|--|
 | [`assertions.WithYAMLMergeKeys(enabled bool) Option`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#WithYAMLMergeKeys) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithYAMLMergeKeys](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L115)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithYAMLMergeKeys](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L117)
 {{% /tab %}}
 {{< /tabs >}}
 

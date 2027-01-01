@@ -47,6 +47,8 @@ func ObjectsAreEqualValues(expected any, actual any) bool {
 // or string. The default is 1. A value below 1 is clamped to 1, and a value larger than the
 // rendered value prints it whole.
 //
+// [ElementsMatch] also shows this diff when it leaves a single element unmatched in each list.
+//
 // Pass it to [New], which is the only place options are read:
 //
 //	a := assert.New(t, assert.WithHunkSize(4))
