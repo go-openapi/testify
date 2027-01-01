@@ -581,7 +581,7 @@ wider diff.
 
 ### Using go-openapi/go-yaml
 
-`enable/yaml/v2` uses `go.yaml.in/yaml/v3`. To run the YAML assertions with
+`enable/yaml/v2` uses `go.yaml.in/yaml/v4`. To run the YAML assertions with
 [go-openapi/go-yaml](https://github.com/go-openapi/go-yaml), import `enable/go-yaml/v2` instead:
 
 ```go
@@ -633,14 +633,15 @@ A flag or an environment variable sets the default for all the tests, including 
 They are off by default. An option takes precedence over a flag, and a flag over the environment.
 A `%YAML` directive in a document always sets its version.
 
-With `enable/yaml/v2`, an assertion fails if you pass one of these options.
+With `enable/yaml/v2`, only `WithYAMLDuplicateKeys`, its flag and its environment variable are available.
+An assertion fails if you pass one of the two other options.
 
 ```sh
 go test -testify.yaml.v11 ./mypackage
 TESTIFY_YAML_V11=true go test ./...
 ```
 
-A test binary rejects these flags if it does not import `enable/go-yaml/v2`.
+A test binary rejects these flags if it does not import the package that declares them.
 Use the environment variables to run `go test ./...` when only some packages import it.
 
 Some documents decode differently with the two libraries:
@@ -661,7 +662,7 @@ expect `uint64(1)`, not `1`.
 
 ### Using a Custom YAML Unmarshaler
 
-By default, testify uses `gopkg.in/yaml.v3` for YAML assertions (e.g. `YAMLEq`) when you import the standard
+By default, testify uses `go.yaml.in/yaml/v4` for YAML assertions (e.g. `YAMLEq`) when you import the standard
 `enable/yaml/v2` package.
 
 However, you can register a custom YAML unmarshaler to use alternative libraries like
@@ -674,7 +675,7 @@ The YAML support in testify works through a registration mechanism:
 
 1. `internal/assertions/yaml.go` calls `yaml.Unmarshal()` - an abstraction layer
 2. The abstraction layer panics if no unmarshaler is registered
-3. The `enable/yaml/v2` package registers `gopkg.in/yaml.v3` via `init()` when imported (e.g. on blank import)
+3. The `enable/yaml/v2` package registers `go.yaml.in/yaml/v4` via `init()` when imported (e.g. on blank import)
 4. You can register a custom unmarshaler using `enable/stubs/yaml.EnableYAMLWithUnmarshal()`
 5. To support `YAMLEqOrdered` and the YAML options, register a `Library` with `enable/stubs/yaml.EnableYAMLWithLibrary()`
 
@@ -727,10 +728,9 @@ age: 30
 
 Different YAML libraries offer different trade-offs:
 
-**`gopkg.in/yaml.v3` (default):**
-- De facto standard library for Go YAML
-- Widely used and well-tested
-- Complete YAML 1.2 support
+**`go.yaml.in/yaml/v4` (default):**
+- Successor of `gopkg.in/yaml.v3`, maintained by the YAML organization
+- Reads most of YAML 1.2, and keeps some YAML 1.1 features: merge keys, dates, `017` as an octal number
 
 **`github.com/goccy/go-yaml`:**
 - Better performance (up to 2-3x faster)

@@ -19,14 +19,13 @@ func (r *recorder) Errorf(format string, args ...any) {
 	r.message = fmt.Sprintf(format, args...)
 }
 
-// TestUnsupportedOptions checks that options are not silently ignored with yaml/v3.
+// TestUnsupportedOptions checks that options are not silently ignored with yaml/v4.
 func TestUnsupportedOptions(t *testing.T) {
 	t.Parallel()
 
 	for name, option := range map[string]target.Option{
-		"WithYAML11":            target.WithYAML11(false),
-		"WithYAMLDuplicateKeys": target.WithYAMLDuplicateKeys(true),
-		"WithYAMLMergeKeys":     target.WithYAMLMergeKeys(true),
+		"WithYAML11":        target.WithYAML11(false),
+		"WithYAMLMergeKeys": target.WithYAMLMergeKeys(true),
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()

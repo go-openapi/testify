@@ -78,7 +78,7 @@ func WithYAML11(enabled bool) Option {
 //
 // When accepted, the last value wins. Otherwise, the assertion fails because the document is not valid.
 //
-// This option requires "github.com/go-openapi/testify/enable/go-yaml/v2".
+// This option requires "github.com/go-openapi/testify/enable/go-yaml/v2" or "github.com/go-openapi/testify/enable/yaml/v2".
 // YAML assertions fail with it if another YAML library is enabled.
 // Without it, the setting comes from the testify.yaml.allowduplicates flag, and defaults to false.
 //

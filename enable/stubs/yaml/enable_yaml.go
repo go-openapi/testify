@@ -50,8 +50,10 @@ func CanonicalNumber(text string) string {
 
 // EnableYAMLWithLibrary registers a YAML library that can parse documents into [Node] values.
 //
-// The YAMLEq assertions then compare nodes instead of Go values.
-// The YAMLEqOrdered assertions and the YAML options require such a library.
+// With a Parse function, the YAMLEq assertions compare nodes instead of Go values, and the YAMLEqOrdered assertions
+// are available.
+//
+// The YAML options require such a library. Set CheckSettings to reject the options it does not support.
 //
 // It replaces the functions registered by [EnableYAMLWithUnmarshal] and [EnableYAMLWithMarshal].
 //
@@ -70,7 +72,7 @@ func EnableYAMLWithLibrary(library Library) {
 // Most users would register using a init() function or enabling the
 // registered library provided when importing "github.com/go-openapi/testify/enable/yaml/v2" like so.
 //
-// The default registration uses [go.yaml.in/yaml/v3] to deserialize YAML.
+// The default registration uses [go.yaml.in/yaml/v4] to deserialize YAML.
 //
 //	import(
 //		_ "github.com/go-openapi/testify/enable/yaml/v2"

@@ -1072,7 +1072,7 @@ name: Alice
 
 **Note:** Without the `enable/yaml` import, YAML assertions will panic with a helpful message.
 
-To use `go-openapi/go-yaml` instead of `yaml/v3`, import `github.com/go-openapi/testify/enable/go-yaml/v2`.
+To use `go-openapi/go-yaml` instead of `yaml/v4`, import `github.com/go-openapi/testify/enable/go-yaml/v2`.
 With this module, `YAMLEqOrdered` also checks the order of keys.
 See [Using go-openapi/go-yaml](./USAGE.md#using-go-openapigo-yaml).
 

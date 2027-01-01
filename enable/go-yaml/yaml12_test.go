@@ -9,7 +9,7 @@ import (
 	target "github.com/go-openapi/testify/v2/assert"
 )
 
-// TestYAML12 checks the differences with yaml/v3 listed in the package documentation.
+// TestYAML12 checks the differences with yaml/v4 listed in the package documentation.
 func TestYAML12(t *testing.T) {
 	t.Parallel()
 

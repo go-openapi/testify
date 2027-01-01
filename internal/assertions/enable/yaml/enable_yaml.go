@@ -14,8 +14,10 @@ import (
 	"github.com/go-openapi/testify/v2/internal/doctree"
 )
 
-// ErrSettings is returned by [Unmarshal] when the enabled library does not support [Settings].
-var ErrSettings = errors.New("the enabled YAML library does not support options")
+// ErrSettings is returned by [CheckSettings] when the enabled library does not support any of the [Settings].
+var ErrSettings = errors.New(
+	"WithYAML11, WithYAMLDuplicateKeys and WithYAMLMergeKeys are not supported by the enabled YAML library",
+)
 
 // Settings alter how a [Library] reads documents.
 //
@@ -39,6 +41,10 @@ func (s Settings) IsZero() bool {
 
 // Library is a YAML library with support for [Settings], and for the comparison of documents as trees.
 type Library struct {
+	// CheckSettings returns an error that names the settings the library does not support.
+	// It is optional: when nil, the library supports them all.
+	CheckSettings func(settings Settings) error
+
 	// Unmarshal decodes the first document into a Go value.
 	Unmarshal func(data []byte, value any, settings Settings) error
 
@@ -48,6 +54,8 @@ type Library struct {
 	// Parse yields one node for each document, with aliases and merge keys expanded.
 	// It yields at least one node: an empty input is a null document.
 	// An error ends the iteration.
+	//
+	// It is optional: when nil, documents are compared after decoding them with Unmarshal.
 	Parse func(data []byte, settings Settings) iter.Seq2[doctree.Node, error]
 }
 
@@ -55,6 +63,7 @@ var (
 	enableYAMLUnmarshal func([]byte, any, Settings) error
 	enableYAMLMarshal   func(any) ([]byte, error)
 	enableYAMLParse     func([]byte, Settings) iter.Seq2[doctree.Node, error]
+	enableYAMLCheck     func(Settings) error
 )
 
 // EnableYAMLWithLibrary registers all the functions of a YAML library. It replaces any function registered before.
@@ -64,6 +73,7 @@ func EnableYAMLWithLibrary(library Library) {
 	enableYAMLUnmarshal = library.Unmarshal
 	enableYAMLMarshal = library.Marshal
 	enableYAMLParse = library.Parse
+	enableYAMLCheck = library.CheckSettings
 }
 
 // EnableYAMLWithUnmarshal registers a YAML-capable unmarshaler.
@@ -73,14 +83,11 @@ func EnableYAMLWithLibrary(library Library) {
 //
 // This is not intended for concurrent use.
 func EnableYAMLWithUnmarshal(unmarshaler func([]byte, any) error) {
-	enableYAMLUnmarshal = func(data []byte, value any, settings Settings) error {
-		if !settings.IsZero() {
-			return ErrSettings
-		}
-
+	enableYAMLUnmarshal = func(data []byte, value any, _ Settings) error {
 		return unmarshaler(data, value)
 	}
 	enableYAMLParse = nil
+	enableYAMLCheck = func(Settings) error { return ErrSettings }
 }
 
 // EnableYAMLWithMarshal registers a YAML-capable marshaler.
@@ -88,9 +95,15 @@ func EnableYAMLWithMarshal(marshaler func(any) ([]byte, error)) {
 	enableYAMLMarshal = marshaler
 }
 
-// Enabled returns true when a library is enabled.
-func Enabled() bool {
-	return enableYAMLUnmarshal != nil
+// CheckSettings returns an error when the enabled library does not support the settings.
+//
+// It returns nil when no library is enabled: the other functions then panic.
+func CheckSettings(settings Settings) error {
+	if settings.IsZero() || enableYAMLUnmarshal == nil || enableYAMLCheck == nil {
+		return nil
+	}
+
+	return enableYAMLCheck(settings)
 }
 
 // CanParse returns true when the enabled library can parse documents as trees.

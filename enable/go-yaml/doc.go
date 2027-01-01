@@ -3,7 +3,7 @@
 
 // Package yaml enables the [YAMLEq] capability in testify, using [github.com/go-openapi/go-yaml].
 //
-// Import it instead of github.com/go-openapi/testify/enable/yaml/v2, which uses go.yaml.in/yaml/v3.
+// Import it instead of github.com/go-openapi/testify/enable/yaml/v2, which uses go.yaml.in/yaml/v4.
 // Do not import both: the two packages set the same global, and the last one initialized wins.
 //
 // The [YAMLEq] assertions compare documents as YAML values, without decoding them to Go values.
@@ -34,7 +34,7 @@
 //   - testify.yaml.allowduplicates={true|false}  (accept duplicate mapping keys, the last value wins)
 //   - testify.yaml.mergekeys={true|false}  (merge the mapping under a "<<" key in YAML 1.2 documents)
 //
-// They default to false: documents are read as YAML 1.2, and a duplicate mapping key is an error, as with yaml/v3.
+// They default to false: documents are read as YAML 1.2, and a duplicate mapping key is an error, as with yaml/v4.
 //
 // A test binary rejects these flags if it does not import this package.
 // Use the environment variables to run "go test ./..." when only some packages import it.
@@ -47,10 +47,10 @@
 //
 // Command line arguments take precedence over environment.
 //
-// # Differences with yaml/v3
+// # Differences with yaml/v4
 //
-// yaml/v3 reads YAML 1.2 with some YAML 1.1 features. go-yaml applies one version or the other.
-// Some assertions that pass with yaml/v3 may fail here, and conversely:
+// yaml/v4 reads YAML 1.2 with some YAML 1.1 features. go-yaml applies one version or the other.
+// Some assertions that pass with yaml/v4 may fail here, and conversely:
 //
 //   - a merge key ("<<") is an ordinary key, unless testify.yaml.mergekeys is set
 //   - a date such as 2020-01-02 is a string, not a [time.Time]
@@ -60,8 +60,8 @@
 //   - an application tag is compared: "!a x" is different from "!b x" and from "x"
 //   - numbers are compared with all their digits
 //
-// With testify.yaml.v11, merge keys, dates, 017 and 1_000 decode as they do with yaml/v3.
-// However, yes, no, on and off become booleans when decoded into an any, where yaml/v3 returns strings,
+// With testify.yaml.v11, merge keys, dates, 017 and 1_000 decode as they do with yaml/v4.
+// However, yes, no, on and off become booleans when decoded into an any, where yaml/v4 returns strings,
 // and 0o17 is a string.
 //
 // [YAMLEqOrdered]: https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#YAMLEqOrdered
