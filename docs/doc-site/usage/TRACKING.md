@@ -215,17 +215,17 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 |-----------|------|---------|--------|
 | [#1576] | Issue/PR | `EqualValues` assertion | 🔍 Monitoring [#1863]- Wrong equality when comparing float32 and float64|
 | [#1215] | Issue | Use `String()` in failure messages | 🔍 Monitoring - would change the output for every type that implements `fmt.Stringer` |
-| [#1353] | PR | `PanicsWithErrorIs` assertion | 🔍 Monitoring - `PanicsWithError` compares the text of the error only |
+| [#1353] | PR | `PanicsWithErrorIs` assertion | ⏳ Planned for v2.10 - `PanicsWithError` compares the text of the error only |
 | [#1563] | PR | Declare the `*AssertionFunc` types as aliases | 🔍 Monitoring - merged upstream. Ours are defined types |
-| [#1654] | Issue | `Never` passes when no check completes before the timeout | 🔍 Monitoring - reproduced. The fix would make passing tests fail |
+| [#1654] | Issue | `Never` passes when no check completes before the timeout | ⏳ Planned for v2.10 - reproduced. The fix will make some passing tests fail |
 | [#1759] | Issue | Document that `Zero` ignores the `IsZero` method | 🔍 Monitoring - documentation only |
 | [#1910] | PR | Continuous fuzzing with OSS-Fuzz | 🔍 Monitoring - our CI already runs fuzz tests |
 | [#1928] | PR | Compare nested slices in any order | 🔍 Monitoring - closed upstream |
 | [#1929] | PR | `Comparer` interface to customize `Equal` | 🔍 Monitoring - closed upstream |
 | [#1930] | PR | Make `file:line` a link in more IDEs | 🔍 Monitoring - adds a space before the file name in error traces |
 | [#1960] | PR | Show a diff when `ElementsMatch` has one unmatched pair of structs | 🔍 Monitoring |
-| [#1969] | PR | Compare JSON numbers without rounding | 🔍 Monitoring - reproduced: `JSONEq` passes on `9007199254740992` and `9007199254740993`. `JSONEqOrdered` is not affected |
-| [#2005] | PR | Upgrade to `go.yaml.in/yaml/v4` | 🔍 Monitoring - `enable/yaml` uses `yaml/v3` |
+| [#1969] | PR | Compare JSON numbers without rounding | ⏳ Planned for v2.10 - reproduced: `JSONEq` passes on `9007199254740992` and `9007199254740993`. `JSONEqOrdered` is not affected |
+| [#2005] | PR | Upgrade to `go.yaml.in/yaml/v4` | ⏳ Planned for v2.10 - `enable/yaml` uses `yaml/v3` |
 | [#2028] | PR | Document custom helpers in `EventuallyWithT` | 🔍 Monitoring - documentation only |
 | [#2033] | PR | Document how `Equal`, `EqualValues` and `Exactly` compare types | 🔍 Monitoring - documentation only |
 | [#2034] | PR | `NotNil` fails on types that cannot be nil | 🔍 Monitoring - `NotNil(t, 42)` passes. The change would make passing tests fail |
@@ -264,8 +264,7 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 | [#1147] | Issue | General discussion about generics adoption | ℹ️ Marked "Not Planned" upstream - We implemented our own generics approach ({{% siteparam "metrics.generics" %}} functions) |
 | [#1308] | PR | Comprehensive refactor with generic type parameters | ℹ️ Draft for v2.0.0 upstream - We took a different approach with the same objective |
 | [#1591], [#1601] | PR + Issue | `NoFieldIsZero` recursive zero-value assertion | ⛔ **Won't do** - Considered and prototyped (2026-04-26). Same conclusion as upstream maintainers: semantics is too ambiguous (map keys, []byte, pointer targets, unexported fields, cycles, time.Time-style smart-zero types) and overlaps too heavily with [Equal](...) for legitimate use cases. Each pitfall fix adds a knob; full version is a struct validator, not an assertion. |
-| [#1776] | Issue | `require` doc-comment examples call functions that return no value | ℹ️ Same defect in our generated API pages, found and fixed independently: the signature tables listed a `bool` return for every `require` row. Nothing to adopt. |
-| [#1934] | PR | Compare equivalent YAML numbers | ℹ️ Closed upstream. Not adopted: an integer and a float, such as `1` and `1.0`, are different values. |
+| [#1934] | PR | Compare equivalent YAML numbers | ⛔ **Won't do** - Closed upstream. An integer and a float, such as `1` and `1.0`, are different values. |
 | [#1945] | PR | `Must` helper | ⛔ **Won't do** - Prototyped (2026-09-07). After a failure, `assert.Must` would return a zero value and the test would continue with it, so only `require` could offer it. The gain is too small to justify this asymmetry. |
 | [#1989] | PR | Compare the targets of two `atomic.Pointer` in `Equal` | ⛔ **Won't do** - A special case for a single type of the standard library. |
 | [#1862] | Issue | `CollectT` redesign / `testing.TB` interop | ⛔ **Won't do (for now)** - Studied in depth (2026-04-17). All four design options (interface widening, embedding `*testing.T`, opt-in `CollectTB` wrapper, `CollectT`-as-interface) carry visible costs; Go's `testing.TB.private()` blocks any clean proxy. Workaround for affected users is a 3-line per-helper adapter. Revisit if traction warrants the breaking churn. |
@@ -274,7 +273,6 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 [#1945]: https://github.com/stretchr/testify/pull/1945
 [#1989]: https://github.com/stretchr/testify/pull/1989
 [#1147]: https://github.com/stretchr/testify/issues/1147
-[#1776]: https://github.com/stretchr/testify/issues/1776
 [#1308]: https://github.com/stretchr/testify/pull/1308
 [#1591]: https://github.com/stretchr/testify/pull/1591
 [#1801]: https://github.com/stretchr/testify/pull/1801
@@ -293,6 +291,7 @@ We checked these against our code, and found nothing to fix.
 | Reference | Type | Summary | Our Behavior |
 |-----------|------|---------|--------------|
 | [#810] | Issue | `HTTPSuccess` sends a nil body | `HTTPSuccess` sends `http.NoBody` |
+| [#1776] | Issue | `require` examples call functions that return no value | The signature tables of our API pages had a similar defect, already fixed |
 | [#1832] | Issue | `New` is not documented | `New` is documented, with its options |
 | [#1892] | Issue | Retract the module `github.com/stretchrcom/testify` | We don't use this path |
 | [#1893], [#1919] | PR | Document goroutines and `FailNow` in `EventuallyWithT` | `EventuallyWith` documents both |
@@ -315,6 +314,7 @@ We checked these against our code, and found nothing to fix.
 | [#2055] | PR | `Greater` and `Less` panic on incompatible types | Fixed with [#1963] |
 
 [#810]: https://github.com/stretchr/testify/issues/810
+[#1776]: https://github.com/stretchr/testify/issues/1776
 [#1832]: https://github.com/stretchr/testify/issues/1832
 [#1892]: https://github.com/stretchr/testify/issues/1892
 [#1893]: https://github.com/stretchr/testify/pull/1893
@@ -349,8 +349,8 @@ We checked these against our code, and found nothing to fix.
 | **Implemented/Merged** | 59 |
 | **Superseded** | 6 |
 | **Monitoring** | 21 |
-| **Informational** | 8 |
-| **Not Affected** | 21 |
+| **Informational** | 7 |
+| **Not Affected** | 22 |
 | **Total Processed** | 115 |
 
 **Note**: This fork maintains an active relationship with upstream, regularly reviewing new PRs and issues. The quarterly review process ensures we stay informed about upstream developments while maintaining our architectural independence.
