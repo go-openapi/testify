@@ -4,11 +4,11 @@
 
 | Total Contributors | Total Contributions |
 | --- | --- |
-| 255  | 1316  |
+| 256  | 1387  |
 
 | Username | All Time Contribution Count | All Commits |
 | --- | --- | --- |
-| @fredbi | 254 | <https://github.com/go-openapi/testify/commits?author=fredbi> |
+| @fredbi | 324 | <https://github.com/go-openapi/testify/commits?author=fredbi> |
 | @ernesto-jimenez | 129 | <https://github.com/go-openapi/testify/commits?author=ernesto-jimenez> |
 | @brackendawson | 110 | <https://github.com/go-openapi/testify/commits?author=brackendawson> |
 | @dolmen | 103 | <https://github.com/go-openapi/testify/commits?author=dolmen> |
@@ -104,8 +104,8 @@
 | @rinchsan | 2 | <https://github.com/go-openapi/testify/commits?author=rinchsan> |
 | @mrbroll | 2 | <https://github.com/go-openapi/testify/commits?author=mrbroll> |
 | @rubensayshi | 2 | <https://github.com/go-openapi/testify/commits?author=rubensayshi> |
-| @renatoprime | 2 | <https://github.com/go-openapi/testify/commits?author=renatoprime> |
 | @oalders | 2 | <https://github.com/go-openapi/testify/commits?author=oalders> |
+| @renatoprime | 2 | <https://github.com/go-openapi/testify/commits?author=renatoprime> |
 | @rdwilliamson | 1 | <https://github.com/go-openapi/testify/commits?author=rdwilliamson> |
 | @RmbRT | 1 | <https://github.com/go-openapi/testify/commits?author=RmbRT> |
 | @RichardKnop | 1 | <https://github.com/go-openapi/testify/commits?author=RichardKnop> |
@@ -124,7 +124,7 @@
 | @simonmulser | 1 | <https://github.com/go-openapi/testify/commits?author=simonmulser> |
 | @brahmaroutu | 1 | <https://github.com/go-openapi/testify/commits?author=brahmaroutu> |
 | @stdedos | 1 | <https://github.com/go-openapi/testify/commits?author=stdedos> |
-| @bogdandrutu | 1 | <https://github.com/go-openapi/testify/commits?author=bogdandrutu> |
+| @aldas | 1 | <https://github.com/go-openapi/testify/commits?author=aldas> |
 | @comogo | 1 | <https://github.com/go-openapi/testify/commits?author=comogo> |
 | @TechnotronicOz | 1 | <https://github.com/go-openapi/testify/commits?author=TechnotronicOz> |
 | @n9netales | 1 | <https://github.com/go-openapi/testify/commits?author=n9netales> |
@@ -185,6 +185,7 @@
 | @ybrustin | 1 | <https://github.com/go-openapi/testify/commits?author=ybrustin> |
 | @yrk-lab | 1 | <https://github.com/go-openapi/testify/commits?author=yrk-lab> |
 | @ac7 | 1 | <https://github.com/go-openapi/testify/commits?author=ac7> |
+| @bogdandrutu | 1 | <https://github.com/go-openapi/testify/commits?author=bogdandrutu> |
 | @docbobo | 1 | <https://github.com/go-openapi/testify/commits?author=docbobo> |
 | @moorereason | 1 | <https://github.com/go-openapi/testify/commits?author=moorereason> |
 | @chakrit | 1 | <https://github.com/go-openapi/testify/commits?author=chakrit> |
@@ -198,12 +199,12 @@
 | @SchumacherFM | 1 | <https://github.com/go-openapi/testify/commits?author=SchumacherFM> |
 | @danielheller | 1 | <https://github.com/go-openapi/testify/commits?author=danielheller> |
 | @danielchatfield | 1 | <https://github.com/go-openapi/testify/commits?author=danielchatfield> |
+| @danhper | 1 | <https://github.com/go-openapi/testify/commits?author=danhper> |
 | @danielwhite | 1 | <https://github.com/go-openapi/testify/commits?author=danielwhite> |
 | @hairyhenderson | 1 | <https://github.com/go-openapi/testify/commits?author=hairyhenderson> |
 | @davidjb | 1 | <https://github.com/go-openapi/testify/commits?author=davidjb> |
 | @dpw | 1 | <https://github.com/go-openapi/testify/commits?author=dpw> |
-| @dennwc | 1 | <https://github.com/go-openapi/testify/commits?author=dennwc> |
-| @lowjoel | 1 | <https://github.com/go-openapi/testify/commits?author=lowjoel> |
+| @jbowes | 1 | <https://github.com/go-openapi/testify/commits?author=jbowes> |
 | @3scalation | 1 | <https://github.com/go-openapi/testify/commits?author=3scalation> |
 | @AutomateAaron | 1 | <https://github.com/go-openapi/testify/commits?author=AutomateAaron> |
 | @adamluzsi | 1 | <https://github.com/go-openapi/testify/commits?author=adamluzsi> |
@@ -224,6 +225,7 @@
 | @bayesianmind | 1 | <https://github.com/go-openapi/testify/commits?author=bayesianmind> |
 | @benbjohnson | 1 | <https://github.com/go-openapi/testify/commits?author=benbjohnson> |
 | @blakewilson-wf | 1 | <https://github.com/go-openapi/testify/commits?author=blakewilson-wf> |
+| @lowjoel | 1 | <https://github.com/go-openapi/testify/commits?author=lowjoel> |
 | @jonasfj | 1 | <https://github.com/go-openapi/testify/commits?author=jonasfj> |
 | @jcamenisch | 1 | <https://github.com/go-openapi/testify/commits?author=jcamenisch> |
 | @JonCrowther | 1 | <https://github.com/go-openapi/testify/commits?author=JonCrowther> |
@@ -242,7 +244,7 @@
 | @luan | 1 | <https://github.com/go-openapi/testify/commits?author=luan> |
 | @Lucaber | 1 | <https://github.com/go-openapi/testify/commits?author=Lucaber> |
 | @martin-sucha | 1 | <https://github.com/go-openapi/testify/commits?author=martin-sucha> |
-| @aldas | 1 | <https://github.com/go-openapi/testify/commits?author=aldas> |
+| @dennwc | 1 | <https://github.com/go-openapi/testify/commits?author=dennwc> |
 | @dominicbarnes | 1 | <https://github.com/go-openapi/testify/commits?author=dominicbarnes> |
 | @dlclark | 1 | <https://github.com/go-openapi/testify/commits?author=dlclark> |
 | @bits01 | 1 | <https://github.com/go-openapi/testify/commits?author=bits01> |
@@ -262,6 +264,5 @@
 | @jszwec | 1 | <https://github.com/go-openapi/testify/commits?author=jszwec> |
 | @programmer04 | 1 | <https://github.com/go-openapi/testify/commits?author=programmer04> |
 | @jaguilar | 1 | <https://github.com/go-openapi/testify/commits?author=jaguilar> |
-| @jbowes | 1 | <https://github.com/go-openapi/testify/commits?author=jbowes> |
 
  _this file was generated by the [Contributors GitHub Action](https://github.com/github-community-projects/contributors)_
