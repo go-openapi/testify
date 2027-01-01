@@ -40,6 +40,12 @@ We continue to monitor and selectively adopt changes from the upstream repositor
 - ✅ [#1946], [#1968] - cyclic pointers in `EqualExportedValues`
 - ✅ [#1959], [#1988], [#1997], [#2031] - status ranges and URL queries in HTTP assertions
 - ✅ [#1287], [#1977], [#1994], [#1995], [#2002], [#2024], [#2030] - clearer failure messages
+- ✅ [#1654] - `Never` and `Consistently` fail when no check completes before the timeout
+- ✅ [#1353] - `PanicsWithErrorIs`
+- ✅ [#1215], [#1969] - `WithStringer` and `WithJSONNumber` options
+- ✅ [#1960] - diff in `ElementsMatch` when a single pair is unmatched
+- ✅ [#2005] - `enable/yaml` uses `go.yaml.in/yaml/v4`
+- ✅ [#1759], [#2028], [#2033] - guide to equality assertions, and helpers that accept a `CollectT`
 
 ### Superseded by Our Implementation
 - ✅ [#1801] - Error message on large collections for `Len`
@@ -134,9 +140,27 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 | [#2002] | PR | Keep the message of `InEpsilonSlice` without formatting it eagerly | ✅ Adapted - the message is kept when types or lengths differ, and formatted only on failure. Also applies to `InDeltaMapValues`. |
 | [#2036] | PR | `NoFileExists` and `NoDirExists` pass on any error | ✅ Adapted - `FileNotExists` and `DirNotExists` fail when the path cannot be checked, for instance when a permission is denied. Unlike upstream, they still pass when a parent of the path is a regular file. |
 | [#2040] | PR | `EqualValues` converts integers to strings | ✅ Adapted - `EqualValues(97, "a")` fails, like `EqualValues("a", 97)`. |
+| [#1215] | Issue | Use `String()` in failure messages | ✅ Adapted (forward only) - opt-in with `WithStringer`. |
+| [#1353] | PR | `PanicsWithErrorIs` assertion | ✅ Adapted - uses `errors.Is`. `PanicsWithError` still compares the text of the error. |
+| [#1654] | Issue | `Never` passes when no check completes before the timeout | ✅ Fixed - `Never` and `Consistently` fail with their own message. |
+| [#1759] | Issue | Document that `Zero` ignores the `IsZero` method | ✅ Documented - see [Choosing an Equality Assertion](./EQUALITY.md). |
+| [#1960] | PR | Show a diff when `ElementsMatch` has one unmatched pair of structs | ✅ Adapted - also for maps, slices and arrays, and in `ElementsMatchT`. |
+| [#1969] | PR | Compare JSON numbers without rounding | ✅ Adapted (forward only) - opt-in with `WithJSONNumber`. `JSONEq` still rounds by default, `JSONEqOrdered` never does. |
+| [#2005] | PR | Upgrade to `go.yaml.in/yaml/v4` | ✅ Adapted - in the optional `enable/yaml` module, with support for `WithYAMLDuplicateKeys`. |
+| [#2028] | PR | Document custom helpers in `EventuallyWithT` | ✅ Documented - see [Helper Functions](./EXAMPLES.md#helper-functions). |
+| [#2033] | PR | Document how `Equal`, `EqualValues` and `Exactly` compare types | ✅ Documented - see [Choosing an Equality Assertion](./EQUALITY.md). |
 | [#1878] | Issue    | diff hunk size | ✅ Implemented (forward only) - parameterized hunk size is an API challenge |
 
 [#994]: https://github.com/stretchr/testify/pull/994
+[#1215]: https://github.com/stretchr/testify/issues/1215
+[#1353]: https://github.com/stretchr/testify/pull/1353
+[#1654]: https://github.com/stretchr/testify/issues/1654
+[#1759]: https://github.com/stretchr/testify/issues/1759
+[#1960]: https://github.com/stretchr/testify/pull/1960
+[#1969]: https://github.com/stretchr/testify/pull/1969
+[#2005]: https://github.com/stretchr/testify/pull/2005
+[#2028]: https://github.com/stretchr/testify/pull/2028
+[#2033]: https://github.com/stretchr/testify/pull/2033
 [#1232]: https://github.com/stretchr/testify/pull/1232
 [#1356]: https://github.com/stretchr/testify/pull/1356
 [#1467]: https://github.com/stretchr/testify/pull/1467
@@ -214,20 +238,11 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 | Reference | Type | Summary | Status |
 |-----------|------|---------|--------|
 | [#1576] | Issue/PR | `EqualValues` assertion | 🔍 Monitoring [#1863]- Wrong equality when comparing float32 and float64|
-| [#1215] | Issue | Use `String()` in failure messages | 🔍 Monitoring - would change the output for every type that implements `fmt.Stringer` |
-| [#1353] | PR | `PanicsWithErrorIs` assertion | ⏳ Planned for v2.10 - `PanicsWithError` compares the text of the error only |
 | [#1563] | PR | Declare the `*AssertionFunc` types as aliases | 🔍 Monitoring - merged upstream. Ours are defined types |
-| [#1654] | Issue | `Never` passes when no check completes before the timeout | ⏳ Planned for v2.10 - reproduced. The fix will make some passing tests fail |
-| [#1759] | Issue | Document that `Zero` ignores the `IsZero` method | 🔍 Monitoring - documentation only |
 | [#1910] | PR | Continuous fuzzing with OSS-Fuzz | 🔍 Monitoring - our CI already runs fuzz tests |
 | [#1928] | PR | Compare nested slices in any order | 🔍 Monitoring - closed upstream |
 | [#1929] | PR | `Comparer` interface to customize `Equal` | 🔍 Monitoring - closed upstream |
 | [#1930] | PR | Make `file:line` a link in more IDEs | 🔍 Monitoring - adds a space before the file name in error traces |
-| [#1960] | PR | Show a diff when `ElementsMatch` has one unmatched pair of structs | 🔍 Monitoring |
-| [#1969] | PR | Compare JSON numbers without rounding | ⏳ Planned for v2.10 - reproduced: `JSONEq` passes on `9007199254740992` and `9007199254740993`. `JSONEqOrdered` is not affected |
-| [#2005] | PR | Upgrade to `go.yaml.in/yaml/v4` | ⏳ Planned for v2.10 - `enable/yaml` uses `yaml/v3` |
-| [#2028] | PR | Document custom helpers in `EventuallyWithT` | 🔍 Monitoring - documentation only |
-| [#2033] | PR | Document how `Equal`, `EqualValues` and `Exactly` compare types | 🔍 Monitoring - documentation only |
 | [#2034] | PR | `NotNil` fails on types that cannot be nil | 🔍 Monitoring - `NotNil(t, 42)` passes. The change would make passing tests fail |
 | [#2042] | PR | Format the messages of `Greater` and `Less` only on failure | 🔍 Monitoring - performance only. `GreaterT` and `LessT` don't have this cost |
 | [#2044], [#2056] | PR | Faster `ElementsMatch` on large lists | 🔍 Monitoring - performance only. `ElementsMatchT` is already faster |
@@ -235,20 +250,11 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 | [#2050] | PR | Fewer allocations in `CallerInfo` | 🔍 Monitoring - performance of failing assertions only |
 | [#2053] | PR | Show the diff before the values in `Equal` | 🔍 Monitoring - would change the message of every failure |
 
-[#1215]: https://github.com/stretchr/testify/issues/1215
-[#1353]: https://github.com/stretchr/testify/pull/1353
 [#1563]: https://github.com/stretchr/testify/pull/1563
-[#1654]: https://github.com/stretchr/testify/issues/1654
-[#1759]: https://github.com/stretchr/testify/issues/1759
 [#1910]: https://github.com/stretchr/testify/pull/1910
 [#1928]: https://github.com/stretchr/testify/pull/1928
 [#1929]: https://github.com/stretchr/testify/pull/1929
 [#1930]: https://github.com/stretchr/testify/pull/1930
-[#1960]: https://github.com/stretchr/testify/pull/1960
-[#1969]: https://github.com/stretchr/testify/pull/1969
-[#2005]: https://github.com/stretchr/testify/pull/2005
-[#2028]: https://github.com/stretchr/testify/pull/2028
-[#2033]: https://github.com/stretchr/testify/pull/2033
 [#2034]: https://github.com/stretchr/testify/pull/2034
 [#2042]: https://github.com/stretchr/testify/pull/2042
 [#2044]: https://github.com/stretchr/testify/pull/2044
@@ -263,12 +269,14 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 |-----------|------|---------|---------|
 | [#1147] | Issue | General discussion about generics adoption | ℹ️ Marked "Not Planned" upstream - We implemented our own generics approach ({{% siteparam "metrics.generics" %}} functions) |
 | [#1308] | PR | Comprehensive refactor with generic type parameters | ℹ️ Draft for v2.0.0 upstream - We took a different approach with the same objective |
+| [#1373] | PR | Compare `time.Time` fields in `EqualExportedValues` | ⛔ **Won't do** - Closed upstream. An exception for `time.Time` raises the question of every other type without exported fields, such as `big.Int` or `netip.Addr`. See [Choosing an Equality Assertion](./EQUALITY.md#equalexportedvalues-and-types-without-exported-fields). |
 | [#1591], [#1601] | PR + Issue | `NoFieldIsZero` recursive zero-value assertion | ⛔ **Won't do** - Considered and prototyped (2026-04-26). Same conclusion as upstream maintainers: semantics is too ambiguous (map keys, []byte, pointer targets, unexported fields, cycles, time.Time-style smart-zero types) and overlaps too heavily with [Equal](...) for legitimate use cases. Each pitfall fix adds a knob; full version is a struct validator, not an assertion. |
 | [#1934] | PR | Compare equivalent YAML numbers | ⛔ **Won't do** - Closed upstream. An integer and a float, such as `1` and `1.0`, are different values. |
 | [#1945] | PR | `Must` helper | ⛔ **Won't do** - Prototyped (2026-09-07). After a failure, `assert.Must` would return a zero value and the test would continue with it, so only `require` could offer it. The gain is too small to justify this asymmetry. |
 | [#1989] | PR | Compare the targets of two `atomic.Pointer` in `Equal` | ⛔ **Won't do** - A special case for a single type of the standard library. |
 | [#1862] | Issue | `CollectT` redesign / `testing.TB` interop | ⛔ **Won't do (for now)** - Studied in depth (2026-04-17). All four design options (interface widening, embedding `*testing.T`, opt-in `CollectTB` wrapper, `CollectT`-as-interface) carry visible costs; Go's `testing.TB.private()` blocks any clean proxy. Workaround for affected users is a 3-line per-helper adapter. Revisit if traction warrants the breaking churn. |
 
+[#1373]: https://github.com/stretchr/testify/pull/1373
 [#1934]: https://github.com/stretchr/testify/pull/1934
 [#1945]: https://github.com/stretchr/testify/pull/1945
 [#1989]: https://github.com/stretchr/testify/pull/1989
@@ -346,12 +354,12 @@ We checked these against our code, and found nothing to fix.
 
 | Category | Count |
 |----------|-------|
-| **Implemented/Merged** | 59 |
+| **Implemented/Merged** | 68 |
 | **Superseded** | 6 |
-| **Monitoring** | 21 |
-| **Informational** | 7 |
+| **Monitoring** | 12 |
+| **Informational** | 8 |
 | **Not Affected** | 22 |
-| **Total Processed** | 115 |
+| **Total Processed** | 116 |
 
 **Note**: This fork maintains an active relationship with upstream, regularly reviewing new PRs and issues. The quarterly review process ensures we stay informed about upstream developments while maintaining our architectural independence.
 
