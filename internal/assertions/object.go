@@ -52,6 +52,12 @@ func ObjectsAreEqualValues(expected, actual any) bool {
 		return false
 	}
 
+	// Go converts an integer to a string as a code point: 97 becomes "a".
+	// Numbers convert to no other type that is not a number.
+	if isNumericType(expectedType) != isNumericType(actualType) {
+		return false
+	}
+
 	// Attempt conversion of expected to actual type.
 	// This handles more cases than just the ConvertibleTo check above.
 	if !expectedValue.CanConvert(actualType) {

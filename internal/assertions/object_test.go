@@ -89,6 +89,8 @@ type S6 struct {
 	unexported string
 }
 
+type namedInt int
+
 type objectEqualCase struct {
 	expected any
 	actual   any
@@ -151,6 +153,19 @@ func objectEqualValuesCases() iter.Seq[objectEqualCase] {
 		{3.14, complex128(1e+100 + 1e+100i), false},
 		{complex128(1e+10 + 1e+10i), complex64(1e+10 + 1e+10i), true},
 		{complex64(1e+10 + 1e+10i), complex128(1e+10 + 1e+10i), true},
+		// an integer converts to a string as a code point
+		{97, "a", false},
+		{"a", 97, false},
+		{uint8(97), "a", false},
+		{'a', "a", false},
+		{namedInt(97), namedString("a"), false},
+		{-1, "\uFFFD", false},
+		// bytes and runes still compare with a string
+		{[]byte("a"), "a", true},
+		{"a", []byte("a"), true},
+		{[]rune("a"), "a", true},
+		{"a", []rune("a"), true},
+		{namedString("a"), "a", true},
 		{[]int{1, 2}, (*[3]int)(nil), false}, // panics should be caught and treated as inequality (https://github.com/stretchr/testify/issues/1699)
 	})
 }

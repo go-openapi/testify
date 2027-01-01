@@ -125,12 +125,20 @@ func TestFileLstatPermissionError(t *testing.T) {
 	}
 	t.Cleanup(func() { os.Chmod(dir, 0o755) }) //nolint:errcheck // best-effort restore for cleanup
 
-	mock := new(mockT)
-	if FileExists(mock, filePath) {
-		t.Error("expected FileExists to return false for inaccessible file")
-	}
-	if !mock.failed {
-		t.Error("expected FileExists to fail")
+	// Neither presence nor absence can be established: all these assertions fail.
+	for name, assertion := range map[string]func(T, string, ...any) bool{
+		"FileExists":    FileExists,
+		"FileNotExists": FileNotExists,
+		"DirExists":     DirExists,
+		"DirNotExists":  DirNotExists,
+	} {
+		mock := new(mockT)
+		if assertion(mock, filePath) {
+			t.Errorf("expected %s to return false for inaccessible file", name)
+		}
+		if !mock.failed {
+			t.Errorf("expected %s to fail", name)
+		}
 	}
 }
 
@@ -193,6 +201,8 @@ func fileNotExistsCases() iter.Seq[fileTestCase] {
 		{name: "directory", path: filepath.Join("testdata", "existing_dir"), result: true},
 		{name: "symlink/existing-file", symlinkTo: filepath.Join("testdata", "existing_file"), result: false},
 		{name: "symlink/broken", symlinkTo: "non_existent_file", result: false},
+		{name: "below-a-file", path: filepath.Join("testdata", "existing_file", "child"), result: true},
+		{name: "invalid-path", path: "invalid\x00path", result: false},
 	})
 }
 
@@ -213,6 +223,8 @@ func dirNotExistsCases() iter.Seq[fileTestCase] {
 		{name: "existing-dir", path: filepath.Join("testdata", "existing_dir"), result: false},
 		{name: "symlink/to-file", symlinkTo: filepath.Join("testdata", "existing_file"), result: true},
 		{name: "symlink/broken", symlinkTo: "non_existent_dir", result: true},
+		{name: "below-a-file", path: filepath.Join("testdata", "existing_file", "child"), result: true},
+		{name: "invalid-path", path: "invalid\x00path", result: false},
 	})
 }
 
@@ -262,6 +274,11 @@ func fileFailCases() iter.Seq[failCase] {
 			wantContains: []string{"file", "exists"},
 		},
 		{
+			name:         "FileNotExists/invalid-path",
+			assertion:    func(t T) bool { return FileNotExists(t, "invalid\x00path") },
+			wantContains: []string{"error when running os.Lstat"},
+		},
+		{
 			name:         "DirExists/nonexistent",
 			assertion:    func(t T) bool { return DirExists(t, "nonexistent_dir") },
 			wantContains: []string{"unable to find directory"},
@@ -275,6 +292,11 @@ func fileFailCases() iter.Seq[failCase] {
 			name:         "DirNotExists/existing-dir",
 			assertion:    func(t T) bool { return DirNotExists(t, filepath.Join("testdata", "existing_dir")) },
 			wantContains: []string{"directory", "exists"},
+		},
+		{
+			name:         "DirNotExists/invalid-path",
+			assertion:    func(t T) bool { return DirNotExists(t, "invalid\x00path") },
+			wantContains: []string{"error when running os.Lstat"},
 		},
 		{
 			name:         "FileEmpty/non-empty-file",

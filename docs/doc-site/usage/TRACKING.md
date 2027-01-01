@@ -35,6 +35,7 @@ We continue to monitor and selectively adopt changes from the upstream repositor
 - ✅ [#2016] - unchanged entries of a map, slice or array stay out of the diff
 - ✅ [#2026], [#2027] - TinyGo support in spew
 - ✅ [#1972], [#1998], [#2011], [#1978] - no more false passes in `EqualExportedValues`, `ElementsMatch`, `HTTPBodyContains` and `WithinDuration`
+- ✅ [#2036], [#2040] - no more false passes in `FileNotExists`, `DirNotExists` and `EqualValues`
 - ✅ [#1963], [#1976], [#1982], [#2010] - no more panics in `Greater`, `Less`, `Subset`, `InDeltaMapValues` and `PanicsWithValue`
 - ✅ [#1946], [#1968] - cyclic pointers in `EqualExportedValues`
 - ✅ [#1959], [#1988], [#1997], [#2031] - status ranges and URL queries in HTTP assertions
@@ -131,6 +132,8 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 | [#2010] | PR | `PanicsWithValue` panics on slices and maps | ✅ Adapted - values that `==` cannot compare are compared like `Equal` does. Pointers and errors are still compared by identity. |
 | [#1978] | PR | `WithinDuration` passes on differences above 292 years | ✅ Adapted - the times are compared directly, because `time.Time.Sub` caps the difference. A negative delta has its own message. |
 | [#2002] | PR | Keep the message of `InEpsilonSlice` without formatting it eagerly | ✅ Adapted - the message is kept when types or lengths differ, and formatted only on failure. Also applies to `InDeltaMapValues`. |
+| [#2036] | PR | `NoFileExists` and `NoDirExists` pass on any error | ✅ Adapted - `FileNotExists` and `DirNotExists` fail when the path cannot be checked, for instance when a permission is denied. Unlike upstream, they still pass when a parent of the path is a regular file. |
+| [#2040] | PR | `EqualValues` converts integers to strings | ✅ Adapted - `EqualValues(97, "a")` fails, like `EqualValues("a", 97)`. |
 | [#1878] | Issue    | diff hunk size | ✅ Implemented (forward only) - parameterized hunk size is an API challenge |
 
 [#994]: https://github.com/stretchr/testify/pull/994
@@ -191,6 +194,8 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 [#2026]: https://github.com/stretchr/testify/issues/2026
 [#2027]: https://github.com/stretchr/testify/pull/2027
 [#2031]: https://github.com/stretchr/testify/pull/2031
+[#2036]: https://github.com/stretchr/testify/pull/2036
+[#2040]: https://github.com/stretchr/testify/pull/2040
 
 ### Superseded by Our Implementation
 
@@ -223,6 +228,12 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 | [#2005] | PR | Upgrade to `go.yaml.in/yaml/v4` | 🔍 Monitoring - `enable/yaml` uses `yaml/v3` |
 | [#2028] | PR | Document custom helpers in `EventuallyWithT` | 🔍 Monitoring - documentation only |
 | [#2033] | PR | Document how `Equal`, `EqualValues` and `Exactly` compare types | 🔍 Monitoring - documentation only |
+| [#2034] | PR | `NotNil` fails on types that cannot be nil | 🔍 Monitoring - `NotNil(t, 42)` passes. The change would make passing tests fail |
+| [#2042] | PR | Format the messages of `Greater` and `Less` only on failure | 🔍 Monitoring - performance only. `GreaterT` and `LessT` don't have this cost |
+| [#2044], [#2056] | PR | Faster `ElementsMatch` on large lists | 🔍 Monitoring - performance only. `ElementsMatchT` is already faster |
+| [#2049] | PR | Compare scalars without reflection in `Equal` | 🔍 Monitoring - performance only. `EqualT` doesn't use reflection |
+| [#2050] | PR | Fewer allocations in `CallerInfo` | 🔍 Monitoring - performance of failing assertions only |
+| [#2053] | PR | Show the diff before the values in `Equal` | 🔍 Monitoring - would change the message of every failure |
 
 [#1215]: https://github.com/stretchr/testify/issues/1215
 [#1353]: https://github.com/stretchr/testify/pull/1353
@@ -238,6 +249,13 @@ This table catalogs all upstream PRs and issues from [github.com/stretchr/testif
 [#2005]: https://github.com/stretchr/testify/pull/2005
 [#2028]: https://github.com/stretchr/testify/pull/2028
 [#2033]: https://github.com/stretchr/testify/pull/2033
+[#2034]: https://github.com/stretchr/testify/pull/2034
+[#2042]: https://github.com/stretchr/testify/pull/2042
+[#2044]: https://github.com/stretchr/testify/pull/2044
+[#2049]: https://github.com/stretchr/testify/pull/2049
+[#2050]: https://github.com/stretchr/testify/pull/2050
+[#2053]: https://github.com/stretchr/testify/pull/2053
+[#2056]: https://github.com/stretchr/testify/pull/2056
 
 ### Informational (Not Implemented)
 
@@ -278,6 +296,7 @@ We checked these against our code, and found nothing to fix.
 | [#1832] | Issue | `New` is not documented | `New` is documented, with its options |
 | [#1892] | Issue | Retract the module `github.com/stretchrcom/testify` | We don't use this path |
 | [#1893], [#1919] | PR | Document goroutines and `FailNow` in `EventuallyWithT` | `EventuallyWith` documents both |
+| [#1925] | PR | Lines above 64 KiB hide the failure message | Long values are truncated, and the message is shown |
 | [#1961], [#2000] | PR | `InDeltaSlice` ignores a length mismatch | `InDeltaSlice` fails and shows both lengths |
 | [#1962] | PR | `Positive` and `Negative` on nil | Both fail without a panic |
 | [#1967] | PR | `InDelta` accepts a NaN delta | `InDelta` and `InDeltaT` reject NaN |
@@ -289,12 +308,18 @@ We checked these against our code, and found nothing to fix.
 | [#2008] | PR | Format of the generated examples | Our format variants carry no usage example |
 | [#2013] | PR | Repeated words in the comments of spew | Our comments don't repeat them |
 | [#2032] | PR | Nil interfaces in `EqualExportedValues` | Nil interfaces compare correctly |
+| [#2037], [#2038] | Issue/PR | `Contains` finds 42 in `"<int Value>"` | Fixed with [#1908] |
+| [#2045], [#2046], [#2047] | Issue/PR | `IsIncreasing` panics on nil | Same as [#1987] |
+| [#2051] | PR | HTTP assertions fail twice when the request cannot be built | They fail once, with the error |
+| [#2054] | PR | `NotSame` returns true on values that are not pointers | `NotSame` returns false |
+| [#2055] | PR | `Greater` and `Less` panic on incompatible types | Fixed with [#1963] |
 
 [#810]: https://github.com/stretchr/testify/issues/810
 [#1832]: https://github.com/stretchr/testify/issues/1832
 [#1892]: https://github.com/stretchr/testify/issues/1892
 [#1893]: https://github.com/stretchr/testify/pull/1893
 [#1919]: https://github.com/stretchr/testify/pull/1919
+[#1925]: https://github.com/stretchr/testify/pull/1925
 [#1961]: https://github.com/stretchr/testify/pull/1961
 [#1962]: https://github.com/stretchr/testify/pull/1962
 [#1967]: https://github.com/stretchr/testify/pull/1967
@@ -308,17 +333,25 @@ We checked these against our code, and found nothing to fix.
 [#2013]: https://github.com/stretchr/testify/pull/2013
 [#2021]: https://github.com/stretchr/testify/pull/2021
 [#2032]: https://github.com/stretchr/testify/pull/2032
+[#2037]: https://github.com/stretchr/testify/issues/2037
+[#2038]: https://github.com/stretchr/testify/pull/2038
+[#2045]: https://github.com/stretchr/testify/issues/2045
+[#2046]: https://github.com/stretchr/testify/pull/2046
+[#2047]: https://github.com/stretchr/testify/pull/2047
+[#2051]: https://github.com/stretchr/testify/pull/2051
+[#2054]: https://github.com/stretchr/testify/pull/2054
+[#2055]: https://github.com/stretchr/testify/pull/2055
 
 ### Summary Statistics
 
 | Category | Count |
 |----------|-------|
-| **Implemented/Merged** | 57 |
+| **Implemented/Merged** | 59 |
 | **Superseded** | 6 |
-| **Monitoring** | 15 |
+| **Monitoring** | 21 |
 | **Informational** | 8 |
-| **Not Affected** | 15 |
-| **Total Processed** | 101 |
+| **Not Affected** | 21 |
+| **Total Processed** | 115 |
 
 **Note**: This fork maintains an active relationship with upstream, regularly reviewing new PRs and issues. The quarterly review process ensures we stay informed about upstream developments while maintaining our architectural independence.
 

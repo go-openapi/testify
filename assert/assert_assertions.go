@@ -185,7 +185,8 @@ func DirExists(t T, path string, msgAndArgs ...any) bool {
 }
 
 // DirNotExists checks whether a directory does not exist in the given path.
-// It fails if the path points to an existing _directory_ only.
+// It fails if the path points to an existing _directory_ or there is an error checking whether it exists,
+// such as a denied permission.
 //
 // # Usage
 //
@@ -381,6 +382,8 @@ func EqualT[V comparable](t T, expected V, actual V, msgAndArgs ...any) bool {
 
 // EqualValues asserts that two objects are equal or convertible to the larger
 // type and equal.
+//
+// A number never equals a string: 97 and "a" are different.
 //
 // Function equality cannot be determined and will always fail.
 //
@@ -878,7 +881,8 @@ func FileNotEmpty(t T, path string, msgAndArgs ...any) bool {
 }
 
 // FileNotExists checks whether a file does not exist in a given path. It fails
-// if the path points to an existing _file_ only.
+// if the path points to an existing _file_ or there is an error when trying to check the file,
+// such as a denied permission.
 //
 // # Usage
 //
