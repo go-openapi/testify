@@ -95,6 +95,8 @@ func Condition(t T, comp func() bool, msgAndArgs ...any) {
 // it checks at every tick that every occurrence of the condition is satisfied, whereas
 // [Eventually] succeeds on the first occurrence of a successful condition.
 //
+// If the condition does not complete at least once before the timeout, [Consistently] fails.
+//
 // # Usage
 //
 //	assertions.Consistently(t, func() bool { return true }, time.Second, 10*time.Millisecond)
@@ -2531,6 +2533,8 @@ func NegativeT[SignedNumber SignedNumeric](t T, e SignedNumber, msgAndArgs ...an
 // It succeeds if the timeout is reached without the condition ever returning true.
 //
 // If the parent context is cancelled before the timeout, [Never] fails.
+//
+// If the condition does not complete at least once before the timeout, [Never] fails.
 //
 // # Usage
 //
