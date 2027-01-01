@@ -161,7 +161,7 @@ func EqualValues(t T, expected, actual any, msgAndArgs ...any) bool {
 	if !ObjectsAreEqualValues(expected, actual) {
 		msgAndArgs, o := splitArgs(msgAndArgs)
 		diff := diff(expected, actual, o)
-		expected, actual = formatUnequalValues(expected, actual)
+		expected, actual = formatUnequalValues(expected, actual, o)
 		return Fail(t, fmt.Sprintf("Not equal: \n"+
 			"expected: %s\n"+
 			"actual  : %s%s", expected, actual, diff), msgAndArgs...)
@@ -252,7 +252,7 @@ func EqualExportedValues(t T, expected, actual any, msgAndArgs ...any) bool {
 	if !ObjectsAreEqualValues(thisExpected, thisActual) {
 		msgAndArgs, o := splitArgs(msgAndArgs)
 		diff := diff(thisExpected, thisActual, o)
-		thisExpected, thisActual = formatUnequalValues(thisExpected, thisActual)
+		thisExpected, thisActual = formatUnequalValues(thisExpected, thisActual, options{})
 		return Fail(t, fmt.Sprintf("Not equal (comparing only exported fields): \n"+
 			"expected: %s\n"+
 			"actual  : %s%s", thisExpected, thisActual, diff), msgAndArgs...)
@@ -294,7 +294,7 @@ func failWithDiff(t T, expected, actual any, msgAndArgs ...any) bool {
 
 	msgAndArgs, o := splitArgs(msgAndArgs)
 	diff := diff(expected, actual, o)
-	expectedStr, actualStr := formatUnequalValues(expected, actual)
+	expectedStr, actualStr := formatUnequalValues(expected, actual, o)
 
 	if colors.Enabled() {
 		expectedStr = colors.ExpectedColorizer()(expectedStr)
@@ -350,7 +350,21 @@ func samePointers(first, second any) (same bool, ok bool) {
 // If the values are not of like type, the returned strings will be prefixed
 // with the type name, and the value will be enclosed in parentheses similar
 // to a type conversion in the Go grammar.
-func formatUnequalValues(expected, actual any) (e string, a string) {
+//
+// With [WithStringer], it returns the results of the String methods if they are different.
+func formatUnequalValues(expected, actual any, o options) (e string, a string) {
+	if o.stringer {
+		expectedText, isExpectedStringer := stringerText(expected)
+		actualText, isActualStringer := stringerText(actual)
+		if isExpectedStringer && isActualStringer && expectedText != actualText {
+			if reflect.TypeOf(expected) != reflect.TypeOf(actual) {
+				return fmt.Sprintf("%T(%s)", expected, expectedText), fmt.Sprintf("%T(%s)", actual, actualText)
+			}
+
+			return expectedText, actualText
+		}
+	}
+
 	if reflect.TypeOf(expected) != reflect.TypeOf(actual) {
 		return formatWithType(expected), formatWithType(actual)
 	}
@@ -360,6 +374,25 @@ func formatUnequalValues(expected, actual any) (e string, a string) {
 	default:
 		return truncatingFormat("%#v", expected), truncatingFormat("%#v", actual)
 	}
+}
+
+// stringerText returns the truncated result of the String method.
+//
+// It returns false if the value has no such method, or if the method panics, for instance on a nil pointer.
+func stringerText(value any) (text string, ok bool) {
+	stringer, isStringer := value.(fmt.Stringer)
+	if !isStringer {
+		return "", false
+	}
+
+	defer func() {
+		if recover() != nil {
+			text, ok = "", false
+		}
+	}()
+
+	// Call String directly: with "%s", fmt prefers the Format and Error methods.
+	return truncatingFormat("%s", stringer.String()), true
 }
 
 // formatWithType formats a value like a type conversion in the Go grammar.

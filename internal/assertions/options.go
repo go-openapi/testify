@@ -16,6 +16,8 @@ import (
 //
 // [WithHunkSize] modifies the context-width ("hunk") of the diff reported on the family of Equal assertions.
 //
+// [WithStringer] shows the result of the String method in the failure messages of the family of Equal assertions.
+//
 // [WithJSONNumber] and [WithJSONDuplicateKeys] modify how JSON assertions read documents.
 //
 // [WithYAML11], [WithYAMLDuplicateKeys] and [WithYAMLMergeKeys] modify how YAML assertions read documents.
@@ -23,6 +25,7 @@ type Option func(o options) options
 
 type options struct {
 	hunkSize int
+	stringer bool
 	json     jsonSettings
 	yaml     yaml.Settings
 }
@@ -74,6 +77,26 @@ func BuildOptions(opts []Option) any {
 func WithHunkSize(n int) Option {
 	return func(o options) options {
 		o.hunkSize = n
+
+		return o
+	}
+}
+
+// WithStringer sets whether failure messages show values with their String method.
+//
+// It applies to the "expected" and "actual" lines of [Equal], [EqualT], [EqualValues] and [Exactly],
+// when both values implement [fmt.Stringer]. The comparison and the diff do not change.
+//
+// The message shows the Go representation of the values, as it does by default, when both String methods return
+// the same text or when one of them panics. Values nested in a struct, a slice or a map are not affected.
+//
+// Pass it to [New], which is the only place options are read:
+//
+//	a := assert.New(t, assert.WithStringer(true))
+//	a.Equal(netip.MustParseAddr("10.0.0.1"), addr) // expected: 10.0.0.1
+func WithStringer(enabled bool) Option {
+	return func(o options) options {
+		o.stringer = enabled
 
 		return o
 	}

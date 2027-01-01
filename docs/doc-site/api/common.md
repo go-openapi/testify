@@ -11,6 +11,7 @@ keywords:
   - "WithHunkSize"
   - "WithJSONDuplicateKeys"
   - "WithJSONNumber"
+  - "WithStringer"
   - "WithYAML11"
   - "WithYAMLDuplicateKeys"
   - "WithYAMLMergeKeys"
@@ -25,7 +26,7 @@ Other Uncategorized Helpers
 
 _All links point to <https://pkg.go.dev/github.com/go-openapi/testify/v2>_
 
-This domain exposes 9 functionalities.
+This domain exposes 10 functionalities.
 
 ```tree
 ```
@@ -156,7 +157,7 @@ Pass it to [New](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#New)
 |--|--|
 | [`assertions.WithHunkSize(n int) Option`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#WithHunkSize) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithHunkSize](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L74)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithHunkSize](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L77)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -191,7 +192,7 @@ Pass it to [New](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#New)
 |--|--|
 | [`assertions.WithJSONDuplicateKeys(allowed bool) Option`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#WithJSONDuplicateKeys) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithJSONDuplicateKeys](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L119)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithJSONDuplicateKeys](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L142)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -235,7 +236,44 @@ Pass it to [New](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#New)
 |--|--|
 | [`assertions.WithJSONNumber(enabled bool) Option`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#WithJSONNumber) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithJSONNumber](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L101)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithJSONNumber](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L124)
+{{% /tab %}}
+{{< /tabs >}}
+
+### WithStringer{#withstringer}
+WithStringer sets whether failure messages show values with their String method.
+
+It applies to the "expected" and "actual" lines of [Equal](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Equal), [EqualT](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#EqualT), [EqualValues](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#EqualValues) and [Exactly](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Exactly),
+when both values implement [fmt.Stringer](https://pkg.go.dev/fmt#Stringer). The comparison and the diff do not change.
+
+The message shows the Go representation of the values, as it does by default, when both String methods return
+the same text or when one of them panics. Values nested in a struct, a slice or a map are not affected.
+
+Pass it to [New](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#New), which is the only place options are read:
+
+	a := assert.New(t, assert.WithStringer(true))
+	a.Equal(netip.MustParseAddr("10.0.0.1"), addr) // expected: 10.0.0.1
+
+
+{{< tabs >}}
+  
+{{% tab title="assert" style="secondary" %}}
+| Signature | Usage |
+|--|--|
+| [`assert.WithStringer(enabled bool) Option`](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#WithStringer) | package-level function |
+{{% /tab %}}
+{{% tab title="require" style="secondary" %}}
+| Signature | Usage |
+|--|--|
+| [`require.WithStringer(enabled bool) Option`](https://pkg.go.dev/github.com/go-openapi/testify/v2/require#WithStringer) | package-level function |
+{{% /tab %}}
+
+{{% tab title="internal" style="accent" icon="wrench" %}}
+| Signature | Usage |
+|--|--|
+| [`assertions.WithStringer(enabled bool) Option`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#WithStringer) | internal implementation |
+
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithStringer](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L97)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -273,7 +311,7 @@ Pass it to [New](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#New)
 |--|--|
 | [`assertions.WithYAML11(enabled bool) Option`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#WithYAML11) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithYAML11](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L140)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithYAML11](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L163)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -310,7 +348,7 @@ Pass it to [New](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#New)
 |--|--|
 | [`assertions.WithYAMLDuplicateKeys(allowed bool) Option`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#WithYAMLDuplicateKeys) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithYAMLDuplicateKeys](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L160)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithYAMLDuplicateKeys](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L183)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -350,7 +388,7 @@ Pass it to [New](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#New)
 |--|--|
 | [`assertions.WithYAMLMergeKeys(enabled bool) Option`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#WithYAMLMergeKeys) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithYAMLMergeKeys](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L183)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithYAMLMergeKeys](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L206)
 {{% /tab %}}
 {{< /tabs >}}
 

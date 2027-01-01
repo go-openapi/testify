@@ -28,7 +28,7 @@ func testFormatUnequalValues() func(*testing.T) {
 			t.Run(tt.testName, func(t *testing.T) {
 				t.Parallel()
 
-				expected, actual := formatUnequalValues(tt.unequalExpected, tt.unequalActual)
+				expected, actual := formatUnequalValues(tt.unequalExpected, tt.unequalActual, options{})
 				if tt.expectedExpected != expected {
 					t.Errorf("%s: expected formatted expected %q, got %q", tt.testName, tt.expectedExpected, expected)
 				}

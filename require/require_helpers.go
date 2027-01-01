@@ -94,6 +94,22 @@ func WithJSONNumber(enabled bool) Option {
 	return assertions.WithJSONNumber(enabled)
 }
 
+// WithStringer sets whether failure messages show values with their String method.
+//
+// It applies to the "expected" and "actual" lines of [Equal], [EqualT], [EqualValues] and [Exactly],
+// when both values implement [fmt.Stringer]. The comparison and the diff do not change.
+//
+// The message shows the Go representation of the values, as it does by default, when both String methods return
+// the same text or when one of them panics. Values nested in a struct, a slice or a map are not affected.
+//
+// Pass it to [New], which is the only place options are read:
+//
+//	a := assert.New(t, assert.WithStringer(true))
+//	a.Equal(netip.MustParseAddr("10.0.0.1"), addr) // expected: 10.0.0.1
+func WithStringer(enabled bool) Option {
+	return assertions.WithStringer(enabled)
+}
+
 // WithYAML11 sets whether YAML assertions read documents as YAML 1.1 or as YAML 1.2.
 //
 // A %YAML directive in a document takes precedence. To compare a YAML 1.1 document with a YAML 1.2 one,

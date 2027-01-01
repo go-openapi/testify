@@ -579,6 +579,19 @@ functions: `assert.Equal(t, expected, actual)` always uses a hunk size of 1. Bui
 wider diff.
 {{% /callout %}}
 
+### Showing Values With Their String Method
+
+Pass `WithStringer` to show values with their `String` method in the failures of `Equal`, `EqualT`, `EqualValues` and
+`Exactly`:
+
+```go
+a := assert.New(t, assert.WithStringer(true))
+a.Equal(netip.MustParseAddr("10.0.0.1"), addr) // expected: 10.0.0.1
+```
+
+Both values must implement `fmt.Stringer`. The comparison and the diff do not change. When both methods return the same
+text, the message shows the Go representation of the values, as it does by default.
+
 ### JSON Options
 
 `JSONEq` decodes both documents with `encoding/json`, which rounds numbers to `float64` and keeps the last value of a
