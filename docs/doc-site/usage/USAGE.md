@@ -825,6 +825,7 @@ This pattern allows you to add logging, validation, or transformation logic arou
 
 - [Examples](./EXAMPLES.md) - Practical code examples for common testing scenarios
 - [Tutorial](./TUTORIAL.md) - Comprehensive guide to writing great tests with testify patterns
+- [Choosing an Equality Assertion](./EQUALITY.md) - How `Equal`, `EqualValues`, `Exactly` and `Same` differ
 - [Generics Guide](./GENERICS.md) - Type-safe assertions with compile-time checking
 - [Migration Guide](./MIGRATION.md) - Migrating from stretchr/testify v1
 - [API Reference](../api/_index.md) - Complete assertion catalog organized by domain

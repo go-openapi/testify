@@ -205,6 +205,9 @@ func NotEqualValues(t T, expected, actual any, msgAndArgs ...any) bool {
 //
 // This is useful for comparing structs that have private fields that could potentially differ.
 //
+// Private fields are ignored at every level. Two values of a struct type without any public field,
+// such as [time.Time] or [math/big.Int], are always equal. Compare them separately, with [Equal] or [WithinDuration].
+//
 // Function equality cannot be determined and will always fail.
 //
 // # Usage

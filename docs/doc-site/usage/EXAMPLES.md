@@ -528,6 +528,7 @@ func TestWithSetup(t *testing.T) {
 ```go
 import (
 	"testing"
+	"time"
 
 	"github.com/go-openapi/testify/v2/assert"
 )
@@ -537,14 +538,25 @@ func TestUsers(t *testing.T) {
 	assertUserValid(t, user) // Failures point to this line, not inside helper
 }
 
-func assertUserValid(t *testing.T, user *User) {
-	t.Helper() // Mark as helper for better error messages
+func TestUsersEventually(t *testing.T) {
+	assert.EventuallyWith(t, func(c *assert.CollectT) {
+		assertUserValid(c, GetUser(123)) // The same helper, with a CollectT
+	}, time.Second, 10*time.Millisecond)
+}
+
+func assertUserValid(t assert.T, user *User) {
+	if h, ok := t.(assert.H); ok {
+		h.Helper() // Mark as helper for better error messages
+	}
 
 	assert.NotNil(t, user)
 	assert.NotEmpty(t, user.Name)
 	assert.Greater(t, user.Age, 0)
 }
 ```
+
+Declare the parameter as `assert.T`, not `*testing.T`: the helper then also accepts the `*assert.CollectT` of
+`EventuallyWith`. To call `require` in the helper, declare it as `require.T`.
 
 ### Combining Multiple Assertions
 
