@@ -2923,6 +2923,28 @@ func PanicsWithError(t T, errString string, f func(), msgAndArgs ...any) bool {
 	return assertions.PanicsWithError(t, errString, f, msgAndArgs...)
 }
 
+// PanicsWithErrorIs asserts that the code inside the specified function panics,
+// and that the recovered panic value is an error with target in its chain.
+//
+// This is a wrapper for [errors.Is]. Use [PanicsWithError] to compare the text of the error.
+//
+// # Usage
+//
+//	assertions.PanicsWithErrorIs(t, io.EOF, func(){ GoCrazy() })
+//
+// # Examples
+//
+//	success: ErrTest, func() { panic(fmt.Errorf("wrap: %w", ErrTest)) }
+//	failure: ErrTest, func() { panic(io.EOF) }
+//
+// Upon failure, the test [T] is marked as failed and continues execution.
+func PanicsWithErrorIs(t T, target error, f func(), msgAndArgs ...any) bool {
+	if h, ok := t.(H); ok {
+		h.Helper()
+	}
+	return assertions.PanicsWithErrorIs(t, target, f, msgAndArgs...)
+}
+
 // PanicsWithValue asserts that the code inside the specified function panics,
 // and that the recovered panic value equals the expected panic value.
 //

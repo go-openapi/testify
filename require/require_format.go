@@ -1607,6 +1607,20 @@ func PanicsWithErrorf(t T, errString string, f func(), msg string, args ...any) 
 	t.FailNow()
 }
 
+// PanicsWithErrorIsf is the same as [PanicsWithErrorIs], but it accepts a format string to format arguments like [fmt.Printf].
+//
+// Upon failure, the test [T] is marked as failed and stops execution.
+func PanicsWithErrorIsf(t T, target error, f func(), msg string, args ...any) {
+	if h, ok := t.(H); ok {
+		h.Helper()
+	}
+	if assertions.PanicsWithErrorIs(t, target, f, forwardArgs(msg, args)...) {
+		return
+	}
+
+	t.FailNow()
+}
+
 // PanicsWithValuef is the same as [PanicsWithValue], but it accepts a format string to format arguments like [fmt.Printf].
 //
 // Upon failure, the test [T] is marked as failed and stops execution.

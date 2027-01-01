@@ -949,6 +949,16 @@ func ExamplePanicsWithError() {
 	// Output: success: true
 }
 
+func ExamplePanicsWithErrorIs() {
+	t := new(testing.T) // should come from testing, e.g. func TestPanicsWithErrorIs(t *testing.T)
+	success := assert.PanicsWithErrorIs(t, assert.ErrTest, func() {
+		panic(fmt.Errorf("wrap: %w", assert.ErrTest))
+	})
+	fmt.Printf("success: %t\n", success)
+
+	// Output: success: true
+}
+
 func ExamplePanicsWithValue() {
 	t := new(testing.T) // should come from testing, e.g. func TestPanicsWithValue(t *testing.T)
 	success := assert.PanicsWithValue(t, "panicking", func() {

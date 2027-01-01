@@ -950,6 +950,16 @@ func ExamplePanicsWithError() {
 	// Output: passed
 }
 
+func ExamplePanicsWithErrorIs() {
+	t := new(testing.T) // should come from testing, e.g. func TestPanicsWithErrorIs(t *testing.T)
+	require.PanicsWithErrorIs(t, require.ErrTest, func() {
+		panic(fmt.Errorf("wrap: %w", assert.ErrTest))
+	})
+	fmt.Println("passed")
+
+	// Output: passed
+}
+
 func ExamplePanicsWithValue() {
 	t := new(testing.T) // should come from testing, e.g. func TestPanicsWithValue(t *testing.T)
 	require.PanicsWithValue(t, "panicking", func() {
