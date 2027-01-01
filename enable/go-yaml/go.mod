@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	github.com/go-openapi/go-yaml v0.1.0
-	github.com/go-openapi/testify/v2 v2.9.1
+	github.com/go-openapi/testify/v2 v2.9.2
 )
 
 require (
