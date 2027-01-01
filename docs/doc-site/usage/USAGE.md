@@ -579,6 +579,28 @@ functions: `assert.Equal(t, expected, actual)` always uses a hunk size of 1. Bui
 wider diff.
 {{% /callout %}}
 
+### JSON Options
+
+`JSONEq` decodes both documents with `encoding/json`, which rounds numbers to `float64` and keeps the last value of a
+repeated key. Two options change this:
+
+| Option | Without it | Effect |
+|--------|------------|--------|
+| `WithJSONNumber(true)` | `9007199254740992` equals `9007199254740993` | compares all the digits of numbers; `1`, `1.0` and `1e0` are still equal |
+| `WithJSONDuplicateKeys(false)` | `{"a": 1, "a": 2}` equals `{"a": 2}` | the assertion fails on a document with a repeated key |
+
+```go
+a := assert.New(t, assert.WithJSONNumber(true), assert.WithJSONDuplicateKeys(false))
+a.JSONEq(expected, actual)
+```
+
+They also apply to `JSONEqBytes`, `JSONEqT`, `JSONMarshalAsT` and `JSONUnmarshalAsT`. The last three are generic:
+they are methods, and accept options, from go1.27 on. With `WithJSONNumber(true)`, `JSONUnmarshalAsT` decodes a number
+into an `any` as a `json.Number`.
+
+`JSONEqOrdered` always compares all the digits. It also compares all the values of a repeated key, unless you pass
+`WithJSONDuplicateKeys`: with `true` the last value wins, with `false` the assertion fails.
+
 ### Using go-openapi/go-yaml
 
 `enable/yaml/v2` uses `go.yaml.in/yaml/v4`. To run the YAML assertions with

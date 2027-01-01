@@ -54,6 +54,8 @@ JSONEq asserts that two JSON strings are semantically equivalent.
 
 Expected and actual must be valid JSON.
 
+See [JSONEqBytes](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONEqBytes) for the comparison of numbers and repeated keys.
+
 For dynamic redaction of the input text via a callback, use [JSONEqT](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONEqT).
 
 {{< details summary="Examples" >}}
@@ -160,7 +162,7 @@ func main() {
 |--|--|
 | [`assertions.JSONEq(t T, expected string, actual string, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#JSONEq) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONEq](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L67)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONEq](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L81)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -168,6 +170,13 @@ func main() {
 JSONEqBytes asserts that two JSON slices of bytes are semantically equivalent.
 
 Expected and actual must be valid JSON.
+
+By default, documents are compared after [json.Unmarshal](https://pkg.go.dev/json#Unmarshal):
+
+  - numbers are converted to float64, so 9007199254740992 equals 9007199254740993.
+    Use [WithJSONNumber](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#WithJSONNumber) to compare all their digits;
+  - when a key is repeated in an object, the last value wins.
+    Use [WithJSONDuplicateKeys](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#WithJSONDuplicateKeys) to reject such a document.
 
 {{< details summary="Examples" >}}
 {{< tabs >}}
@@ -273,7 +282,7 @@ func main() {
 |--|--|
 | [`assertions.JSONEqBytes(t T, expected []byte, actual []byte, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#JSONEqBytes) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONEqBytes](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L27)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONEqBytes](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L34)
 
 > **Maintainer Note**
 >
@@ -398,7 +407,7 @@ func main() {
 |--|--|
 | [`assertions.JSONEqOrdered(t T, expected string, actual string, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#JSONEqOrdered) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONEqOrdered](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L164)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONEqOrdered](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L238)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -412,7 +421,8 @@ It is stricter than [JSONEqBytes](https://pkg.go.dev/github.com/go-openapi/testi
   - keys must be in the same order, at every level;
   - numbers are compared with all their digits: 9007199254740992 and 9007199254740993 are different,
     whereas 1, 1.0 and 1e0 are equal;
-  - a key repeated in an object must be repeated in the other one, with the same values.
+  - a key repeated in an object must be repeated in the other one, with the same values,
+    unless [WithJSONDuplicateKeys](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#WithJSONDuplicateKeys) is set.
 
 White space is ignored. The failure message locates each difference with its path and lines.
 
@@ -520,7 +530,7 @@ func main() {
 |--|--|
 | [`assertions.JSONEqOrderedBytes(t T, expected []byte, actual []byte, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#JSONEqOrderedBytes) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONEqOrderedBytes](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L122)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONEqOrderedBytes](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L139)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -639,7 +649,7 @@ func main() {
 |--|--|
 | [`assertions.JSONEqOrderedT[EDoc, ADoc RText](t T, expected EDoc, actual ADoc, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#JSONEqOrderedT) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONEqOrderedT](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L191)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONEqOrderedT](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L265)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -649,6 +659,8 @@ JSONEqT asserts that two JSON documents are semantically equivalent.
 The expected and actual arguments may be string or []byte. They do not need to be of the same type.
 
 Expected and actual must be valid JSON.
+
+See [JSONEqBytes](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONEqBytes) for the comparison of numbers and repeated keys.
 
 NOTE: passed values (expected, actual) may be wrapped as functions to redact the input text dynamically.
 
@@ -756,7 +768,7 @@ func main() {
 |--|--|
 | [`assertions.JSONEqT[EDoc, ADoc RText](t T, expected EDoc, actual ADoc, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#JSONEqT) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONEqT](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L92)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONEqT](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L108)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -767,6 +779,8 @@ The input JSON may be a string or []byte.
 
 It fails if the marshaling returns an error or if the expected JSON bytes differ semantically
 from the expected ones.
+
+See [JSONEqBytes](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONEqBytes) for the comparison of numbers and repeated keys.
 
 NOTE: passed expected value may be wrapped as a function to redact the input text dynamically.
 
@@ -889,7 +903,7 @@ type dummyStruct struct {
 |--|--|
 | [`assertions.JSONMarshalAsT[EDoc RText](t T, expected EDoc, object any, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#JSONMarshalAsT) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONMarshalAsT](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L262)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONMarshalAsT](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L342)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -902,6 +916,8 @@ It fails if the unmarshaling returns an error or if the resulting object is not 
 
 Be careful not to wrap the expected object into an "any" interface if this is not what you expected:
 the unmarshaling would take this type to unmarshal as a map[string](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#string)any.
+
+By default, a number decoded into an "any" is a float64. Use [WithJSONNumber](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#WithJSONNumber) to get a [json.Number](https://pkg.go.dev/json#Number).
 
 NOTE: passed jazon value may be wrapped as a function to redact the input JSON dynamically.
 
@@ -1024,7 +1040,7 @@ type dummyStruct struct {
 |--|--|
 | [`assertions.JSONUnmarshalAsT[Object any, ADoc RText](t T, expected Object, jazon ADoc, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#JSONUnmarshalAsT) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONUnmarshalAsT](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L225)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#JSONUnmarshalAsT](https://github.com/go-openapi/testify/blob/master/internal/assertions/json.go#L301)
 {{% /tab %}}
 {{< /tabs >}}
 

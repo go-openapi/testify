@@ -49,10 +49,12 @@ See also a quick [migration guide](./MIGRATION.md).
 | **Enhanced diff output** | [#1829] | Improved time.Time rendering, deterministic map ordering |
 | **Tunable diff context** | [#1878] | `assert.New(t, assert.WithHunkSize(n))` widens the unchanged context shown around each change |
 | **Alternative YAML library** | Design goal | `enable/go-yaml` replaces `enable/yaml`, and compares documents without decoding them |
+| **JSON options** | [#1969] | `WithJSONNumber` compares all the digits of numbers, `WithJSONDuplicateKeys` accepts or rejects repeated keys |
 | **YAML options** | Design goal | `WithYAML11`, `WithYAMLDuplicateKeys` and `WithYAMLMergeKeys` change how documents are read (requires `enable/go-yaml`) |
 
 [#1829]: https://github.com/stretchr/testify/issues/1829
 [#1878]: https://github.com/stretchr/testify/pull/1878
+[#1969]: https://github.com/stretchr/testify/pull/1969
 
 #### Maintainability
 

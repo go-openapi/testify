@@ -29,6 +29,14 @@ func TestWithHunkSize(t *testing.T) {
 	t.Skip() // this function doesn't have tests yet
 }
 
+func TestWithJSONDuplicateKeys(t *testing.T) {
+	t.Skip() // this function doesn't have tests yet
+}
+
+func TestWithJSONNumber(t *testing.T) {
+	t.Skip() // this function doesn't have tests yet
+}
+
 func TestWithYAML11(t *testing.T) {
 	t.Skip() // this function doesn't have tests yet
 }

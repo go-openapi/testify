@@ -306,7 +306,7 @@ func TestFromJSONInvalid(t *testing.T) {
 		``, ` `, `{`, `{"a":1`, `[1`, `[1,]`, `{"a":}`, `{"a":1} {"b":2}`, `1 x`, `nope`, `01`,
 		strings.Repeat("[", 1_000_000),
 	} {
-		if n, err := FromJSON([]byte(text)); err == nil {
+		if n, err := FromJSON([]byte(text), KeepAll); err == nil {
 			t.Errorf("expected an error for %.20q, got %v", text, n)
 		}
 	}
@@ -377,7 +377,7 @@ func FuzzDiffJSON(f *testing.F) {
 	}
 
 	f.Fuzz(func(t *testing.T, text string) {
-		n, err := FromJSON([]byte(text))
+		n, err := FromJSON([]byte(text), KeepAll)
 		if err != nil {
 			t.Skip()
 		}
@@ -426,7 +426,7 @@ func swapFirstKeys(n Node) (Node, bool) {
 func mustJSON(t *testing.T, text string) Node {
 	t.Helper()
 
-	n, err := FromJSON([]byte(text))
+	n, err := FromJSON([]byte(text), KeepAll)
 	if err != nil {
 		t.Fatalf("invalid test document %q: %v", text, err)
 	}

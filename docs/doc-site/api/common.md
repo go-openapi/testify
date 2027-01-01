@@ -9,6 +9,8 @@ keywords:
   - "ObjectsAreEqual"
   - "ObjectsAreEqualValues"
   - "WithHunkSize"
+  - "WithJSONDuplicateKeys"
+  - "WithJSONNumber"
   - "WithYAML11"
   - "WithYAMLDuplicateKeys"
   - "WithYAMLMergeKeys"
@@ -23,7 +25,7 @@ Other Uncategorized Helpers
 
 _All links point to <https://pkg.go.dev/github.com/go-openapi/testify/v2>_
 
-This domain exposes 7 functionalities.
+This domain exposes 9 functionalities.
 
 ```tree
 ```
@@ -154,7 +156,86 @@ Pass it to [New](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#New)
 |--|--|
 | [`assertions.WithHunkSize(n int) Option`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#WithHunkSize) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithHunkSize](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L53)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithHunkSize](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L74)
+{{% /tab %}}
+{{< /tabs >}}
+
+### WithJSONDuplicateKeys{#withjsonduplicatekeys}
+WithJSONDuplicateKeys sets whether JSON assertions accept a key repeated in an object.
+
+When accepted, the last value wins. Otherwise, the assertion fails because the document is not valid.
+
+Without this option, the last value wins, except with [JSONEqOrdered](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONEqOrdered), which compares all the values of the key.
+
+Pass it to [New](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#New), which is the only place options are read:
+
+	a := assert.New(t, assert.WithJSONDuplicateKeys(false))
+	a.JSONEq(`{"a": 2}`, `{"a": 1, "a": 2}`) // fails
+
+
+{{< tabs >}}
+  
+{{% tab title="assert" style="secondary" %}}
+| Signature | Usage |
+|--|--|
+| [`assert.WithJSONDuplicateKeys(allowed bool) Option`](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#WithJSONDuplicateKeys) | package-level function |
+{{% /tab %}}
+{{% tab title="require" style="secondary" %}}
+| Signature | Usage |
+|--|--|
+| [`require.WithJSONDuplicateKeys(allowed bool) Option`](https://pkg.go.dev/github.com/go-openapi/testify/v2/require#WithJSONDuplicateKeys) | package-level function |
+{{% /tab %}}
+
+{{% tab title="internal" style="accent" icon="wrench" %}}
+| Signature | Usage |
+|--|--|
+| [`assertions.WithJSONDuplicateKeys(allowed bool) Option`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#WithJSONDuplicateKeys) | internal implementation |
+
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithJSONDuplicateKeys](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L119)
+{{% /tab %}}
+{{< /tabs >}}
+
+### WithJSONNumber{#withjsonnumber}
+WithJSONNumber sets whether JSON assertions keep all the digits of numbers.
+
+It defaults to false: [JSONEq](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONEq) converts numbers to float64, so 9007199254740992 equals 9007199254740993.
+
+When enabled:
+
+  - [JSONEq](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONEq), [JSONEqBytes](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONEqBytes), [JSONEqT](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONEqT) and [JSONMarshalAsT](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONMarshalAsT) compare numbers with all their digits.
+    1, 1.0 and 1e0 are still equal. The failure message locates each difference with its path and lines;
+  - [JSONUnmarshalAsT](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONUnmarshalAsT) decodes a number into an "any" as a [json.Number](https://pkg.go.dev/json#Number), not as a float64.
+
+[JSONMarshalAsT](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONMarshalAsT) cannot find digits that a float64 does not hold: math.Pi is marshaled as 3.141592653589793,
+which is then different from 3.14159265358979323846.
+
+[JSONEqOrdered](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#JSONEqOrdered) always compares all the digits.
+
+Pass it to [New](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#New), which is the only place options are read:
+
+	a := assert.New(t, assert.WithJSONNumber(true))
+	a.JSONEq(`{"id": 9007199254740992}`, `{"id": 9007199254740993}`) // fails
+
+
+{{< tabs >}}
+  
+{{% tab title="assert" style="secondary" %}}
+| Signature | Usage |
+|--|--|
+| [`assert.WithJSONNumber(enabled bool) Option`](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#WithJSONNumber) | package-level function |
+{{% /tab %}}
+{{% tab title="require" style="secondary" %}}
+| Signature | Usage |
+|--|--|
+| [`require.WithJSONNumber(enabled bool) Option`](https://pkg.go.dev/github.com/go-openapi/testify/v2/require#WithJSONNumber) | package-level function |
+{{% /tab %}}
+
+{{% tab title="internal" style="accent" icon="wrench" %}}
+| Signature | Usage |
+|--|--|
+| [`assertions.WithJSONNumber(enabled bool) Option`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#WithJSONNumber) | internal implementation |
+
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithJSONNumber](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L101)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -192,7 +273,7 @@ Pass it to [New](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#New)
 |--|--|
 | [`assertions.WithYAML11(enabled bool) Option`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#WithYAML11) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithYAML11](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L74)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithYAML11](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L140)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -229,7 +310,7 @@ Pass it to [New](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#New)
 |--|--|
 | [`assertions.WithYAMLDuplicateKeys(allowed bool) Option`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#WithYAMLDuplicateKeys) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithYAMLDuplicateKeys](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L94)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithYAMLDuplicateKeys](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L160)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -269,7 +350,7 @@ Pass it to [New](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#New)
 |--|--|
 | [`assertions.WithYAMLMergeKeys(enabled bool) Option`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#WithYAMLMergeKeys) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithYAMLMergeKeys](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L117)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#WithYAMLMergeKeys](https://github.com/go-openapi/testify/blob/master/internal/assertions/options.go#L183)
 {{% /tab %}}
 {{< /tabs >}}
 

@@ -1948,6 +1948,8 @@ func IsType(t T, expectedType any, object any, msgAndArgs ...any) {
 //
 // Expected and actual must be valid JSON.
 //
+// See [JSONEqBytes] for the comparison of numbers and repeated keys.
+//
 // For dynamic redaction of the input text via a callback, use [JSONEqT].
 //
 // # Usage
@@ -1974,6 +1976,13 @@ func JSONEq(t T, expected string, actual string, msgAndArgs ...any) {
 // JSONEqBytes asserts that two JSON slices of bytes are semantically equivalent.
 //
 // Expected and actual must be valid JSON.
+//
+// By default, documents are compared after [json.Unmarshal]:
+//
+//   - numbers are converted to float64, so 9007199254740992 equals 9007199254740993.
+//     Use [WithJSONNumber] to compare all their digits;
+//   - when a key is repeated in an object, the last value wins.
+//     Use [WithJSONDuplicateKeys] to reject such a document.
 //
 // # Usage
 //
@@ -2034,7 +2043,8 @@ func JSONEqOrdered(t T, expected string, actual string, msgAndArgs ...any) {
 //   - keys must be in the same order, at every level;
 //   - numbers are compared with all their digits: 9007199254740992 and 9007199254740993 are different,
 //     whereas 1, 1.0 and 1e0 are equal;
-//   - a key repeated in an object must be repeated in the other one, with the same values.
+//   - a key repeated in an object must be repeated in the other one, with the same values,
+//     unless [WithJSONDuplicateKeys] is set.
 //
 // White space is ignored. The failure message locates each difference with its path and lines.
 //
@@ -2096,6 +2106,8 @@ func JSONEqOrderedT[EDoc, ADoc RText](t T, expected EDoc, actual ADoc, msgAndArg
 //
 // Expected and actual must be valid JSON.
 //
+// See [JSONEqBytes] for the comparison of numbers and repeated keys.
+//
 // NOTE: passed values (expected, actual) may be wrapped as functions to redact the input text dynamically.
 //
 // # Usage
@@ -2125,6 +2137,8 @@ func JSONEqT[EDoc, ADoc RText](t T, expected EDoc, actual ADoc, msgAndArgs ...an
 //
 // It fails if the marshaling returns an error or if the expected JSON bytes differ semantically
 // from the expected ones.
+//
+// See [JSONEqBytes] for the comparison of numbers and repeated keys.
 //
 // NOTE: passed expected value may be wrapped as a function to redact the input text dynamically.
 //
@@ -2163,6 +2177,8 @@ func JSONMarshalAsT[EDoc RText](t T, expected EDoc, object any, msgAndArgs ...an
 //
 // Be careful not to wrap the expected object into an "any" interface if this is not what you expected:
 // the unmarshaling would take this type to unmarshal as a map[string]any.
+//
+// By default, a number decoded into an "any" is a float64. Use [WithJSONNumber] to get a [json.Number].
 //
 // NOTE: passed jazon value may be wrapped as a function to redact the input JSON dynamically.
 //

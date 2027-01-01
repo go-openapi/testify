@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	"github.com/go-openapi/testify/v2/internal/assertions/enable/yaml"
+	"github.com/go-openapi/testify/v2/internal/doctree"
 )
 
 // Option to modify the behavior of an assertion.
@@ -15,12 +16,32 @@ import (
 //
 // [WithHunkSize] modifies the context-width ("hunk") of the diff reported on the family of Equal assertions.
 //
+// [WithJSONNumber] and [WithJSONDuplicateKeys] modify how JSON assertions read documents.
+//
 // [WithYAML11], [WithYAMLDuplicateKeys] and [WithYAMLMergeKeys] modify how YAML assertions read documents.
 type Option func(o options) options
 
 type options struct {
 	hunkSize int
+	json     jsonSettings
 	yaml     yaml.Settings
+}
+
+type jsonSettings struct {
+	number        bool  // keep all the digits of numbers
+	duplicateKeys *bool // nil when unset
+}
+
+// repeatedKeys returns how to read a repeated key, or unset when there is no option.
+func (s jsonSettings) repeatedKeys(unset doctree.RepeatedKeys) doctree.RepeatedKeys {
+	switch {
+	case s.duplicateKeys == nil:
+		return unset
+	case *s.duplicateKeys:
+		return doctree.KeepLast
+	default:
+		return doctree.Reject
+	}
 }
 
 // BuildOptions compound multiple options.
@@ -53,6 +74,51 @@ func BuildOptions(opts []Option) any {
 func WithHunkSize(n int) Option {
 	return func(o options) options {
 		o.hunkSize = n
+
+		return o
+	}
+}
+
+// WithJSONNumber sets whether JSON assertions keep all the digits of numbers.
+//
+// It defaults to false: [JSONEq] converts numbers to float64, so 9007199254740992 equals 9007199254740993.
+//
+// When enabled:
+//
+//   - [JSONEq], [JSONEqBytes], [JSONEqT] and [JSONMarshalAsT] compare numbers with all their digits.
+//     1, 1.0 and 1e0 are still equal. The failure message locates each difference with its path and lines;
+//   - [JSONUnmarshalAsT] decodes a number into an "any" as a [json.Number], not as a float64.
+//
+// [JSONMarshalAsT] cannot find digits that a float64 does not hold: math.Pi is marshaled as 3.141592653589793,
+// which is then different from 3.14159265358979323846.
+//
+// [JSONEqOrdered] always compares all the digits.
+//
+// Pass it to [New], which is the only place options are read:
+//
+//	a := assert.New(t, assert.WithJSONNumber(true))
+//	a.JSONEq(`{"id": 9007199254740992}`, `{"id": 9007199254740993}`) // fails
+func WithJSONNumber(enabled bool) Option {
+	return func(o options) options {
+		o.json.number = enabled
+
+		return o
+	}
+}
+
+// WithJSONDuplicateKeys sets whether JSON assertions accept a key repeated in an object.
+//
+// When accepted, the last value wins. Otherwise, the assertion fails because the document is not valid.
+//
+// Without this option, the last value wins, except with [JSONEqOrdered], which compares all the values of the key.
+//
+// Pass it to [New], which is the only place options are read:
+//
+//	a := assert.New(t, assert.WithJSONDuplicateKeys(false))
+//	a.JSONEq(`{"a": 2}`, `{"a": 1, "a": 2}`) // fails
+func WithJSONDuplicateKeys(allowed bool) Option {
+	return func(o options) options {
+		o.json.duplicateKeys = &allowed
 
 		return o
 	}

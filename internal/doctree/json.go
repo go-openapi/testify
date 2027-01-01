@@ -6,17 +6,31 @@ package doctree
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
 )
 
+// RepeatedKeys tells [FromJSON] how to read a key repeated in a JSON object.
+type RepeatedKeys uint8
+
+const (
+	// KeepAll keeps an entry for every occurrence of the key.
+	KeepAll RepeatedKeys = iota
+	// KeepLast keeps a single entry with the last value, as [json.Unmarshal] does. It stays where the key first appears.
+	KeepLast
+	// Reject returns an error that wraps [ErrRepeatedKey].
+	Reject
+)
+
+// ErrRepeatedKey is returned by [FromJSON] with [Reject], when an object holds the same key twice.
+var ErrRepeatedKey = errors.New("repeated key")
+
 // FromJSON parses a JSON document.
 //
 // It returns an error for an empty or truncated document, and for data after the first value.
-//
-// A repeated key is kept as many times as the document holds it, whereas [json.Unmarshal] keeps the last value only.
-func FromJSON(data []byte) (Node, error) {
+func FromJSON(data []byte, repeated RepeatedKeys) (Node, error) {
 	// Check the whole document first, since json.Decoder accepts trailing data and has no limit on nesting.
 	var raw json.RawMessage
 	if err := json.Unmarshal(data, &raw); err != nil {
@@ -25,16 +39,17 @@ func FromJSON(data []byte) (Node, error) {
 
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	decoder.UseNumber() // float64 would lose digits
-	p := jsonParser{data: data, decoder: decoder, line: 1}
+	p := jsonParser{data: data, decoder: decoder, line: 1, repeated: repeated}
 
 	return p.value()
 }
 
 type jsonParser struct {
-	data    []byte
-	decoder *json.Decoder
-	offset  int
-	line    int
+	data     []byte
+	decoder  *json.Decoder
+	offset   int
+	line     int
+	repeated RepeatedKeys
 }
 
 // token returns the next token and its line.
@@ -94,6 +109,7 @@ func (p *jsonParser) array(line int) (Node, error) {
 
 func (p *jsonParser) object(line int) (Node, error) {
 	n := Node{Kind: Mapping, Line: line}
+	positions := make(map[string]int) // the index of each key in n.Entries
 
 	for p.decoder.More() {
 		key, err := p.value()
@@ -105,7 +121,17 @@ func (p *jsonParser) object(line int) (Node, error) {
 		if err != nil {
 			return Node{}, err
 		}
-		n.Entries = append(n.Entries, Entry{Key: key, Value: value})
+
+		position, found := positions[key.Value]
+		switch {
+		case found && p.repeated == Reject:
+			return Node{}, fmt.Errorf("line %d: %w %q", key.Line, ErrRepeatedKey, key.Value)
+		case found && p.repeated == KeepLast:
+			n.Entries[position].Value = value
+		default:
+			positions[key.Value] = len(n.Entries)
+			n.Entries = append(n.Entries, Entry{Key: key, Value: value})
+		}
 	}
 
 	_, _, err := p.token() // the closing brace

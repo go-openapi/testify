@@ -57,6 +57,43 @@ func WithHunkSize(n int) Option {
 	return assertions.WithHunkSize(n)
 }
 
+// WithJSONDuplicateKeys sets whether JSON assertions accept a key repeated in an object.
+//
+// When accepted, the last value wins. Otherwise, the assertion fails because the document is not valid.
+//
+// Without this option, the last value wins, except with [JSONEqOrdered], which compares all the values of the key.
+//
+// Pass it to [New], which is the only place options are read:
+//
+//	a := assert.New(t, assert.WithJSONDuplicateKeys(false))
+//	a.JSONEq(`{"a": 2}`, `{"a": 1, "a": 2}`) // fails
+func WithJSONDuplicateKeys(allowed bool) Option {
+	return assertions.WithJSONDuplicateKeys(allowed)
+}
+
+// WithJSONNumber sets whether JSON assertions keep all the digits of numbers.
+//
+// It defaults to false: [JSONEq] converts numbers to float64, so 9007199254740992 equals 9007199254740993.
+//
+// When enabled:
+//
+//   - [JSONEq], [JSONEqBytes], [JSONEqT] and [JSONMarshalAsT] compare numbers with all their digits.
+//     1, 1.0 and 1e0 are still equal. The failure message locates each difference with its path and lines;
+//   - [JSONUnmarshalAsT] decodes a number into an "any" as a [json.Number], not as a float64.
+//
+// [JSONMarshalAsT] cannot find digits that a float64 does not hold: math.Pi is marshaled as 3.141592653589793,
+// which is then different from 3.14159265358979323846.
+//
+// [JSONEqOrdered] always compares all the digits.
+//
+// Pass it to [New], which is the only place options are read:
+//
+//	a := assert.New(t, assert.WithJSONNumber(true))
+//	a.JSONEq(`{"id": 9007199254740992}`, `{"id": 9007199254740993}`) // fails
+func WithJSONNumber(enabled bool) Option {
+	return assertions.WithJSONNumber(enabled)
+}
+
 // WithYAML11 sets whether YAML assertions read documents as YAML 1.1 or as YAML 1.2.
 //
 // A %YAML directive in a document takes precedence. To compare a YAML 1.1 document with a YAML 1.2 one,

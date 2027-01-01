@@ -19,15 +19,15 @@ on methods; on go1.26 those two variants per generic assertion are excluded by t
 
 | Kind                      | Count             | Note |
 | ------------------------- | ----------------- | ---- |
-| All core functions             | 155 | Maintained core (internal) |
+| All core functions             | 157 | Maintained core (internal) |
 | All core assertions       | 147 | Usage with `*testing.T` (per package) |
 | Generic assertions        | 57   | Type-safe assertions ("T" suffix) (per package) |
-| Helpers (not assertions)  | 8    | General-purpose utilities, not assertions (per package) |
+| Helpers (not assertions)  | 10    | General-purpose utilities, not assertions (per package) |
 | Others                    | 0     | |
 | assert/require variants   | 588 | Generated variants |
 | Total assertions variants | 1176 | Available assertions API |
 | Constructors              | 2                     | Builders of Assertion values |
-| Total API surface         | 1194 | All variants, constructors and helpers over all packages |
+| Total API surface         | 1198 | All variants, constructors and helpers over all packages |
 
 ## Quick index
 
@@ -125,6 +125,8 @@ Table of core assertions, excluding variants. Each function is side by side with
 | [True](boolean/#true) | [False](boolean/#false) | boolean |  |
 | [TrueT[B Boolean]](boolean/#truetb-boolean) {{% icon icon="star" color=orange %}} | [FalseT](boolean/#falsetb-boolean) | boolean |  |
 | [WithHunkSize](common/#withhunksize) |  | common | helper |
+| [WithJSONDuplicateKeys](common/#withjsonduplicatekeys) |  | common | helper |
+| [WithJSONNumber](common/#withjsonnumber) |  | common | helper |
 | [WithYAML11](common/#withyaml11) |  | common | helper |
 | [WithYAMLDuplicateKeys](common/#withyamlduplicatekeys) |  | common | helper |
 | [WithYAMLMergeKeys](common/#withyamlmergekeys) |  | common | helper |
