@@ -3967,6 +3967,41 @@ func TrueT[B Boolean](t T, value B, msgAndArgs ...any) {
 	t.FailNow()
 }
 
+// URLEq asserts that two URLs are equivalent.
+//
+// URLEq compares the parts of each URL after decoding:
+//
+//   - path: segment by segment, so "a%20b" equals "a b" but "a%2Fb" differs from "a/b".
+//     Dot segments and a trailing "/" are significant.
+//   - query: the order of the keys is ignored, the order of the values of one key is not.
+//   - host: the case is ignored. Default ports are significant.
+//   - scheme, user and fragment must be equal. The case of the scheme is ignored.
+//
+// URLEq fails if either URL, or its query, cannot be parsed.
+//
+// To compare a *url.URL, pass the result of its String method.
+//
+// # Usage
+//
+//	assertions.URLEq(t, "/pets/5?tag=a&verbose=true", req.URL.String())
+//
+// # Examples
+//
+//	success: "/pets/5?tag=a&verbose=true", "/pets/5?verbose=true&tag=a"
+//	failure: "/pets/a%2Fb", "/pets/a/b"
+//
+// Upon failure, the test [T] is marked as failed and stops execution.
+func URLEq(t T, expected string, actual string, msgAndArgs ...any) {
+	if h, ok := t.(H); ok {
+		h.Helper()
+	}
+	if assertions.URLEq(t, expected, actual, msgAndArgs...) {
+		return
+	}
+
+	t.FailNow()
+}
+
 // WithinDuration asserts that the two times are within duration delta of each other.
 //
 // It fails if delta is negative.

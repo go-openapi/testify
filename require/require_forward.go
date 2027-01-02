@@ -2352,6 +2352,34 @@ func (a *Assertions) Truef(value bool, msg string, args ...any) {
 	a.T.FailNow()
 }
 
+// URLEq is the same as [URLEq], as a method rather than a package-level function.
+//
+// Upon failure, the test [T] is marked as failed and stops execution.
+func (a *Assertions) URLEq(expected string, actual string, msgAndArgs ...any) {
+	if h, ok := a.T.(H); ok {
+		h.Helper()
+	}
+	if assertions.URLEq(a.T, expected, actual, append(msgAndArgs, a.o)...) {
+		return
+	}
+
+	a.T.FailNow()
+}
+
+// URLEqf is the same as [Assertions.URLEq], but it accepts a format string to format arguments like [fmt.Printf].
+//
+// Upon failure, the test [T] is marked as failed and stops execution.
+func (a *Assertions) URLEqf(expected string, actual string, msg string, args ...any) {
+	if h, ok := a.T.(H); ok {
+		h.Helper()
+	}
+	if assertions.URLEq(a.T, expected, actual, forwardArgs(msg, args, a.o)...) {
+		return
+	}
+
+	a.T.FailNow()
+}
+
 // WithinDuration is the same as [WithinDuration], as a method rather than a package-level function.
 //
 // Upon failure, the test [T] is marked as failed and stops execution.

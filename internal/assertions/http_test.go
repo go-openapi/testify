@@ -124,6 +124,50 @@ func TestHTTPQuery(t *testing.T) {
 	}
 }
 
+// TestURLEq checks each pair of URLs in both directions.
+func TestURLEq(t *testing.T) {
+	t.Parallel()
+
+	for tc := range urlEqCases() {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			mock := new(mockT)
+			shouldPassOrFail(t, mock, URLEq(mock, tc.left, tc.right), tc.shouldPass)
+
+			mock = new(mockT)
+			shouldPassOrFail(t, mock, URLEq(mock, tc.right, tc.left), tc.shouldPass)
+		})
+	}
+}
+
+// FuzzURLEq checks that a URL is equivalent to itself, and to the same URL with its query sorted.
+func FuzzURLEq(f *testing.F) {
+	for _, seed := range []string{
+		"", "/", "//", "a:b", "http://u:p@HOST:80/a%2Fb/../c d?x=1&x=2&y#f", "mailto:a@host", "/?a=%zz", "http://[::1%25en0]/", "*",
+	} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, raw string) {
+		_, query, err := parseURL(raw)
+		if err != nil {
+			if URLEq(new(mockT), raw, raw) {
+				t.Errorf("expected %q to be rejected", raw)
+			}
+
+			return
+		}
+
+		URLEq(t, raw, raw)
+		beforeFragment, fragment, _ := strings.Cut(raw, "#")
+		beforeQuery, _, _ := strings.Cut(beforeFragment, "?")
+		if sorted := beforeQuery + "?" + query.Encode() + "#" + fragment; !URLEq(t, raw, sorted) {
+			t.Errorf("%q should be equivalent to %q", raw, sorted)
+		}
+	})
+}
+
 func TestHTTPErrorMessages(t *testing.T) {
 	t.Parallel()
 
@@ -315,6 +359,62 @@ func expectedHTTPBody(assertion httpBodyAssertionKind, kind bodyMatchKind) bool 
 }
 
 // ============================================================================
+// URLEq test cases
+// ============================================================================
+
+type urlEqCase struct {
+	name        string
+	left, right string
+	shouldPass  bool
+}
+
+func urlEqCases() iter.Seq[urlEqCase] {
+	return slices.Values([]urlEqCase{
+		{"empty", "", "", true},
+		{"identical", "http://u:p@host:80/a/b?x=1#f", "http://u:p@host:80/a/b?x=1#f", true},
+		{"scheme case", "HTTP://host/a", "http://host/a", true},
+		{"scheme", "http://host/a", "https://host/a", false},
+		{"no scheme", "http://host/a", "//host/a", false},
+		{"host case", "http://HOST/a", "http://host/a", true},
+		{"host", "http://host/a", "http://other/a", false},
+		{"no host", "http://host/a", "/a", false},
+		{"default port", "http://host:80/a", "http://host/a", false},
+		{"user", "http://u@host/a", "http://v@host/a", false},
+		{"no user", "http://u@host/a", "http://host/a", false},
+		{"password", "http://u:p@host/a", "http://u:q@host/a", false},
+		{"opaque", "mailto:a@host", "mailto:b@host", false},
+		{"path", "/a", "/b", false},
+		{"path case", "/a", "/A", false},
+		{"path encoding", "/a b/é", "/a%20b/%c3%A9", true},
+		{"path unreserved encoding", "/%61", "/a", true},
+		{"path encoded slash", "/a%2Fb", "/a/b", false},
+		{"path encoded slash, equal", "/a%2Fb c", "/a%2fb%20c", true},
+		{"path encoded slash, space", "/a%2Fb c", "/a/b c", false},
+		{"path plus is not a space", "/a+b", "/a%20b", false},
+		{"path trailing slash", "/a/", "/a", false},
+		{"path dot segments", "/a/../b", "/b", false},
+		{"relative path", "a", "/a", false},
+		{"query key order", "/?a=1&b=2", "/?b=2&a=1", true},
+		{"query value order", "/?a=1&a=2", "/?a=2&a=1", false},
+		{"query interleaved keys", "/?a=1&b=3&a=2", "/?a=1&a=2&b=3", true},
+		{"query encoding", "/?a=x y|z", "/?a=x%20y%7Cz", true},
+		{"query plus is a space", "/?a=x+y", "/?a=x%20y", true},
+		{"query encoded ampersand", "/?a=1%26b=2", "/?a=1&b=2", false},
+		{"query value", "/?a=1", "/?a=2", false},
+		{"query missing key", "/?a=1&b=2", "/?a=1", false},
+		{"query missing empty value", "/?a=", "/", false},
+		{"query key without value", "/?a", "/?a=", true},
+		{"query empty", "/?", "/", true},
+		{"fragment", "/#a", "/#b", false},
+		{"fragment encoding", "/#a b", "/#a%20b", true},
+		{"invalid URL", "http://[::1", "/", false},
+		{"invalid path", "/%zz", "/", false},
+		{"invalid query", "/?a=%zz", "/", false},
+		{"invalid query separator", "/?a=1;b=2", "/", false},
+	})
+}
+
+// ============================================================================
 // Error message tests
 // ============================================================================
 
@@ -322,6 +422,34 @@ func httpFailCases() iter.Seq[failCase] {
 	const badRequest = "failed to build test request, got error: "
 
 	return slices.Values([]failCase{
+		{
+			name:      "URLEq/bad-expected",
+			assertion: func(t T) bool { return URLEq(t, "/?a=%zz", "/") },
+			wantError: `Expected value ("/?a=%zz") is not a valid URL: invalid URL escape "%zz"`,
+		},
+		{
+			name:         "URLEq/bad-actual",
+			assertion:    func(t T) bool { return URLEq(t, "/", "http://[::1") },
+			wantContains: []string{`Actual value ("http://[::1") is not a valid URL: `},
+		},
+		{
+			name: "URLEq/all-parts",
+			assertion: func(t T) bool {
+				return URLEq(t, "http://u@Host/a%2Fb?x=1&y=2&same=0#f", "https://v@other/a/b?z=3&x=2&x=1&same=0#g")
+			},
+			wantError: `URLs are not equivalent:
+expected: "http://u@Host/a%2Fb?x=1&y=2&same=0#f"
+actual  : "https://v@other/a/b?z=3&x=2&x=1&same=0#g"
+
+scheme: expected "http", actual "https"
+user: expected "u", actual "v"
+host: expected "host", actual "other"
+path: expected "/a%2Fb", actual "/a/b"
+fragment: expected "f", actual "g"
+query "x": expected ["1"], actual ["2" "1"]
+query "y": expected ["2"], actual []
+query "z": expected [], actual ["3"]`,
+		},
 		{
 			name:         "HTTPBodyContains/bad-url",
 			assertion:    func(t T) bool { return HTTPBodyContains(t, httpHelloName, "GET", "http://[::1", nil, "") },

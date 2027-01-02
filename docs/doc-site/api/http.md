@@ -1,6 +1,6 @@
 ---
 title: "Http"
-description: "Asserting HTTP Response And Body"
+description: "Asserting HTTP Response And Body, Comparing URLs"
 weight: 9
 domains:
   - "http"
@@ -18,9 +18,11 @@ keywords:
   - "HTTPStatusCodef"
   - "HTTPSuccess"
   - "HTTPSuccessf"
+  - "URLEq"
+  - "URLEqf"
 ---
 
-Asserting HTTP Response And Body
+Asserting HTTP Response And Body, Comparing URLs
 
 ## Assertions
 
@@ -29,7 +31,7 @@ Asserting HTTP Response And Body
 
 _All links point to <https://pkg.go.dev/github.com/go-openapi/testify/v2>_
 
-This domain exposes 7 functionalities.
+This domain exposes 8 functionalities.
 
 ```tree
 - [HTTPBodyContains](#httpbodycontains) | angles-right
@@ -38,6 +40,7 @@ This domain exposes 7 functionalities.
 - [HTTPRedirect](#httpredirect) | angles-right
 - [HTTPStatusCode](#httpstatuscode) | angles-right
 - [HTTPSuccess](#httpsuccess) | angles-right
+- [URLEq](#urleq) | angles-right
 ```
 
 ### HTTPBodyContains{#httpbodycontains}
@@ -163,7 +166,7 @@ func httpBody(w http.ResponseWriter, r *http.Request) {
 |--|--|
 | [`assertions.HTTPBodyContains(t T, handler http.HandlerFunc, method string, url string, values url.Values, str any, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#HTTPBodyContains) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#HTTPBodyContains](https://github.com/go-openapi/testify/blob/master/internal/assertions/http.go#L153)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#HTTPBodyContains](https://github.com/go-openapi/testify/blob/master/internal/assertions/http.go#L155)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -291,7 +294,7 @@ func httpBody(w http.ResponseWriter, r *http.Request) {
 |--|--|
 | [`assertions.HTTPBodyNotContains(t T, handler http.HandlerFunc, method string, url string, values url.Values, str any, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#HTTPBodyNotContains) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#HTTPBodyNotContains](https://github.com/go-openapi/testify/blob/master/internal/assertions/http.go#L186)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#HTTPBodyNotContains](https://github.com/go-openapi/testify/blob/master/internal/assertions/http.go#L188)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -414,7 +417,7 @@ func httpError(w http.ResponseWriter, _ *http.Request) {
 |--|--|
 | [`assertions.HTTPError(t T, handler http.HandlerFunc, method string, url string, values url.Values, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#HTTPError) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#HTTPError](https://github.com/go-openapi/testify/blob/master/internal/assertions/http.go#L87)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#HTTPError](https://github.com/go-openapi/testify/blob/master/internal/assertions/http.go#L89)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -537,7 +540,7 @@ func httpRedirect(w http.ResponseWriter, _ *http.Request) {
 |--|--|
 | [`assertions.HTTPRedirect(t T, handler http.HandlerFunc, method string, url string, values url.Values, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#HTTPRedirect) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#HTTPRedirect](https://github.com/go-openapi/testify/blob/master/internal/assertions/http.go#L61)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#HTTPRedirect](https://github.com/go-openapi/testify/blob/master/internal/assertions/http.go#L63)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -660,7 +663,7 @@ func httpOK(w http.ResponseWriter, _ *http.Request) {
 |--|--|
 | [`assertions.HTTPStatusCode(t T, handler http.HandlerFunc, method string, url string, values url.Values, statuscode int, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#HTTPStatusCode) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#HTTPStatusCode](https://github.com/go-openapi/testify/blob/master/internal/assertions/http.go#L113)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#HTTPStatusCode](https://github.com/go-openapi/testify/blob/master/internal/assertions/http.go#L115)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -783,7 +786,130 @@ func httpOK(w http.ResponseWriter, _ *http.Request) {
 |--|--|
 | [`assertions.HTTPSuccess(t T, handler http.HandlerFunc, method string, url string, values url.Values, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#HTTPSuccess) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#HTTPSuccess](https://github.com/go-openapi/testify/blob/master/internal/assertions/http.go#L35)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#HTTPSuccess](https://github.com/go-openapi/testify/blob/master/internal/assertions/http.go#L37)
+{{% /tab %}}
+{{< /tabs >}}
+
+### URLEq{#urleq}
+URLEq asserts that two URLs are equivalent.
+
+URLEq compares the parts of each URL after decoding:
+
+  - path: segment by segment, so "a%20b" equals "a b" but "a%2Fb" differs from "a/b".
+    Dot segments and a trailing "/" are significant.
+  - query: the order of the keys is ignored, the order of the values of one key is not.
+  - host: the case is ignored. Default ports are significant.
+  - scheme, user and fragment must be equal. The case of the scheme is ignored.
+
+URLEq fails if either URL, or its query, cannot be parsed.
+
+To compare a *url.URL, pass the result of its String method.
+
+{{< details summary="Examples" >}}
+{{< tabs >}}
+{{% tab title="Usage" %}}
+```go
+	assertions.URLEq(t, "/pets/5?tag=a&verbose=true", req.URL.String())
+	success: "/pets/5?tag=a&verbose=true", "/pets/5?verbose=true&tag=a"
+	failure: "/pets/a%2Fb", "/pets/a/b"
+```
+{{< /tab >}}
+{{% tab title="Testable Examples (assert)" %}}
+{{% cards %}}
+{{% card %}}
+
+
+*[Copy and click to open Go Playground](https://go.dev/play/)*
+
+
+```go
+// real-world test would inject *testing.T from TestURLEq(t *testing.T)
+package main
+
+import (
+	"fmt"
+	"testing"
+
+	"github.com/go-openapi/testify/v2/assert"
+)
+
+func main() {
+	t := new(testing.T) // should come from testing, e.g. func TestURLEq(t *testing.T)
+	success := assert.URLEq(t, "/pets/5?tag=a&verbose=true", "/pets/5?verbose=true&tag=a")
+	fmt.Printf("success: %t\n", success)
+
+}
+
+```
+{{% /card %}}
+
+
+{{% /cards %}}
+{{< /tab >}}
+
+
+{{% tab title="Testable Examples (require)" %}}
+{{% cards %}}
+{{% card %}}
+
+
+*[Copy and click to open Go Playground](https://go.dev/play/)*
+
+
+```go
+// real-world test would inject *testing.T from TestURLEq(t *testing.T)
+package main
+
+import (
+	"fmt"
+	"testing"
+
+	"github.com/go-openapi/testify/v2/require"
+)
+
+func main() {
+	t := new(testing.T) // should come from testing, e.g. func TestURLEq(t *testing.T)
+	require.URLEq(t, "/pets/5?tag=a&verbose=true", "/pets/5?verbose=true&tag=a")
+	fmt.Println("passed")
+
+}
+
+```
+{{% /card %}}
+
+
+{{% /cards %}}
+{{< /tab >}}
+
+
+{{< /tabs >}}
+{{< /details >}}
+
+{{< tabs >}}
+  
+{{% tab title="assert" style="secondary" %}}
+| Signature | Usage |
+|--|--|
+| [`assert.URLEq(t T, expected string, actual string, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#URLEq) | package-level function |
+| [`assert.URLEqf(t T, expected string, actual string, msg string, args ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#URLEqf) | formatted variant |
+| [`assert.(*Assertions).URLEq(expected string, actual string) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Assertions.URLEq) | method variant |
+| [`assert.(*Assertions).URLEqf(expected string, actual string, msg string, args ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Assertions.URLEqf) | method formatted variant |
+{{% /tab %}}
+{{% tab title="require" style="secondary" %}}
+| Signature | Usage |
+|--|--|
+| [`require.URLEq(t T, expected string, actual string, msgAndArgs ...any)`](https://pkg.go.dev/github.com/go-openapi/testify/v2/require#URLEq) | package-level function |
+| [`require.URLEqf(t T, expected string, actual string, msg string, args ...any)`](https://pkg.go.dev/github.com/go-openapi/testify/v2/require#URLEqf) | formatted variant |
+| [`require.(*Assertions).URLEq(expected string, actual string)`](https://pkg.go.dev/github.com/go-openapi/testify/v2/require#Assertions.URLEq) | method variant |
+| [`require.(*Assertions).URLEqf(expected string, actual string, msg string, args ...any)`](https://pkg.go.dev/github.com/go-openapi/testify/v2/require#Assertions.URLEqf) | method formatted variant |
+{{% /tab %}}
+
+{{% tab title="internal" style="accent" icon="wrench" %}}
+| Signature | Usage |
+|--|--|
+| [`assertions.URLEq(t T, expected string, actual string, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#URLEq) | internal implementation |
+
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#URLEq](https://github.com/go-openapi/testify/blob/master/internal/assertions/http.go#L229)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -816,7 +942,7 @@ It returns the empty string if building a new request fails.
 |--|--|
 | [`assertions.HTTPBody(handler http.HandlerFunc, method string, url string, values url.Values) string`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#HTTPBody) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#HTTPBody](https://github.com/go-openapi/testify/blob/master/internal/assertions/http.go#L131)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#HTTPBody](https://github.com/go-openapi/testify/blob/master/internal/assertions/http.go#L133)
 {{% /tab %}}
 {{< /tabs >}}
 

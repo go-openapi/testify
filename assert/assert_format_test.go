@@ -3656,6 +3656,33 @@ func TestTrueTf(t *testing.T) {
 	})
 }
 
+func TestURLEqf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		result := URLEqf(mock, "/pets/5?tag=a&verbose=true", "/pets/5?verbose=true&tag=a", "test message")
+		if !result {
+			t.Error("URLEqf should return true on success")
+		}
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		result := URLEqf(mock, "/pets/a%2Fb", "/pets/a/b", "test message")
+		if result {
+			t.Error("URLEqf should return false on failure")
+		}
+		if !mock.failed {
+			t.Error("URLEqf should mark test as failed")
+		}
+	})
+}
+
 func TestWithinDurationf(t *testing.T) {
 	t.Parallel()
 
