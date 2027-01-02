@@ -17,13 +17,11 @@ timeline
     ⏳ v2.10.0 (Jan 2027) :
                     : minor behavior changes (async tests, yaml/v4, JSONEq)
                     : PanicsWithErrorIs
-    ⏳ v2.11.0 (Feb 2027) :
                     : URLEq
-                    : http request helpers (tentative)
-    ⏳ v2.12.0 (March 2027) :
+    ⏳ v2.11.0 (March 2027) :
                     : go1.27+ required
     section Q2 2027
-    ⏳ v2.13.0 (April 2027) : (tentative)
+    ⏳ v2.12.0 (April 2027) : (tentative)
                     : revive test suites
 {{< /mermaid >}}
 
