@@ -49,10 +49,14 @@ See also a quick [migration guide](./MIGRATION.md).
 | **Enhanced diff output** | [#1829] | Improved time.Time rendering, deterministic map ordering |
 | **Tunable diff context** | [#1878] | `assert.New(t, assert.WithHunkSize(n))` widens the unchanged context shown around each change |
 | **Alternative YAML library** | Design goal | `enable/go-yaml` replaces `enable/yaml`, and compares documents without decoding them |
+| **Values shown with `String()`** | [#1215] | `assert.New(t, assert.WithStringer(true))` uses `fmt.Stringer` in the messages of the Equal family |
+| **JSON options** | [#1969] | `WithJSONNumber` compares all the digits of numbers, `WithJSONDuplicateKeys` accepts or rejects repeated keys |
 | **YAML options** | Design goal | `WithYAML11`, `WithYAMLDuplicateKeys` and `WithYAMLMergeKeys` change how documents are read (requires `enable/go-yaml`) |
 
 [#1829]: https://github.com/stretchr/testify/issues/1829
 [#1878]: https://github.com/stretchr/testify/pull/1878
+[#1215]: https://github.com/stretchr/testify/issues/1215
+[#1969]: https://github.com/stretchr/testify/pull/1969
 
 #### Maintainability
 
@@ -247,6 +251,7 @@ See also a quick [migration guide](./MIGRATION.md).
 | `CollectT.FailNow` now per-tick | aligns with [stretchr/testify] semantics and [#1819] | `FailNow` aborts the current tick only; the poller retries on the next tick. This makes `require`-style assertions inside `EventuallyWith` behave naturally (was: cancel the whole assertion immediately) |
 | New `CollectT.Cancel` | implements [#1830] | Explicit escape hatch to abort the whole `EventuallyWith` assertion immediately, cancelling the polling context before exiting via `runtime.Goexit` |
 | Per-tick goroutine wrap | implements [#1819] | The condition function is evaluated in its own goroutine so that `runtime.Goexit` (including transitively via `require`) only aborts the current tick and not the surrounding poll loop |
+| `Never` and `Consistently` need a completed check | [#1654] | They fail when no check of the condition completes before the timeout (was: pass) |
 | Channels now bubble-owned | synctest opt-in | `conditionChan` and `doneChan` moved from `newConditionPoller` into `pollCondition` so that they are created inside a synctest bubble when the caller opts in. This is a correctness fix for synctest activation AND a general lifecycle cleanup (per-call, not per-struct). |
 
 **Impact**: This fix eliminates goroutine leaks that could occur when using `Eventually` or `Never` assertions. The new implementation uses a context-based approach that properly manages resources and provides a cleaner shutdown mechanism. Callers should **NOT** assume that the call to `Eventually` or `Never` exits before the condition is evaluated.
@@ -258,6 +263,7 @@ See also a quick [migration guide](./MIGRATION.md).
 [stretchr/testify]: https://github.com/stretchr/testify
 
 [#1611]: https://github.com/stretchr/testify/issues/1611
+[#1654]: https://github.com/stretchr/testify/issues/1654
 [#1819]: https://github.com/stretchr/testify/pull/1819
 [#1830]: https://github.com/stretchr/testify/pull/1830
 
@@ -417,7 +423,13 @@ See also a quick [migration guide](./MIGRATION.md).
 
 ### Panic
 
-**New functions**: None
+#### New Functions (1)
+
+| Function | Origin | Description |
+|----------|--------|-------------|
+| `PanicsWithErrorIs` | [#1353] | the function panics with an error that matches a target with `errors.Is` |
+
+[#1353]: https://github.com/stretchr/testify/pull/1353
 
 #### ⚠️ Behavior Changes
 
@@ -552,7 +564,10 @@ See [Examples](./EXAMPLES.md#goroutine-leak-detection) for usage patterns.
 
 **Architecture change**: YAML support is now opt-in via `import _ "github.com/go-openapi/testify/enable/yaml/v2"`
 
-**Behavior changes**: None
+**YAML library**: `enable/yaml` uses `go.yaml.in/yaml/v4` ([#2005]). It reads some valid documents that `yaml/v3` rejects, such as `[!!str]`,
+and rejects some invalid ones that `yaml/v3` accepts, such as `[a]#c`.
+
+[#2005]: https://github.com/stretchr/testify/pull/2005
 
 ## Other changes
 

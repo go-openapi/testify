@@ -95,6 +95,8 @@ func Condition(t T, comp func() bool, msgAndArgs ...any) {
 // it checks at every tick that every occurrence of the condition is satisfied, whereas
 // [Eventually] succeeds on the first occurrence of a successful condition.
 //
+// If the condition does not complete at least once before the timeout, [Consistently] fails.
+//
 // # Usage
 //
 //	assertions.Consistently(t, func() bool { return true }, time.Second, 10*time.Millisecond)
@@ -375,6 +377,9 @@ func EqualError(t T, err error, errString string, msgAndArgs ...any) {
 // fields are also equal.
 //
 // This is useful for comparing structs that have private fields that could potentially differ.
+//
+// Private fields are ignored at every level. Two values of a struct type without any public field,
+// such as [time.Time] or [math/big.Int], are always equal. Compare them separately, with [Equal] or [WithinDuration].
 //
 // Function equality cannot be determined and will always fail.
 //
@@ -1946,6 +1951,8 @@ func IsType(t T, expectedType any, object any, msgAndArgs ...any) {
 //
 // Expected and actual must be valid JSON.
 //
+// See [JSONEqBytes] for the comparison of numbers and repeated keys.
+//
 // For dynamic redaction of the input text via a callback, use [JSONEqT].
 //
 // # Usage
@@ -1972,6 +1979,13 @@ func JSONEq(t T, expected string, actual string, msgAndArgs ...any) {
 // JSONEqBytes asserts that two JSON slices of bytes are semantically equivalent.
 //
 // Expected and actual must be valid JSON.
+//
+// By default, documents are compared after [json.Unmarshal]:
+//
+//   - numbers are converted to float64, so 9007199254740992 equals 9007199254740993.
+//     Use [WithJSONNumber] to compare all their digits;
+//   - when a key is repeated in an object, the last value wins.
+//     Use [WithJSONDuplicateKeys] to reject such a document.
 //
 // # Usage
 //
@@ -2032,7 +2046,8 @@ func JSONEqOrdered(t T, expected string, actual string, msgAndArgs ...any) {
 //   - keys must be in the same order, at every level;
 //   - numbers are compared with all their digits: 9007199254740992 and 9007199254740993 are different,
 //     whereas 1, 1.0 and 1e0 are equal;
-//   - a key repeated in an object must be repeated in the other one, with the same values.
+//   - a key repeated in an object must be repeated in the other one, with the same values,
+//     unless [WithJSONDuplicateKeys] is set.
 //
 // White space is ignored. The failure message locates each difference with its path and lines.
 //
@@ -2094,6 +2109,8 @@ func JSONEqOrderedT[EDoc, ADoc RText](t T, expected EDoc, actual ADoc, msgAndArg
 //
 // Expected and actual must be valid JSON.
 //
+// See [JSONEqBytes] for the comparison of numbers and repeated keys.
+//
 // NOTE: passed values (expected, actual) may be wrapped as functions to redact the input text dynamically.
 //
 // # Usage
@@ -2123,6 +2140,8 @@ func JSONEqT[EDoc, ADoc RText](t T, expected EDoc, actual ADoc, msgAndArgs ...an
 //
 // It fails if the marshaling returns an error or if the expected JSON bytes differ semantically
 // from the expected ones.
+//
+// See [JSONEqBytes] for the comparison of numbers and repeated keys.
 //
 // NOTE: passed expected value may be wrapped as a function to redact the input text dynamically.
 //
@@ -2161,6 +2180,8 @@ func JSONMarshalAsT[EDoc RText](t T, expected EDoc, object any, msgAndArgs ...an
 //
 // Be careful not to wrap the expected object into an "any" interface if this is not what you expected:
 // the unmarshaling would take this type to unmarshal as a map[string]any.
+//
+// By default, a number decoded into an "any" is a float64. Use [WithJSONNumber] to get a [json.Number].
 //
 // NOTE: passed jazon value may be wrapped as a function to redact the input JSON dynamically.
 //
@@ -2531,6 +2552,8 @@ func NegativeT[SignedNumber SignedNumeric](t T, e SignedNumber, msgAndArgs ...an
 // It succeeds if the timeout is reached without the condition ever returning true.
 //
 // If the parent context is cancelled before the timeout, [Never] fails.
+//
+// If the condition does not complete at least once before the timeout, [Never] fails.
 //
 // # Usage
 //
@@ -3365,6 +3388,32 @@ func PanicsWithError(t T, errString string, f func(), msgAndArgs ...any) {
 		h.Helper()
 	}
 	if assertions.PanicsWithError(t, errString, f, msgAndArgs...) {
+		return
+	}
+
+	t.FailNow()
+}
+
+// PanicsWithErrorIs asserts that the code inside the specified function panics,
+// and that the recovered panic value is an error with target in its chain.
+//
+// This is a wrapper for [errors.Is]. Use [PanicsWithError] to compare the text of the error.
+//
+// # Usage
+//
+//	assertions.PanicsWithErrorIs(t, io.EOF, func(){ GoCrazy() })
+//
+// # Examples
+//
+//	success: ErrTest, func() { panic(fmt.Errorf("wrap: %w", ErrTest)) }
+//	failure: ErrTest, func() { panic(io.EOF) }
+//
+// Upon failure, the test [T] is marked as failed and stops execution.
+func PanicsWithErrorIs(t T, target error, f func(), msgAndArgs ...any) {
+	if h, ok := t.(H); ok {
+		h.Helper()
+	}
+	if assertions.PanicsWithErrorIs(t, target, f, msgAndArgs...) {
 		return
 	}
 
@@ -4253,6 +4302,8 @@ func YAMLUnmarshalAsT[Object any, ADoc RText](t T, expected Object, yamlDoc ADoc
 }
 
 // Zero asserts that i is the zero value for its type.
+//
+// It does not call the IsZero method of the value.
 //
 // # Usage
 //

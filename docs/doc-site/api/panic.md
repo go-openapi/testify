@@ -11,6 +11,8 @@ keywords:
   - "Panicsf"
   - "PanicsWithError"
   - "PanicsWithErrorf"
+  - "PanicsWithErrorIs"
+  - "PanicsWithErrorIsf"
   - "PanicsWithValue"
   - "PanicsWithValuef"
 ---
@@ -24,12 +26,13 @@ Asserting A Panic Behavior
 
 _All links point to <https://pkg.go.dev/github.com/go-openapi/testify/v2>_
 
-This domain exposes 4 functionalities.
+This domain exposes 5 functionalities.
 
 ```tree
 - [NotPanics](#notpanics) | angles-right
 - [Panics](#panics) | angles-right
 - [PanicsWithError](#panicswitherror) | angles-right
+- [PanicsWithErrorIs](#panicswitherroris) | angles-right
 - [PanicsWithValue](#panicswithvalue) | angles-right
 ```
 
@@ -142,7 +145,7 @@ func main() {
 |--|--|
 | [`assertions.NotPanics(t T, f func(), msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#NotPanics) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#NotPanics](https://github.com/go-openapi/testify/blob/master/internal/assertions/panic.go#L117)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#NotPanics](https://github.com/go-openapi/testify/blob/master/internal/assertions/panic.go#L162)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -257,7 +260,7 @@ func main() {
 |--|--|
 | [`assertions.Panics(t T, f func(), msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#Panics) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#Panics](https://github.com/go-openapi/testify/blob/master/internal/assertions/panic.go#L27)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#Panics](https://github.com/go-openapi/testify/blob/master/internal/assertions/panic.go#L28)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -374,7 +377,126 @@ func main() {
 |--|--|
 | [`assertions.PanicsWithError(t T, errString string, f func(), msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#PanicsWithError) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#PanicsWithError](https://github.com/go-openapi/testify/blob/master/internal/assertions/panic.go#L83)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#PanicsWithError](https://github.com/go-openapi/testify/blob/master/internal/assertions/panic.go#L84)
+{{% /tab %}}
+{{< /tabs >}}
+
+### PanicsWithErrorIs{#panicswitherroris}
+PanicsWithErrorIs asserts that the code inside the specified function panics,
+and that the recovered panic value is an error with target in its chain.
+
+This is a wrapper for [errors.Is](https://pkg.go.dev/errors#Is). Use [PanicsWithError](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#PanicsWithError) to compare the text of the error.
+
+{{< details summary="Examples" >}}
+{{< tabs >}}
+{{% tab title="Usage" %}}
+```go
+	assertions.PanicsWithErrorIs(t, io.EOF, func(){ GoCrazy() })
+	success: ErrTest, func() { panic(fmt.Errorf("wrap: %w", ErrTest)) }
+	failure: ErrTest, func() { panic(io.EOF) }
+```
+{{< /tab >}}
+{{% tab title="Testable Examples (assert)" %}}
+{{% cards %}}
+{{% card %}}
+
+
+*[Copy and click to open Go Playground](https://go.dev/play/)*
+
+
+```go
+// real-world test would inject *testing.T from TestPanicsWithErrorIs(t *testing.T)
+package main
+
+import (
+	"fmt"
+	"testing"
+
+	"github.com/go-openapi/testify/v2/assert"
+)
+
+func main() {
+	t := new(testing.T) // should come from testing, e.g. func TestPanicsWithErrorIs(t *testing.T)
+	success := assert.PanicsWithErrorIs(t, assert.ErrTest, func() {
+		panic(fmt.Errorf("wrap: %w", assert.ErrTest))
+	})
+	fmt.Printf("success: %t\n", success)
+
+}
+
+```
+{{% /card %}}
+
+
+{{% /cards %}}
+{{< /tab >}}
+
+
+{{% tab title="Testable Examples (require)" %}}
+{{% cards %}}
+{{% card %}}
+
+
+*[Copy and click to open Go Playground](https://go.dev/play/)*
+
+
+```go
+// real-world test would inject *testing.T from TestPanicsWithErrorIs(t *testing.T)
+package main
+
+import (
+	"fmt"
+	"testing"
+
+	"github.com/go-openapi/testify/v2/assert"
+	"github.com/go-openapi/testify/v2/require"
+)
+
+func main() {
+	t := new(testing.T) // should come from testing, e.g. func TestPanicsWithErrorIs(t *testing.T)
+	require.PanicsWithErrorIs(t, require.ErrTest, func() {
+		panic(fmt.Errorf("wrap: %w", assert.ErrTest))
+	})
+	fmt.Println("passed")
+
+}
+
+```
+{{% /card %}}
+
+
+{{% /cards %}}
+{{< /tab >}}
+
+
+{{< /tabs >}}
+{{< /details >}}
+
+{{< tabs >}}
+  
+{{% tab title="assert" style="secondary" %}}
+| Signature | Usage |
+|--|--|
+| [`assert.PanicsWithErrorIs(t T, target error, f func(), msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#PanicsWithErrorIs) | package-level function |
+| [`assert.PanicsWithErrorIsf(t T, target error, f func(), msg string, args ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#PanicsWithErrorIsf) | formatted variant |
+| [`assert.(*Assertions).PanicsWithErrorIs(target error, f func()) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Assertions.PanicsWithErrorIs) | method variant |
+| [`assert.(*Assertions).PanicsWithErrorIsf(target error, f func(), msg string, args ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Assertions.PanicsWithErrorIsf) | method formatted variant |
+{{% /tab %}}
+{{% tab title="require" style="secondary" %}}
+| Signature | Usage |
+|--|--|
+| [`require.PanicsWithErrorIs(t T, target error, f func(), msgAndArgs ...any)`](https://pkg.go.dev/github.com/go-openapi/testify/v2/require#PanicsWithErrorIs) | package-level function |
+| [`require.PanicsWithErrorIsf(t T, target error, f func(), msg string, args ...any)`](https://pkg.go.dev/github.com/go-openapi/testify/v2/require#PanicsWithErrorIsf) | formatted variant |
+| [`require.(*Assertions).PanicsWithErrorIs(target error, f func())`](https://pkg.go.dev/github.com/go-openapi/testify/v2/require#Assertions.PanicsWithErrorIs) | method variant |
+| [`require.(*Assertions).PanicsWithErrorIsf(target error, f func(), msg string, args ...any)`](https://pkg.go.dev/github.com/go-openapi/testify/v2/require#Assertions.PanicsWithErrorIsf) | method formatted variant |
+{{% /tab %}}
+
+{{% tab title="internal" style="accent" icon="wrench" %}}
+| Signature | Usage |
+|--|--|
+| [`assertions.PanicsWithErrorIs(t T, target error, f func(), msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#PanicsWithErrorIs) | internal implementation |
+
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#PanicsWithErrorIs](https://github.com/go-openapi/testify/blob/master/internal/assertions/panic.go#L121)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -493,7 +615,7 @@ func main() {
 |--|--|
 | [`assertions.PanicsWithValue(t T, expected any, f func(), msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#PanicsWithValue) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#PanicsWithValue](https://github.com/go-openapi/testify/blob/master/internal/assertions/panic.go#L55)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#PanicsWithValue](https://github.com/go-openapi/testify/blob/master/internal/assertions/panic.go#L56)
 {{% /tab %}}
 {{< /tabs >}}
 

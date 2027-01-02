@@ -43,14 +43,14 @@ Each domain contains assertions regrouped by their use case (e.g. http, json, er
 - [Json](./json.md) - Asserting JSON Documents (8)
 - [Number](./number.md) - Asserting Numbers (9)
 - [Ordering](./ordering.md) - Asserting How Collections Are Ordered (10)
-- [Panic](./panic.md) - Asserting A Panic Behavior (4)
+- [Panic](./panic.md) - Asserting A Panic Behavior (5)
 - [Safety](./safety.md) - Checks Against Leaked Resources (Goroutines, File Descriptors) (2)
 - [String](./string.md) - Asserting Strings (4)
 - [Testing](./testing.md) - Mimics Methods From The Testing Standard Library (2)
 - [Time](./time.md) - Asserting Times And Durations (2)
 - [Type](./type.md) - Asserting Types Rather Than Values (10)
 - [Yaml](./yaml.md) - Asserting Yaml Documents (8)
-- [Common](./common.md) - Other Uncategorized Helpers (7)
+- [Common](./common.md) - Other Uncategorized Helpers (10)
 
 ---
 

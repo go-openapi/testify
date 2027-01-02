@@ -1155,6 +1155,16 @@ func PanicsWithErrorf(t T, errString string, f func(), msg string, args ...any) 
 	return assertions.PanicsWithError(t, errString, f, forwardArgs(msg, args)...)
 }
 
+// PanicsWithErrorIsf is the same as [PanicsWithErrorIs], but it accepts a format string to format arguments like [fmt.Printf].
+//
+// Upon failure, the test [T] is marked as failed and continues execution.
+func PanicsWithErrorIsf(t T, target error, f func(), msg string, args ...any) bool {
+	if h, ok := t.(H); ok {
+		h.Helper()
+	}
+	return assertions.PanicsWithErrorIs(t, target, f, forwardArgs(msg, args)...)
+}
+
 // PanicsWithValuef is the same as [PanicsWithValue], but it accepts a format string to format arguments like [fmt.Printf].
 //
 // Upon failure, the test [T] is marked as failed and continues execution.

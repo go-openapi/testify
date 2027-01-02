@@ -81,6 +81,10 @@ type (
 	//
 	// [WithHunkSize] modifies the context-width ("hunk") of the diff reported on the family of Equal assertions.
 	//
+	// [WithStringer] shows the result of the String method in the failure messages of the family of Equal assertions.
+	//
+	// [WithJSONNumber] and [WithJSONDuplicateKeys] modify how JSON assertions read documents.
+	//
 	// [WithYAML11], [WithYAMLDuplicateKeys] and [WithYAMLMergeKeys] modify how YAML assertions read documents.
 	Option = assertions.Option
 

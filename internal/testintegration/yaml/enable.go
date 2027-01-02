@@ -4,7 +4,7 @@
 package yaml
 
 import (
-	yaml "go.yaml.in/yaml/v3"
+	yaml "go.yaml.in/yaml/v4"
 
 	yamlstub "github.com/go-openapi/testify/v2/enable/stubs/yaml"
 )

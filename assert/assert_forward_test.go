@@ -2170,6 +2170,35 @@ func TestAssertionsPanicsWithError(t *testing.T) {
 	})
 }
 
+func TestAssertionsPanicsWithErrorIs(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.PanicsWithErrorIs(ErrTest, func() { panic(fmt.Errorf("wrap: %w", ErrTest)) })
+		if !result {
+			t.Error("Assertions.PanicsWithErrorIs should return true on success")
+		}
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.PanicsWithErrorIs(ErrTest, func() { panic(io.EOF) })
+		if result {
+			t.Error("Assertions.PanicsWithErrorIs should return false on failure")
+		}
+		if !mock.failed {
+			t.Error("Assertions.PanicsWithErrorIs should mark test as failed")
+		}
+	})
+}
+
 func TestAssertionsPanicsWithValue(t *testing.T) {
 	t.Parallel()
 
@@ -4661,6 +4690,35 @@ func TestAssertionsPanicsWithErrorf(t *testing.T) {
 		}
 		if !mock.failed {
 			t.Error("Assertions.PanicsWithErrorf should mark test as failed")
+		}
+	})
+}
+
+func TestAssertionsPanicsWithErrorIsf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.PanicsWithErrorIsf(ErrTest, func() { panic(fmt.Errorf("wrap: %w", ErrTest)) }, "test message")
+		if !result {
+			t.Error("Assertions.PanicsWithErrorIsf should return true on success")
+		}
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockT)
+		a := New(mock)
+		result := a.PanicsWithErrorIsf(ErrTest, func() { panic(io.EOF) }, "test message")
+		if result {
+			t.Error("Assertions.PanicsWithErrorIsf should return false on failure")
+		}
+		if !mock.failed {
+			t.Error("Assertions.PanicsWithErrorIsf should mark test as failed")
 		}
 	})
 }

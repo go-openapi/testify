@@ -166,6 +166,8 @@ func IsNotOfTypeT[EType any](t T, object any, msgAndArgs ...any) bool {
 
 // Zero asserts that i is the zero value for its type.
 //
+// It does not call the IsZero method of the value.
+//
 // # Usage
 //
 //	assertions.Zero(t, obj)

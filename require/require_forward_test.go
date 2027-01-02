@@ -1874,6 +1874,31 @@ func TestAssertionsPanicsWithError(t *testing.T) {
 	})
 }
 
+func TestAssertionsPanicsWithErrorIs(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		a := New(mock)
+		a.PanicsWithErrorIs(ErrTest, func() { panic(fmt.Errorf("wrap: %w", ErrTest)) })
+		// require functions don't return a value
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		a := New(mock)
+		a.PanicsWithErrorIs(ErrTest, func() { panic(io.EOF) })
+		// require functions don't return a value
+		if !mock.failed {
+			t.Error("Assertions.PanicsWithErrorIs should call FailNow()")
+		}
+	})
+}
+
 func TestAssertionsPanicsWithValue(t *testing.T) {
 	t.Parallel()
 
@@ -4021,6 +4046,31 @@ func TestAssertionsPanicsWithErrorf(t *testing.T) {
 		// require functions don't return a value
 		if !mock.failed {
 			t.Error("Assertions.PanicsWithErrorf should call FailNow()")
+		}
+	})
+}
+
+func TestAssertionsPanicsWithErrorIsf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		a := New(mock)
+		a.PanicsWithErrorIsf(ErrTest, func() { panic(fmt.Errorf("wrap: %w", ErrTest)) }, "test message")
+		// require functions don't return a value
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		a := New(mock)
+		a.PanicsWithErrorIsf(ErrTest, func() { panic(io.EOF) }, "test message")
+		// require functions don't return a value
+		if !mock.failed {
+			t.Error("Assertions.PanicsWithErrorIsf should call FailNow()")
 		}
 	})
 }

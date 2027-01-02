@@ -124,6 +124,8 @@ func Eventually[C Conditioner](t T, condition C, timeout time.Duration, tick tim
 //
 // If the parent context is cancelled before the timeout, [Never] fails.
 //
+// If the condition does not complete at least once before the timeout, [Never] fails.
+//
 // # Usage
 //
 //	assertions.Never(t, func() bool { return false }, time.Second, 10*time.Millisecond)
@@ -179,6 +181,8 @@ func Never[C NeverConditioner](t T, condition C, timeout time.Duration, tick tim
 // [Consistently] ("always") imposes a stronger constraint than [Eventually] ("at least once"):
 // it checks at every tick that every occurrence of the condition is satisfied, whereas
 // [Eventually] succeeds on the first occurrence of a successful condition.
+//
+// If the condition does not complete at least once before the timeout, [Consistently] fails.
 //
 // # Usage
 //
@@ -556,6 +560,7 @@ type conditionPoller struct {
 	ticker        *time.Ticker
 	failure       string      // failure message, set by pollCondition when it returns false
 	interrupted   atomic.Bool // the parent context was cancelled before the timeout (Never and Consistently)
+	checked       atomic.Bool // the condition completed at least once before the timeout
 	conditionChan chan func(context.Context) error
 	doneChan      chan struct{}
 }
@@ -751,6 +756,10 @@ func (p *conditionPoller) check(ctx context.Context, fn func(context.Context) er
 	})
 	wg.Wait()
 
+	if ctx.Err() == nil {
+		p.checked.Store(true)
+	}
+
 	if settled {
 		close(p.doneChan)
 	}
@@ -778,8 +787,11 @@ func (p *conditionPoller) determineOutcome(parentCtx, ctx context.Context) bool 
 			// For Never: the condition became true before the timeout.
 			p.failure = p.failMessage
 			return false
+		case !p.checked.Load():
+			p.failure = "condition never completed before the timeout"
+			return false
 		default:
-			// Either the timeout was reached, or the condition became true after the timeout.
+			// Either the timeout was reached, or a later check failed after the timeout.
 			return true
 		}
 	}

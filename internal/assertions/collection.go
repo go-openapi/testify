@@ -563,7 +563,9 @@ func ElementsMatch(t T, listA, listB any, msgAndArgs ...any) (ok bool) {
 		return true
 	}
 
-	return Fail(t, formatListDiff(listA, listB, extraA, extraB), msgAndArgs...)
+	_, o := splitArgs(msgAndArgs)
+
+	return Fail(t, formatListDiff(listA, listB, extraA, extraB, o), msgAndArgs...)
 }
 
 // NotElementsMatch asserts that the specified listA(array, slice...) is NOT equal to specified
@@ -636,7 +638,9 @@ func ElementsMatchT[E comparable](t T, listA, listB []E, msgAndArgs ...any) bool
 		return true
 	}
 
-	return Fail(t, formatListDiff(listA, listB, extraA, extraB), msgAndArgs...)
+	_, o := splitArgs(msgAndArgs)
+
+	return Fail(t, formatListDiff(listA, listB, extraA, extraB, o), msgAndArgs...)
 }
 
 // NotElementsMatchT asserts that the specified listA(array, slice...) is NOT equal to specified
@@ -1019,7 +1023,7 @@ func diffListsT[E comparable](listA, listB []E) (extraA, extraB []any) {
 	return extraA, extraB
 }
 
-func formatListDiff(listA, listB any, extraA, extraB []any) string {
+func formatListDiff(listA, listB any, extraA, extraB []any, o options) string {
 	var msg bytes.Buffer
 
 	msg.WriteString("elements differ")
@@ -1031,12 +1035,31 @@ func formatListDiff(listA, listB any, extraA, extraB []any) string {
 		msg.WriteString("\n\nextra elements in list B:\n")
 		msg.WriteString(dumper(extraB))
 	}
+	if len(extraA) == 1 && len(extraB) == 1 {
+		msg.WriteString(elementDiff(extraA[0], extraB[0], o))
+	}
 	msg.WriteString("\n\nlistA:\n")
 	msg.WriteString(dumper(listA))
 	msg.WriteString("\n\nlistB:\n")
 	msg.WriteString(dumper(listB))
 
 	return msg.String()
+}
+
+// elementDiff returns a diff of two structs, maps, slices or arrays of the same type, or of pointers to them.
+//
+// Otherwise, it returns an empty string: the message already shows the two values.
+func elementDiff(a, b any, o options) string {
+	if isNil(a) || isNil(b) || reflect.TypeOf(a) != reflect.TypeOf(b) {
+		return ""
+	}
+
+	switch _, kind := typeAndKind(a); kind {
+	case reflect.Struct, reflect.Map, reflect.Slice, reflect.Array:
+		return diff(a, b, o)
+	default:
+		return ""
+	}
 }
 
 // getLen tries to get the length of an object.

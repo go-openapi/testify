@@ -116,7 +116,7 @@ The feature module is a separate Go module with its own `go.mod`:
 // enable/yaml/go.mod
 module github.com/go-openapi/testify/enable/yaml/v2
 
-require go.yaml.in/yaml/v3 v3.0.4
+require go.yaml.in/yaml/v4 v4.0.0
 ```
 
 Its `init()` wires in the real implementation:
@@ -125,8 +125,11 @@ Its `init()` wires in the real implementation:
 // enable/yaml/enable_yaml.go
 
 func init() {
-    yamlstub.EnableYAMLWithUnmarshal(yaml.Unmarshal)
-    yamlstub.EnableYAMLWithMarshal(yaml.Marshal)
+    yamlstub.EnableYAMLWithLibrary(yamlstub.Library{
+        CheckSettings: checkSettings,
+        Unmarshal:     unmarshal,
+        Marshal:       yaml.Marshal,
+    })
 }
 ```
 
@@ -259,7 +262,7 @@ A simpler two-layer design (feature module calls internal directly) would work, 
 
 Each `enable/` feature is its own Go module (own `go.mod`). This means:
 
-- `go mod tidy` in the main module never pulls in `go.yaml.in/yaml/v3` or `golang.org/x/term`
+- `go mod tidy` in the main module never pulls in `go.yaml.in/yaml/v4` or `golang.org/x/term`
 - Users who `go get github.com/go-openapi/testify/v2` get zero transitive dependencies
 - Feature dependencies are resolved only when the feature module is imported
 
@@ -379,7 +382,7 @@ See `internal/testintegration/README.md` for details on running these tests.
 {{< mermaid align="center" zoom="true" >}}
 graph LR
     main["github.com/go-openapi/testify/v2<br/><b>main module</b><br/><i>zero dependencies</i>"]
-    yaml_mod["enable/yaml/v2<br/><i>go.yaml.in/yaml/v3</i>"]
+    yaml_mod["enable/yaml/v2<br/><i>go.yaml.in/yaml/v4</i>"]
     goyaml_mod["enable/go-yaml/v2<br/><i>github.com/go-openapi/go-yaml</i>"]
     colors_mod["enable/colors/v2<br/><i>golang.org/x/term</i>"]
     testint["internal/testintegration/v2<br/><i>yaml + colors + rapid</i>"]

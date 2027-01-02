@@ -373,7 +373,8 @@ func TestASyncDualPath_PollUntilTimeoutBehavior(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			t.Parallel()
 			runDualPath(t, "succeed with constant good value", dualPollCaseConstantGood(c))
-			runDualPath(t, "succeed on timeout with slow bad value", dualPollCaseSlowBad(c))
+			runDualPath(t, "fail when no check completes before the timeout", dualPollCaseNoCheckInTime(c))
+			runDualPath(t, "succeed when a later check completes after the timeout", dualPollCaseSlowSecondCheck(c))
 			runDualPath(t, "fail when condition flips on second call", dualPollCaseFlipOnSecond(c))
 			runDualPath(t, "fail before first tick with constant bad value", dualPollCaseBadBeforeFirstTick(c))
 			runDualPath(t, "fail when parent context is cancelled", dualPollCaseParentCancelled(c))
@@ -394,16 +395,37 @@ func dualPollCaseConstantGood(c pollUntilTimeoutCase) func(*testing.T) {
 	}
 }
 
-func dualPollCaseSlowBad(c pollUntilTimeoutCase) func(*testing.T) {
+func dualPollCaseNoCheckInTime(c pollUntilTimeoutCase) func(*testing.T) {
+	return func(t *testing.T) {
+		for _, value := range []bool{c.goodValue, !c.goodValue} {
+			mock := new(errorsCapturingT)
+			cond := func() bool {
+				time.Sleep(2 * testTick)
+
+				return value // returned after the timeout: it proves nothing, whatever the value
+			}
+			if c.assertion(mock, cond, testTick, 1*time.Millisecond) {
+				t.Errorf("expected %s to return false when the condition returns %t after the timeout", c.name, value)
+			}
+			expectSingleError(t, mock, "condition never completed before the timeout")
+		}
+	}
+}
+
+func dualPollCaseSlowSecondCheck(c pollUntilTimeoutCase) func(*testing.T) {
 	return func(t *testing.T) {
 		mock := new(errorsCapturingT)
-		badValue := !c.goodValue
+		var calls int
 		cond := func() bool {
-			time.Sleep(2 * testTick)
+			calls++
+			if calls == 1 {
+				return c.goodValue
+			}
+			time.Sleep(2 * testTimeout)
 
-			return badValue // returns bad value, but only after timeout
+			return !c.goodValue // returns bad value, but only after timeout
 		}
-		if !c.assertion(mock, cond, testTick, 1*time.Millisecond) {
+		if !c.assertion(mock, cond, testTimeout, testTick) {
 			t.Errorf("expected %s to return true on timeout", c.name)
 		}
 	}

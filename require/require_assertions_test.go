@@ -2612,6 +2612,29 @@ func TestPanicsWithError(t *testing.T) {
 	})
 }
 
+func TestPanicsWithErrorIs(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		PanicsWithErrorIs(mock, ErrTest, func() { panic(fmt.Errorf("wrap: %w", ErrTest)) })
+		// require functions don't return a value
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		PanicsWithErrorIs(mock, ErrTest, func() { panic(io.EOF) })
+		// require functions don't return a value
+		if !mock.failed {
+			t.Error("PanicsWithErrorIs should call FailNow()")
+		}
+	})
+}
+
 func TestPanicsWithValue(t *testing.T) {
 	t.Parallel()
 

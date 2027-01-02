@@ -5,6 +5,7 @@ package assertions
 
 import (
 	"errors"
+	"fmt"
 	"io"
 	"iter"
 	"slices"
@@ -163,6 +164,19 @@ func TestPanicsWithError(t *testing.T) {
 	shouldPassOrFail(t, mock, succeeded, true)
 }
 
+func TestPanicsWithErrorIs(t *testing.T) {
+	t.Parallel()
+
+	for c := range panicsWithErrorIsCases() {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+
+			mock := new(mockT)
+			shouldPassOrFail(t, mock, PanicsWithErrorIs(mock, c.target, c.f), c.result)
+		})
+	}
+}
+
 func TestPanicNotPanics(t *testing.T) {
 	t.Parallel()
 	mock := new(mockT)
@@ -196,6 +210,7 @@ func TestPanicsWithErrorMessages(t *testing.T) {
 	t.Parallel()
 
 	runFailCases(t, panicsWithErrorFailCases())
+	runFailCases(t, panicsWithErrorIsFailCases())
 
 	t.Run("string-panic-has-no-error-message-label", func(t *testing.T) {
 		t.Parallel()
@@ -247,6 +262,51 @@ func panicsWithErrorFailCases() iter.Seq[failCase] {
 				})
 			},
 			wantContains: []string{"Panic value:", "actual panic msg"},
+		},
+	})
+}
+
+type panicsWithErrorIsCase struct {
+	name   string
+	target error
+	f      func()
+	result bool
+}
+
+func panicsWithErrorIsCases() iter.Seq[panicsWithErrorIsCase] {
+	return slices.Values([]panicsWithErrorIsCase{
+		{"same error", io.EOF, func() { panic(io.EOF) }, true},
+		{"wrapped error", io.EOF, func() { panic(fmt.Errorf("wrap: %w", io.EOF)) }, true},
+		{"joined error", io.EOF, func() { panic(errors.Join(ErrTest, io.EOF)) }, true},
+		{"other error with the same text", io.EOF, func() { panic(errors.New(io.EOF.Error())) }, false},
+		{"not an error", io.EOF, func() { panic(io.EOF.Error()) }, false},
+		{"panic with nil", io.EOF, func() { panic(nil) }, false},
+		{"no panic", io.EOF, func() {}, false},
+		{"nil target", nil, func() { panic(io.EOF) }, false},
+		{"nil target, no panic", nil, func() {}, false},
+	})
+}
+
+func panicsWithErrorIsFailCases() iter.Seq[failCase] {
+	return slices.Values([]failCase{
+		{
+			name:         "PanicsWithErrorIs/no-panic",
+			assertion:    func(t T) bool { return PanicsWithErrorIs(t, io.EOF, func() {}) },
+			wantContains: []string{"func should panic", "Panic value:"},
+		},
+		{
+			name: "PanicsWithErrorIs/other-error",
+			assertion: func(t T) bool {
+				return PanicsWithErrorIs(t, io.EOF, func() { panic(fmt.Errorf("wrap: %w", ErrTest)) })
+			},
+			wantContains: []string{
+				`func should panic with target error in chain:	"EOF"`, "Error chain:", `"wrap: ` + ErrTest.Error() + `"`, "Panic stack:",
+			},
+		},
+		{
+			name:         "PanicsWithErrorIs/not-an-error",
+			assertion:    func(t T) bool { return PanicsWithErrorIs(t, io.EOF, func() { panic("EOF") }) },
+			wantContains: []string{`Panic value:	"EOF"`},
 		},
 	})
 }

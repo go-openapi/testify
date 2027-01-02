@@ -579,9 +579,44 @@ functions: `assert.Equal(t, expected, actual)` always uses a hunk size of 1. Bui
 wider diff.
 {{% /callout %}}
 
+### Showing Values With Their String Method
+
+Pass `WithStringer` to show values with their `String` method in the failures of `Equal`, `EqualT`, `EqualValues` and
+`Exactly`:
+
+```go
+a := assert.New(t, assert.WithStringer(true))
+a.Equal(netip.MustParseAddr("10.0.0.1"), addr) // expected: 10.0.0.1
+```
+
+Both values must implement `fmt.Stringer`. The comparison and the diff do not change. When both methods return the same
+text, the message shows the Go representation of the values, as it does by default.
+
+### JSON Options
+
+`JSONEq` decodes both documents with `encoding/json`, which rounds numbers to `float64` and keeps the last value of a
+repeated key. Two options change this:
+
+| Option | Without it | Effect |
+|--------|------------|--------|
+| `WithJSONNumber(true)` | `9007199254740992` equals `9007199254740993` | compares all the digits of numbers; `1`, `1.0` and `1e0` are still equal |
+| `WithJSONDuplicateKeys(false)` | `{"a": 1, "a": 2}` equals `{"a": 2}` | the assertion fails on a document with a repeated key |
+
+```go
+a := assert.New(t, assert.WithJSONNumber(true), assert.WithJSONDuplicateKeys(false))
+a.JSONEq(expected, actual)
+```
+
+They also apply to `JSONEqBytes`, `JSONEqT`, `JSONMarshalAsT` and `JSONUnmarshalAsT`. The last three are generic:
+they are methods, and accept options, from go1.27 on. With `WithJSONNumber(true)`, `JSONUnmarshalAsT` decodes a number
+into an `any` as a `json.Number`.
+
+`JSONEqOrdered` always compares all the digits. It also compares all the values of a repeated key, unless you pass
+`WithJSONDuplicateKeys`: with `true` the last value wins, with `false` the assertion fails.
+
 ### Using go-openapi/go-yaml
 
-`enable/yaml/v2` uses `go.yaml.in/yaml/v3`. To run the YAML assertions with
+`enable/yaml/v2` uses `go.yaml.in/yaml/v4`. To run the YAML assertions with
 [go-openapi/go-yaml](https://github.com/go-openapi/go-yaml), import `enable/go-yaml/v2` instead:
 
 ```go
@@ -633,14 +668,15 @@ A flag or an environment variable sets the default for all the tests, including 
 They are off by default. An option takes precedence over a flag, and a flag over the environment.
 A `%YAML` directive in a document always sets its version.
 
-With `enable/yaml/v2`, an assertion fails if you pass one of these options.
+With `enable/yaml/v2`, only `WithYAMLDuplicateKeys`, its flag and its environment variable are available.
+An assertion fails if you pass one of the two other options.
 
 ```sh
 go test -testify.yaml.v11 ./mypackage
 TESTIFY_YAML_V11=true go test ./...
 ```
 
-A test binary rejects these flags if it does not import `enable/go-yaml/v2`.
+A test binary rejects these flags if it does not import the package that declares them.
 Use the environment variables to run `go test ./...` when only some packages import it.
 
 Some documents decode differently with the two libraries:
@@ -661,7 +697,7 @@ expect `uint64(1)`, not `1`.
 
 ### Using a Custom YAML Unmarshaler
 
-By default, testify uses `gopkg.in/yaml.v3` for YAML assertions (e.g. `YAMLEq`) when you import the standard
+By default, testify uses `go.yaml.in/yaml/v4` for YAML assertions (e.g. `YAMLEq`) when you import the standard
 `enable/yaml/v2` package.
 
 However, you can register a custom YAML unmarshaler to use alternative libraries like
@@ -674,7 +710,7 @@ The YAML support in testify works through a registration mechanism:
 
 1. `internal/assertions/yaml.go` calls `yaml.Unmarshal()` - an abstraction layer
 2. The abstraction layer panics if no unmarshaler is registered
-3. The `enable/yaml/v2` package registers `gopkg.in/yaml.v3` via `init()` when imported (e.g. on blank import)
+3. The `enable/yaml/v2` package registers `go.yaml.in/yaml/v4` via `init()` when imported (e.g. on blank import)
 4. You can register a custom unmarshaler using `enable/stubs/yaml.EnableYAMLWithUnmarshal()`
 5. To support `YAMLEqOrdered` and the YAML options, register a `Library` with `enable/stubs/yaml.EnableYAMLWithLibrary()`
 
@@ -727,10 +763,9 @@ age: 30
 
 Different YAML libraries offer different trade-offs:
 
-**`gopkg.in/yaml.v3` (default):**
-- De facto standard library for Go YAML
-- Widely used and well-tested
-- Complete YAML 1.2 support
+**`go.yaml.in/yaml/v4` (default):**
+- Successor of `gopkg.in/yaml.v3`, maintained by the YAML organization
+- Reads most of YAML 1.2, and keeps some YAML 1.1 features: merge keys, dates, `017` as an octal number
 
 **`github.com/goccy/go-yaml`:**
 - Better performance (up to 2-3x faster)
@@ -790,6 +825,7 @@ This pattern allows you to add logging, validation, or transformation logic arou
 
 - [Examples](./EXAMPLES.md) - Practical code examples for common testing scenarios
 - [Tutorial](./TUTORIAL.md) - Comprehensive guide to writing great tests with testify patterns
+- [Choosing an Equality Assertion](./EQUALITY.md) - How `Equal`, `EqualValues`, `Exactly` and `Same` differ
 - [Generics Guide](./GENERICS.md) - Type-safe assertions with compile-time checking
 - [Migration Guide](./MIGRATION.md) - Migrating from stretchr/testify v1
 - [API Reference](../api/_index.md) - Complete assertion catalog organized by domain

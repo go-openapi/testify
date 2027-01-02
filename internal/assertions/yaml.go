@@ -316,15 +316,14 @@ func yamlSettings(t T, msgAndArgs []any) (yaml.Settings, bool) {
 	}
 
 	_, o := splitArgs(msgAndArgs)
-	if o.yaml.IsZero() || !yaml.Enabled() || yaml.CanParse() {
-		return o.yaml, true
+	if err := yaml.CheckSettings(o.yaml); err != nil {
+		return o.yaml, Fail(t,
+			fmt.Sprintf("%v.\nImport github.com/go-openapi/testify/enable/go-yaml/v2 to use them.", err),
+			msgAndArgs...,
+		)
 	}
 
-	return o.yaml, Fail(t,
-		"WithYAML11, WithYAMLDuplicateKeys and WithYAMLMergeKeys are not supported by the enabled YAML library.\n"+
-			"Import github.com/go-openapi/testify/enable/go-yaml/v2 to use these options.",
-		msgAndArgs...,
-	)
+	return o.yaml, true
 }
 
 // yamlEqNodes compares documents as trees. With [doctree.IgnoreOrder], it compares the first documents only.

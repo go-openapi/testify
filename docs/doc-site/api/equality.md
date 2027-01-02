@@ -318,6 +318,9 @@ fields are also equal.
 
 This is useful for comparing structs that have private fields that could potentially differ.
 
+Private fields are ignored at every level. Two values of a struct type without any public field,
+such as [time.Time](https://pkg.go.dev/time#Time) or [math/big.Int], are always equal. Compare them separately, with [Equal](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#Equal) or [WithinDuration](https://pkg.go.dev/github.com/go-openapi/testify/v2/assert#WithinDuration).
+
 Function equality cannot be determined and will always fail.
 
 {{< details summary="Examples" >}}
@@ -439,7 +442,7 @@ type dummyStruct struct {
 |--|--|
 | [`assertions.EqualExportedValues(t T, expected any, actual any, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#EqualExportedValues) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#EqualExportedValues](https://github.com/go-openapi/testify/blob/master/internal/assertions/equal.go#L223)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#EqualExportedValues](https://github.com/go-openapi/testify/blob/master/internal/assertions/equal.go#L226)
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -784,7 +787,7 @@ func main() {
 |--|--|
 | [`assertions.Exactly(t T, expected any, actual any, msgAndArgs ...any) bool`](https://pkg.go.dev/github.com/go-openapi/testify/v2/internal/assertions#Exactly) | internal implementation |
 
-**Source:** [github.com/go-openapi/testify/v2/internal/assertions#Exactly](https://github.com/go-openapi/testify/blob/master/internal/assertions/equal.go#L274)
+**Source:** [github.com/go-openapi/testify/v2/internal/assertions#Exactly](https://github.com/go-openapi/testify/blob/master/internal/assertions/equal.go#L277)
 {{% /tab %}}
 {{< /tabs >}}
 

@@ -4,6 +4,7 @@
 package assertions
 
 import (
+	"errors"
 	"fmt"
 	"reflect"
 	"runtime"
@@ -102,6 +103,50 @@ func PanicsWithError(t T, errString string, f func(), msgAndArgs ...any) bool {
 	}
 
 	return true
+}
+
+// PanicsWithErrorIs asserts that the code inside the specified function panics,
+// and that the recovered panic value is an error with target in its chain.
+//
+// This is a wrapper for [errors.Is]. Use [PanicsWithError] to compare the text of the error.
+//
+// # Usage
+//
+//	assertions.PanicsWithErrorIs(t, io.EOF, func(){ GoCrazy() })
+//
+// # Examples
+//
+//	success: ErrTest, func() { panic(fmt.Errorf("wrap: %w", ErrTest)) }
+//	failure: ErrTest, func() { panic(io.EOF) }
+func PanicsWithErrorIs(t T, target error, f func(), msgAndArgs ...any) bool {
+	// Domain: panic
+	if h, ok := t.(H); ok {
+		h.Helper()
+	}
+
+	funcDidPanic, panicValue, panickedStack := didPanic(f)
+	if !funcDidPanic {
+		return Fail(t, fmt.Sprintf("func should panic\n\tPanic value:\t%#v", panicValue), msgAndArgs...)
+	}
+
+	panicErr, isError := panicValue.(error)
+	if isError && errors.Is(panicErr, target) {
+		return true
+	}
+
+	var targetText string
+	if target != nil {
+		targetText = target.Error()
+	}
+
+	msg := fmt.Sprintf("func should panic with target error in chain:\t%s\n", truncatingFormat("%q", targetText))
+	if isError {
+		msg += fmt.Sprintf("\tError chain:\t%s\n", truncatingFormat("%s", buildErrorChainString(panicErr, false)))
+	}
+	msg += fmt.Sprintf("\tPanic value:\t%#v\n", panicValue)
+	msg += fmt.Sprintf("\tPanic stack:\t%s\n", panickedStack)
+
+	return Fail(t, msg, msgAndArgs...)
 }
 
 // NotPanics asserts that the code inside the specified function does NOT panic.

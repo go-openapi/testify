@@ -20,6 +20,8 @@ const (
 	envVarYAML11          = "TESTIFY_YAML_V11"
 	envVarAllowDuplicates = "TESTIFY_YAML_ALLOWDUPLICATES"
 	envVarMergeKeys       = "TESTIFY_YAML_MERGEKEYS"
+
+	flagAllowDuplicates = "testify.yaml.allowduplicates"
 )
 
 var flags cliFlags
@@ -54,15 +56,24 @@ func currentFlags() cliFlags {
 		_ = os.Getenv(name)
 	}
 
-	return flags
+	f := flags
+	f.allowDuplicates, _ = strconv.ParseBool(flag.Lookup(flagAllowDuplicates).Value.String())
+
+	return f
 }
 
 // register declares the command line flags, with their defaults taken from the environment.
 func (f *cliFlags) register(fs *flag.FlagSet) {
 	fs.BoolVar(&f.yaml11, "testify.yaml.v11", boolFromEnv(envVarYAML11),
 		"testify: read YAML documents as YAML 1.1, unless they have a %YAML directive")
-	fs.BoolVar(&f.allowDuplicates, "testify.yaml.allowduplicates", boolFromEnv(envVarAllowDuplicates),
-		"testify: accept YAML documents with duplicate mapping keys, the last value wins")
+
+	// enable/yaml declares this flag too. In a test binary that imports both packages, the first one initialized
+	// declares it, and both read its value: declaring a flag twice panics.
+	if fs.Lookup(flagAllowDuplicates) == nil {
+		fs.BoolVar(&f.allowDuplicates, flagAllowDuplicates, boolFromEnv(envVarAllowDuplicates),
+			"testify: accept YAML documents with duplicate mapping keys, the last value wins")
+	}
+
 	fs.BoolVar(&f.mergeKeys, "testify.yaml.mergekeys", boolFromEnv(envVarMergeKeys),
 		"testify: merge the mapping under a << key in YAML 1.2 documents")
 }

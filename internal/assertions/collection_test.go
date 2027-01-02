@@ -1400,3 +1400,70 @@ func TestCollectionElementsMatchEmpty(t *testing.T) {
 		})
 	}
 }
+
+// =======================================
+// TestCollectionElementsMatchDiff
+// =======================================
+
+type elementUser struct {
+	Name string
+	Age  int
+}
+
+// TestCollectionElementsMatchDiff checks that the message shows a diff when a single element is left on each side.
+func TestCollectionElementsMatchDiff(t *testing.T) {
+	t.Parallel()
+
+	alice30, alice31, bob := elementUser{"alice", 30}, elementUser{"alice", 31}, elementUser{"bob", 40}
+
+	for _, c := range []struct {
+		name     string
+		assert   func(T) bool
+		wantDiff bool
+	}{
+		{"struct", func(t T) bool {
+			return ElementsMatch(t, []elementUser{alice30, bob}, []elementUser{bob, alice31})
+		}, true},
+		{"generic", func(t T) bool {
+			return ElementsMatchT(t, []elementUser{alice30, bob}, []elementUser{bob, alice31})
+		}, true},
+		{"pointer to struct", func(t T) bool {
+			return ElementsMatch(t, []*elementUser{&alice30, &bob}, []*elementUser{&bob, &alice31})
+		}, true},
+		{"map", func(t T) bool {
+			return ElementsMatch(t, []map[string]int{{"a": 30}, {"b": 1}}, []map[string]int{{"b": 1}, {"a": 31}})
+		}, true},
+		{"several elements left", func(t T) bool {
+			return ElementsMatch(t, []elementUser{alice30, bob}, []elementUser{alice31, {"bob", 41}})
+		}, false},
+		{"one side only", func(t T) bool {
+			return ElementsMatch(t, []elementUser{alice30, bob}, []elementUser{bob})
+		}, false},
+		{"scalars", func(t T) bool {
+			return ElementsMatch(t, []int{1, 30}, []int{1, 31})
+		}, false},
+		{"different types", func(t T) bool {
+			return ElementsMatch(t, []any{alice30}, []any{&alice31})
+		}, false},
+		{"nil pointer", func(t T) bool {
+			return ElementsMatch(t, []*elementUser{nil}, []*elementUser{&alice31})
+		}, false},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+
+			mock := new(mockT)
+			if c.assert(mock) {
+				t.Fatal("expected the assertion to fail")
+			}
+
+			msg := mock.errorString()
+			if got := strings.Contains(msg, "Diff:"); got != c.wantDiff {
+				t.Errorf("expected a diff: %t, got: %s", c.wantDiff, msg)
+			}
+			if c.wantDiff && (!strings.Contains(msg, "30") || !strings.Contains(msg, "\t+")) {
+				t.Errorf("expected the diff to show both values, got: %s", msg)
+			}
+		})
+	}
+}

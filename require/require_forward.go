@@ -2156,6 +2156,34 @@ func (a *Assertions) PanicsWithErrorf(errString string, f func(), msg string, ar
 	a.T.FailNow()
 }
 
+// PanicsWithErrorIs is the same as [PanicsWithErrorIs], as a method rather than a package-level function.
+//
+// Upon failure, the test [T] is marked as failed and stops execution.
+func (a *Assertions) PanicsWithErrorIs(target error, f func(), msgAndArgs ...any) {
+	if h, ok := a.T.(H); ok {
+		h.Helper()
+	}
+	if assertions.PanicsWithErrorIs(a.T, target, f, append(msgAndArgs, a.o)...) {
+		return
+	}
+
+	a.T.FailNow()
+}
+
+// PanicsWithErrorIsf is the same as [Assertions.PanicsWithErrorIs], but it accepts a format string to format arguments like [fmt.Printf].
+//
+// Upon failure, the test [T] is marked as failed and stops execution.
+func (a *Assertions) PanicsWithErrorIsf(target error, f func(), msg string, args ...any) {
+	if h, ok := a.T.(H); ok {
+		h.Helper()
+	}
+	if assertions.PanicsWithErrorIs(a.T, target, f, forwardArgs(msg, args, a.o)...) {
+		return
+	}
+
+	a.T.FailNow()
+}
+
 // PanicsWithValue is the same as [PanicsWithValue], as a method rather than a package-level function.
 //
 // Upon failure, the test [T] is marked as failed and stops execution.
