@@ -21,7 +21,7 @@
 //   - equality: asserting two things are equal
 //   - error: asserting errors
 //   - file: asserting OS files
-//   - http: asserting HTTP response and body
+//   - http: asserting HTTP response and body, comparing URLs
 //   - json: asserting JSON documents
 //   - number: asserting numbers
 //   - ordering: asserting how collections are ordered

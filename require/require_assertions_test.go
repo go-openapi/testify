@@ -3118,6 +3118,29 @@ func TestTrueT(t *testing.T) {
 	})
 }
 
+func TestURLEq(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		URLEq(mock, "/pets/5?tag=a&verbose=true", "/pets/5?verbose=true&tag=a")
+		// require functions don't return a value
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		URLEq(mock, "/pets/a%2Fb", "/pets/a/b")
+		// require functions don't return a value
+		if !mock.failed {
+			t.Error("URLEq should call FailNow()")
+		}
+	})
+}
+
 func TestWithinDuration(t *testing.T) {
 	t.Parallel()
 

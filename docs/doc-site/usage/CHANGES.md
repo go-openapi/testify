@@ -8,7 +8,7 @@ weight: 15
 
 **Key Changes:**
 - ✅ **Zero Dependencies**: Completely self-contained
-- ✅ **New functions**: 60 additional assertions (44 generic + 16 reflection-based)
+- ✅ **New functions**: 61 additional assertions (44 generic + 17 reflection-based)
 - ✅ **Performance**: ~10x for generic variants (from 1.2x to 81x, your mileage may vary)
 - ✅ **Breaking changes**: Requires go1.25, removed suites, mocks, http tooling, and deprecated functions. YAMLEq becomes optional (panics by default).
 
@@ -335,7 +335,9 @@ See also a quick [migration guide](./MIGRATION.md).
 
 ### HTTP
 
-**New functions**: None
+| Function | Type | Origin | Description |
+|----------|------|--------|-------------|
+| `URLEq` | Reflection | New addition | Assert two URLs are equivalent: compares the decoded path segments and ignores the order of query keys |
 
 **Behavior changes**: None
 

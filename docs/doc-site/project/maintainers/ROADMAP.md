@@ -18,6 +18,7 @@ timeline
                     : minor behavior changes (async tests, yaml/v4, JSONEq)
                     : PanicsWithErrorIs
     ⏳ v2.11.0 (Feb 2027) :
+                    : URLEq
                     : http request helpers (tentative)
     ⏳ v2.12.0 (March 2027) :
                     : go1.27+ required

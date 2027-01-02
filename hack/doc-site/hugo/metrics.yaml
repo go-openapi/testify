@@ -1,10 +1,10 @@
 params:
     metrics:
         domains: 20
-        functions: 158
-        assertions: 147
+        functions: 159
+        assertions: 148
         generics: 57
-        nongeneric_assertions: 90
+        nongeneric_assertions: 91
         helpers: 11
         others: 0
         by_domain:
@@ -37,7 +37,7 @@ params:
                 count: 6
             http:
                 name: Http
-                count: 6
+                count: 7
             json:
                 name: Json
                 count: 8
@@ -68,6 +68,6 @@ params:
             yaml:
                 name: Yaml
                 count: 8
-        package_variants: 588
-        total_variants: 1176
-        total_functions: 1200
+        package_variants: 592
+        total_variants: 1184
+        total_functions: 1208

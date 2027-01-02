@@ -1915,6 +1915,20 @@ func TrueTf[B Boolean](t T, value B, msg string, args ...any) {
 	t.FailNow()
 }
 
+// URLEqf is the same as [URLEq], but it accepts a format string to format arguments like [fmt.Printf].
+//
+// Upon failure, the test [T] is marked as failed and stops execution.
+func URLEqf(t T, expected string, actual string, msg string, args ...any) {
+	if h, ok := t.(H); ok {
+		h.Helper()
+	}
+	if assertions.URLEq(t, expected, actual, forwardArgs(msg, args)...) {
+		return
+	}
+
+	t.FailNow()
+}
+
 // WithinDurationf is the same as [WithinDuration], but it accepts a format string to format arguments like [fmt.Printf].
 //
 // Upon failure, the test [T] is marked as failed and stops execution.

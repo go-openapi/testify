@@ -2049,6 +2049,31 @@ func TestAssertionsTrue(t *testing.T) {
 	})
 }
 
+func TestAssertionsURLEq(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		a := New(mock)
+		a.URLEq("/pets/5?tag=a&verbose=true", "/pets/5?verbose=true&tag=a")
+		// require functions don't return a value
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		a := New(mock)
+		a.URLEq("/pets/a%2Fb", "/pets/a/b")
+		// require functions don't return a value
+		if !mock.failed {
+			t.Error("Assertions.URLEq should call FailNow()")
+		}
+	})
+}
+
 func TestAssertionsWithinDuration(t *testing.T) {
 	t.Parallel()
 
@@ -4221,6 +4246,31 @@ func TestAssertionsTruef(t *testing.T) {
 		// require functions don't return a value
 		if !mock.failed {
 			t.Error("Assertions.Truef should call FailNow()")
+		}
+	})
+}
+
+func TestAssertionsURLEqf(t *testing.T) {
+	t.Parallel()
+
+	t.Run("success", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		a := New(mock)
+		a.URLEqf("/pets/5?tag=a&verbose=true", "/pets/5?verbose=true&tag=a", "test message")
+		// require functions don't return a value
+	})
+
+	t.Run("failure", func(t *testing.T) {
+		t.Parallel()
+
+		mock := new(mockFailNowT)
+		a := New(mock)
+		a.URLEqf("/pets/a%2Fb", "/pets/a/b", "test message")
+		// require functions don't return a value
+		if !mock.failed {
+			t.Error("Assertions.URLEqf should call FailNow()")
 		}
 	})
 }

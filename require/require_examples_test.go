@@ -1130,6 +1130,14 @@ func ExampleTrueT() {
 	// Output: passed
 }
 
+func ExampleURLEq() {
+	t := new(testing.T) // should come from testing, e.g. func TestURLEq(t *testing.T)
+	require.URLEq(t, "/pets/5?tag=a&verbose=true", "/pets/5?verbose=true&tag=a")
+	fmt.Println("passed")
+
+	// Output: passed
+}
+
 func ExampleWithinDuration() {
 	t := new(testing.T) // should come from testing, e.g. func TestWithinDuration(t *testing.T)
 	require.WithinDuration(t, time.Date(2024, 1, 1, 12, 0, 0, 0, time.UTC), time.Date(2024, 1, 1, 12, 0, 1, 0, time.UTC), 2*time.Second)

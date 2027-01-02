@@ -1129,6 +1129,14 @@ func ExampleTrueT() {
 	// Output: success: true
 }
 
+func ExampleURLEq() {
+	t := new(testing.T) // should come from testing, e.g. func TestURLEq(t *testing.T)
+	success := assert.URLEq(t, "/pets/5?tag=a&verbose=true", "/pets/5?verbose=true&tag=a")
+	fmt.Printf("success: %t\n", success)
+
+	// Output: success: true
+}
+
 func ExampleWithinDuration() {
 	t := new(testing.T) // should come from testing, e.g. func TestWithinDuration(t *testing.T)
 	success := assert.WithinDuration(t, time.Date(2024, 1, 1, 12, 0, 0, 0, time.UTC), time.Date(2024, 1, 1, 12, 0, 1, 0, time.UTC), 2*time.Second)
